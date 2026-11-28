@@ -1,4 +1,6 @@
 import { ArrowRight, ClipboardCheck, Scale, ShieldCheck, UserRound, Search } from "lucide-react";
+import { useT, t as tx } from "@/i18n";
+import { msg } from "@/i18n/msg";
 import { LogoMark } from "@/components/brand/Logo";
 import { Container } from "@/components/layout/Editorial";
 import { protectionCategories } from "@/data/protection";
@@ -17,17 +19,18 @@ const go = (hash: string, top = false) => {
  * "Get cover" is a handoff to the insurer or a licensed adviser, never an application in the app.
  */
 const steps = [
-  { n: 1, label: "Check", hint: "8 quick answers", icon: ClipboardCheck, to: "app/protect/check" },
-  { n: 2, label: "See gaps", hint: "From your answers", icon: Search, to: "#protect-gaps" },
-  { n: 3, label: "Understand", hint: "Five kinds of cover", icon: ShieldCheck, to: "#protect-cover" },
-  { n: 4, label: "Compare", hint: "Verified products", icon: Scale, to: "app/protect/products" },
-  { n: 5, label: "Apply", hint: "In the app", icon: UserRound, to: "app/protect/get-cover" },
+  { n: 1, label: msg("Check"), hint: msg("8 quick answers"), icon: ClipboardCheck, to: "app/protect/check" },
+  { n: 2, label: msg("See gaps"), hint: msg("From your answers"), icon: Search, to: "#protect-gaps" },
+  { n: 3, label: msg("Understand"), hint: msg("Five kinds of cover"), icon: ShieldCheck, to: "#protect-cover" },
+  { n: 4, label: msg("Compare"), hint: msg("Verified products"), icon: Scale, to: "app/protect/products" },
+  { n: 5, label: msg("Apply"), hint: msg("In the app"), icon: UserRound, to: "app/protect/get-cover" },
 ];
 
 export function ProtectJourney() {
+  const t = useT();
   return (
     <Container className="mt-6">
-      <nav aria-label="Your protection journey">
+      <nav aria-label={t("Your protection journey")}>
         <ol className="-mx-5 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 pb-1 scrollbar-none sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0">
           {steps.map((s, i) => (
             <li key={s.n} className="relative w-[8.5rem] shrink-0 snap-start sm:w-auto">
@@ -42,8 +45,8 @@ export function ProtectJourney() {
                   <span className="absolute -right-1 -top-1 inline-flex size-5 items-center justify-center rounded-full bg-crimson-600 text-[12px] font-bold">{s.n}</span>
                 </span>
                 <span>
-                  <span className="block text-body-sm font-semibold text-navy-950">{s.label}</span>
-                  <span className="block text-caption text-ink-muted">{s.hint}</span>
+                  <span className="block text-body-sm font-semibold text-navy-950">{t(s.label)}</span>
+                  <span className="block text-caption text-ink-muted">{t(s.hint)}</span>
                 </span>
               </button>
             </li>
@@ -62,10 +65,11 @@ export const ADVISER_PHOTO = { src: "/images/pexels/adviser-consultant-office.we
  * then one primary action into the Get cover flow.
  */
 export function GetCoverSection() {
+  const t = useT();
   return (
     <section aria-labelledby="protect-apply-title" id="protect-apply" className="scroll-mt-24 rounded-2xl bg-surface p-4 shadow-e2 ring-1 ring-ink/[0.06] sm:p-5">
-      <h2 id="protect-apply-title" className="font-brand text-[1.75rem] font-semibold leading-tight text-navy-950">Get cover</h2>
-      <p className="mt-0.5 text-body-sm text-ink-secondary">Understand a kind of cover, get ready, then apply in the app.</p>
+      <h2 id="protect-apply-title" className="font-brand text-[1.75rem] font-semibold leading-tight text-navy-950">{t("Get cover")}</h2>
+      <p className="mt-0.5 text-body-sm text-ink-secondary">{t("Understand a kind of cover, get ready, then apply in the app.")}</p>
       <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
         <li>
           <button
@@ -77,8 +81,8 @@ export function GetCoverSection() {
               <LogoMark size={40} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-body-sm font-semibold text-navy-950">Apply in GREAT EMPOWER</span>
-              <span className="block text-caption text-ink-secondary">Fill in your application here, step by step, and review it before you finish.</span>
+              <span className="block text-body-sm font-semibold text-navy-950">{t("Apply in GREAT EMPOWER")}</span>
+              <span className="block text-caption text-ink-secondary">{t("Fill in your application here, step by step, and review it before you finish.")}</span>
             </span>
             <ArrowRight size={18} className="shrink-0 text-crimson-600 transition-transform group-hover:translate-x-0.5" aria-hidden />
           </button>
@@ -91,8 +95,8 @@ export function GetCoverSection() {
           >
             <img src={ADVISER_PHOTO.src} alt="" width={56} height={56} loading="lazy" decoding="async" className="size-14 shrink-0 rounded-xl object-cover object-[71%_22%]" />
             <span className="min-w-0 flex-1">
-              <span className="block text-body-sm font-semibold text-navy-950">Talk to an adviser</span>
-              <span className="block text-caption text-ink-secondary">Want help first? Prepare a request for a licensed adviser. Under 18? A parent or guardian can join.</span>
+              <span className="block text-body-sm font-semibold text-navy-950">{t("Talk to an adviser")}</span>
+              <span className="block text-caption text-ink-secondary">{t("Want help first? Prepare a request for a licensed adviser. Under 18? A parent or guardian can join.")}</span>
             </span>
             <ArrowRight size={18} className="shrink-0 text-crimson-600 transition-transform group-hover:translate-x-0.5" aria-hidden />
           </button>
@@ -103,10 +107,10 @@ export function GetCoverSection() {
         onClick={() => go("app/protect/get-cover", true)}
         className="mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-crimson-600 text-body-sm font-bold text-white hover:bg-crimson-700 sm:w-auto sm:px-6"
       >
-        Explore cover options <ArrowRight size={16} aria-hidden />
+        {t("Explore cover options")} <ArrowRight size={16} aria-hidden />
       </button>
       <p className="mt-2 text-caption text-ink-muted">
-        GREAT EMPOWER is independent and doesn&apos;t sell insurance. Applications completed here stay on your device and aren&apos;t sent to an insurer yet, so they don&apos;t give you cover.
+        {t("GREAT EMPOWER is independent and doesn't sell insurance. Applications completed here stay on your device and aren't sent to an insurer yet, so they don't give you cover.")}
       </p>
     </section>
   );
@@ -114,11 +118,12 @@ export function GetCoverSection() {
 
 /** Understand → Compare → Apply: the five kinds of cover, the product explorer and how people get cover. */
 export function ExploreCover() {
+  const t = useT();
   return (
     <>
       <Container className="mt-9 scroll-mt-24" id="protect-cover">
-        <h2 className="font-brand text-[1.875rem] font-semibold leading-tight text-navy-950">Five kinds of cover</h2>
-        <p className="mt-0.5 text-body-sm text-ink-secondary">What each one does — and doesn&apos;t.</p>
+        <h2 className="font-brand text-[1.875rem] font-semibold leading-tight text-navy-950">{t("Five kinds of cover")}</h2>
+        <p className="mt-0.5 text-body-sm text-ink-secondary">{t("What each one does — and doesn't.")}</p>
         <ul className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
           {protectionCategories.map((c) => {
             const Icon = categoryIcons[c.slug];
@@ -133,8 +138,8 @@ export function ExploreCover() {
                     <Icon size={22} aria-hidden />
                   </span>
                   <span>
-                    <span className="block text-body-sm font-semibold leading-snug text-navy-950">{c.purpose}</span>
-                    <span className="mt-0.5 block text-caption text-ink-muted">{c.event}</span>
+                    <span className="block text-body-sm font-semibold leading-snug text-navy-950">{t(c.purpose)}</span>
+                    <span className="mt-0.5 block text-caption text-ink-muted">{tx(c.event)}</span>
                   </span>
                 </button>
               </li>
@@ -152,8 +157,8 @@ export function ExploreCover() {
           <span className="pointer-events-none absolute -right-10 -top-16 size-48 rounded-full bg-teal-600/25" aria-hidden />
           <span className="relative inline-flex size-12 shrink-0 items-center justify-center rounded-xl bg-white/10"><Scale size={24} aria-hidden /></span>
           <span className="relative min-w-0 flex-1">
-            <span className="block font-brand text-[1.5rem] font-semibold leading-tight">Explore and compare products</span>
-            <span className="mt-0.5 block text-body-sm text-white/80">8 products with facts verified in official documents. Side by side — no rankings or prices.</span>
+            <span className="block font-brand text-[1.5rem] font-semibold leading-tight">{t("Explore and compare products")}</span>
+            <span className="mt-0.5 block text-body-sm text-white/80">{t("8 products with facts verified in official documents. Side by side — no rankings or prices.")}</span>
           </span>
           <ArrowRight size={20} className="relative shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
         </button>

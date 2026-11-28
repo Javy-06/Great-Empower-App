@@ -34,6 +34,7 @@ const entryTrio = trioForSession(`entry|${new Date().toDateString()}`);
 import { checklistStore } from "@/state/checklist";
 import { ClaimFlow } from "@/components/diagrams/ClaimFlow";
 import { TermExplainer } from "./protection/TermExplainer";
+import { t as tx } from "@/i18n";
 export { CHECKLIST_KEY, checklistStore } from "@/state/checklist";
 
 const categoryIcons: Record<GuideCategory, typeof ShieldPlus> = {
@@ -101,12 +102,12 @@ function GuideHome() {
   return (
     <>
       <PageHero
-        eyebrow="Your practical guide"
-        title="Clear steps for real-life decisions."
-        text="Practical guides, real examples and actionable steps on insurance, claims and protection."
+        eyebrow={tx("Your practical guide")}
+        title={tx("Clear steps for real-life decisions.")}
+        text={tx("Practical guides, real examples and actionable steps on insurance, claims and protection.")}
         image="/images/pexels/young-professional-savings-planning.webp"
         imagePosition="55% 25%"
-        backLabel="Guide"
+        backLabel={tx("Guide")}
         onBack={() => go("app/home")}
         titleId="guide-title"
       />
@@ -114,20 +115,20 @@ function GuideHome() {
       <Container className="-mt-6 relative">
         <label className="flex h-14 items-center gap-3 rounded-2xl bg-surface px-4 shadow-e2 ring-1 ring-ink/[0.06] focus-within:ring-2 focus-within:ring-teal-600">
           <Search size={20} className="shrink-0 text-ink-muted" aria-hidden />
-          <span className="sr-only">Search guides</span>
+          <span className="sr-only">{tx("Search guides")}</span>
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search guides"
+            placeholder={tx("Search guides")}
             className="h-full w-full bg-transparent text-body text-ink outline-none placeholder:text-ink-muted"
           />
         </label>
       </Container>
 
       <Container className="mt-4">
-        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 scrollbar-none" role="tablist" aria-label="Guide categories">
-          {[{ key: "all" as const, label: "All Guides" }, ...guideCategories].map((c) => {
+        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 scrollbar-none" role="tablist" aria-label={tx("Guide categories")}>
+          {[{ key: "all" as const, label: tx("All Guides") }, ...guideCategories].map((c) => {
             const Icon = c.key === "all" ? LayoutGrid : categoryIcons[c.key];
             const selected = category === c.key;
             return (
@@ -167,7 +168,7 @@ function GuideHome() {
         <>
           <Container className="mt-7">
             <div className="flex items-end justify-between">
-              <h2 className="font-brand text-[1.875rem] font-semibold text-navy-950">Featured guides</h2>
+              <h2 className="font-brand text-[1.875rem] font-semibold text-navy-950">{tx("Featured guides")}</h2>
             </div>
             <div className="mt-3 overflow-hidden rounded-[1.25rem] bg-surface shadow-e1 ring-1 ring-ink/[0.06]">
               {featured.map((g, i) => (
@@ -195,14 +196,14 @@ function GuideHome() {
                       ))}
                     </span>
                     <span className="mt-2 hidden items-center gap-3 sm:flex">
-                      <span className="inline-flex items-center gap-1.5 text-body-sm font-semibold text-crimson-600">Read the guide <ArrowRight size={15} aria-hidden /></span>
+                      <span className="inline-flex items-center gap-1.5 text-body-sm font-semibold text-crimson-600">{tx("Read the guide")} <ArrowRight size={15} aria-hidden /></span>
                       <span className="text-caption text-ink-muted">{g.points.length} {g.format === "step-by-step" ? "steps" : "points"} · {g.minutes} min</span>
                     </span>
                   </span>
                 </button>
               ))}
             </div>
-            <div className="mt-1 flex justify-center" role="group" aria-label="Featured guide">
+            <div className="mt-1 flex justify-center" role="group" aria-label={tx("Featured guide")}>
               {featured.map((g, i) => (
                 <button key={g.id} type="button" onClick={() => setSlide(i)} aria-label={`Show ${g.title}`} aria-current={i === slide ? "true" : undefined} className="inline-flex size-11 items-center justify-center">
                   <span className={cn("block h-2 rounded-full transition-all", i === slide ? "w-5 bg-navy-900" : "w-2 bg-navy-900/20")} />
@@ -212,7 +213,7 @@ function GuideHome() {
           </Container>
 
           <Container className="mt-4">
-            <h2 className="font-brand text-[1.875rem] font-semibold text-navy-950">Popular guides</h2>
+            <h2 className="font-brand text-[1.875rem] font-semibold text-navy-950">{tx("Popular guides")}</h2>
             <ul className="-mx-5 mt-3 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 scrollbar-none">
               {guides.filter((g) => !g.featured).map((g) => (
                 <li key={g.id} className="w-[13.5rem] shrink-0 snap-start">
@@ -232,11 +233,11 @@ function GuideHome() {
                 <ClipboardList size={26} aria-hidden />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-subheading text-navy-950">Step-by-step action plan</span>
-                <span className="block text-body-sm text-ink-secondary">A practical checklist to improve your protection readiness.</span>
+                <span className="block text-subheading text-navy-950">{tx("Step-by-step action plan")}</span>
+                <span className="block text-body-sm text-ink-secondary">{tx("A practical checklist to improve your protection readiness.")}</span>
               </span>
               <span className="inline-flex h-11 shrink-0 items-center gap-1 rounded-full bg-crimson-600 px-4 text-body-sm font-semibold text-white">
-                View <ArrowRight size={16} aria-hidden />
+                {tx("View")} <ArrowRight size={16} aria-hidden />
               </span>
             </button>
             <button
@@ -250,7 +251,7 @@ function GuideHome() {
                 ))}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-subheading">Practice booking a session <span className="ml-1 rounded-full bg-white/15 px-2 py-0.5 align-middle text-[12px] font-bold uppercase tracking-[0.08em]">Demo</span></span>
+                <span className="block text-subheading">{tx("Practice booking a session")} <span className="ml-1 rounded-full bg-white/15 px-2 py-0.5 align-middle text-[12px] font-bold uppercase tracking-[0.08em]">{tx("Demo")}</span></span>
                 <span className="block text-body-sm text-white/70">See how booking could work. Fictional advisors; nothing is booked or sent.</span>
               </span>
               <ArrowRight size={18} className="shrink-0" aria-hidden />
@@ -299,7 +300,7 @@ function GuideArticle({ guide }: { guide: Guide }) {
       <div className="relative h-48 overflow-hidden sm:h-64">
         <img src={guide.image} alt="" className="h-full w-full object-cover" />
         <span className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/10 to-transparent" aria-hidden />
-        <button type="button" onClick={() => go("app/guide")} aria-label="Back to Guide" className="absolute left-4 top-4 inline-flex size-11 items-center justify-center rounded-full bg-white/90 text-navy-950 shadow-e2">
+        <button type="button" onClick={() => go("app/guide")} aria-label={tx("Back to Guide")} className="absolute left-4 top-4 inline-flex size-11 items-center justify-center rounded-full bg-white/90 text-navy-950 shadow-e2">
           <ArrowLeft size={20} aria-hidden />
         </button>
       </div>
@@ -313,14 +314,14 @@ function GuideArticle({ guide }: { guide: Guide }) {
 
         {guide.visual && (
           <section aria-labelledby="glance-title" className="mt-6">
-            <h2 id="glance-title" className="text-overline uppercase tracking-[0.16em] text-teal-700">At a glance</h2>
+            <h2 id="glance-title" className="text-overline uppercase tracking-[0.16em] text-teal-700">{tx("At a glance")}</h2>
             <div className="mt-2">{guide.visual === "claim-flow" ? <ClaimFlow /> : <TermExplainer />}</div>
           </section>
         )}
 
         {guide.format === "step-by-step" ? (
           /* A timeline: one connected line, a numbered node per step. */
-          <ol className="mt-6 grid" aria-label="Steps">
+          <ol className="mt-6 grid" aria-label={tx("Steps")}>
             {guide.points.map((point, i) => (
               <li key={point} className="relative flex gap-4 pb-5 last:pb-0">
                 {i < guide.points.length - 1 && <span className="absolute left-[1.0625rem] top-9 bottom-0 w-0.5 bg-navy-200" aria-hidden />}
@@ -344,7 +345,7 @@ function GuideArticle({ guide }: { guide: Guide }) {
 
         {guide.related && (
           <section className="mt-7">
-            <h2 className="text-subheading text-navy-950">Go further</h2>
+            <h2 className="text-subheading text-navy-950">{tx("Go further")}</h2>
             <ul className="mt-2 grid gap-2">
               {guide.related.map((r) => (
                 <li key={r.href}>
@@ -358,7 +359,7 @@ function GuideArticle({ guide }: { guide: Guide }) {
         )}
         {guide.furtherReading && (
           <section className="mt-6">
-            <h2 className="text-caption font-semibold uppercase tracking-[0.14em] text-ink-muted">Further reading</h2>
+            <h2 className="text-caption font-semibold uppercase tracking-[0.14em] text-ink-muted">{tx("Further reading")}</h2>
             <ul className="mt-2 grid gap-1">
               {guide.furtherReading.map((r) => (
                 <li key={r.href}>
@@ -371,8 +372,7 @@ function GuideArticle({ guide }: { guide: Guide }) {
           </section>
         )}
         <p className="mt-8 border-t border-ink/10 pt-4 text-caption text-ink-muted">
-          General education only. It is not personal financial, insurance or medical advice. Check
-          your own policy wording and speak to a licensed adviser.
+          {tx("General education only. It is not personal financial, insurance or medical advice. Check your own policy wording and speak to a licensed adviser.")}
         </p>
       </Container>
     </article>
@@ -386,10 +386,10 @@ function ChecklistView() {
   return (
     <>
       <PageHero
-        eyebrow="Action plan"
-        title="Protection readiness checklist"
-        text="Tick off each step as you go. Saved on this device."
-        backLabel="Guide"
+        eyebrow={tx("Action plan")}
+        title={tx("Protection readiness checklist")}
+        text={tx("Tick off each step as you go. Saved on this device.")}
+        backLabel={tx("Guide")}
         onBack={() => go("app/guide")}
         titleId="checklist-title"
       >
@@ -418,10 +418,10 @@ function ChecklistView() {
           })}
         </ul>
         <button type="button" onClick={() => go("app/protect/check")} className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-crimson-600 text-body font-semibold text-white">
-          Check your protection <ArrowRight size={18} aria-hidden />
+          {tx("Check your protection")} <ArrowRight size={18} aria-hidden />
         </button>
         <button type="button" onClick={() => go("app/protect/get-cover")} className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1.5 text-body-sm font-semibold text-navy-800">
-          Ready to apply? Explore cover options <ArrowRight size={16} aria-hidden />
+          {tx("Ready to apply? Explore cover options")} <ArrowRight size={16} aria-hidden />
         </button>
       </Container>
     </>

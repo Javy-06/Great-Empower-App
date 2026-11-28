@@ -34,15 +34,19 @@ import {
   startDemo,
   useSession,
 } from "@/account/session";
+import { t as tr, useT } from "@/i18n";
+import { LanguagePicker } from "@/i18n/LanguagePicker";
+import { msg } from "@/i18n/msg";
 import { useSyncStatus } from "@/account/syncStatus";
 
 const initials = (a: DeviceAccount) =>
   a.type === "legacy" ? "EP" : (a.displayName?.trim()[0] ?? (a.type === "demo" ? "D" : "N")).toUpperCase();
 
-const modeText = (a: DeviceAccount) => (a.mode === "cloud" ? "Saved to the cloud · this browser" : "Saved in this browser only");
+const modeText = (a: DeviceAccount) => tr(a.mode === "cloud" ? "Saved to the cloud · this browser" : "Saved in this browser only");
 
-const DEMO_NOTE =
-  "This is a demo account experience, not a real sign-in. No email, password or personal details are needed. Accounts are kept in this browser on this device and can't be recovered on another device.";
+const DEMO_NOTE = msg(
+  "This is a demo account experience, not a real sign-in. No email, password or personal details are needed. Accounts are kept in this browser on this device and can't be recovered on another device.",
+);
 
 type LastAction = { kind: "demo" } | { kind: "new"; name?: string } | { kind: "open"; id: string };
 
@@ -95,17 +99,18 @@ const entryButton =
   "group flex min-h-[4.75rem] w-full items-center gap-4 rounded-[1.25rem] p-3.5 text-left transition-[background-color,transform] duration-200 hover:bg-navy-50/60 active:scale-[0.99] disabled:opacity-60 sm:p-4";
 
 const features: Array<{ label: string; icon: LucideIcon; tone: string }> = [
-  { label: "Learn", icon: BookOpen, tone: "bg-info-50 text-info-600 ring-info-200/60" },
-  { label: "Simulate", icon: SlidersHorizontal, tone: "bg-teal-50 text-teal-700 ring-teal-200/60" },
-  { label: "Protect", icon: ChartColumnIncreasing, tone: "bg-gold-50 text-gold-700 ring-gold-300/40" },
-  { label: "Guide", icon: Compass, tone: "bg-navy-50 text-navy-800 ring-navy-200/60" },
-  { label: "Rewards", icon: Gift, tone: "bg-crimson-50 text-crimson-600 ring-crimson-200/60" },
+  { label: msg("Learn"), icon: BookOpen, tone: "bg-info-50 text-info-600 ring-info-200/60" },
+  { label: msg("Simulate"), icon: SlidersHorizontal, tone: "bg-teal-50 text-teal-700 ring-teal-200/60" },
+  { label: msg("Protect"), icon: ChartColumnIncreasing, tone: "bg-gold-50 text-gold-700 ring-gold-300/40" },
+  { label: msg("Guide"), icon: Compass, tone: "bg-navy-50 text-navy-800 ring-navy-200/60" },
+  { label: msg("Rewards"), icon: Gift, tone: "bg-crimson-50 text-crimson-600 ring-crimson-200/60" },
 ];
 
 const rise = (ms: number) => ({ "--ge-delay": `${ms}ms` }) as CSSProperties;
 
 /** Shown whenever no account is active: log in to an account in this browser, sign up, or try the demo. */
 export function WelcomeScreen() {
+  const t = useT();
   const session = useSession();
   const { accounts } = useRegistry();
   const [loginOpen, setLoginOpen] = useState(false);
@@ -153,41 +158,42 @@ export function WelcomeScreen() {
         <div className="mx-auto max-w-[34rem] px-5">
           <Logo tone="white" className="ge-rise w-[164px] sm:w-[188px]" />
           <h1 className="ge-rise mt-10 font-brand text-[2.75rem] font-bold leading-[1] tracking-[-0.01em] sm:mt-14 sm:text-[3.5rem]" style={rise(80)}>
-            Welcome to
+            {t("Welcome to")}
             <br />
             Great Empower.
           </h1>
           <span className="ge-rise mt-5 block h-1 w-14 rounded-full bg-crimson-600" style={rise(140)} aria-hidden />
           <p className="ge-rise mt-4 max-w-[22rem] text-body-lg text-white/90" style={rise(160)}>
-            Learn, plan and protect your tomorrow.
+            {t("Learn, plan and protect your tomorrow.")}
           </p>
+          <LanguagePicker tone="dark" className="ge-rise mt-6" />
         </div>
       </header>
 
       <main className="relative mx-auto -mt-16 grid max-w-[34rem] gap-3 px-5 pb-[calc(2.5rem+env(safe-area-inset-bottom))]" aria-busy={busy}>
         {session.kind === "loading" && (
           <p role="status" className={cn(entryCard, "ge-reveal flex items-center gap-2 p-4 text-body-sm font-semibold text-navy-950")}>
-            <Loader2 size={18} className="animate-spin text-teal-700" aria-hidden /> {session.message}
+            <Loader2 size={18} className="animate-spin text-teal-700" aria-hidden /> {t(session.message)}
           </p>
         )}
 
         {session.kind === "error" && (
           <div role="alert" className="ge-reveal rounded-[1.25rem] bg-error-50 p-4 text-body-sm text-error-700 ring-1 ring-error-700/15">
-            <p className="font-semibold">{session.message}</p>
-            <p className="mt-1">{session.canUseDevice ? "Nothing was saved to the cloud." : "Your saved data hasn't changed."}</p>
+            <p className="font-semibold">{t(session.message)}</p>
+            <p className="mt-1">{t(session.canUseDevice ? "Nothing was saved to the cloud." : "Your saved data hasn't changed.")}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {last && (
                 <button type="button" onClick={() => run(last)} className="inline-flex h-11 items-center rounded-full bg-error-700 px-4 text-caption font-bold text-white">
-                  Try again
+                  {t("Try again")}
                 </button>
               )}
               {last && last.kind !== "open" && session.canUseDevice && (
                 <button type="button" onClick={() => run(last, "local")} className="inline-flex h-11 items-center rounded-full bg-white px-4 text-caption font-bold text-error-700 ring-1 ring-error-700/30">
-                  Continue in this browser only
+                  {t("Continue in this browser only")}
                 </button>
               )}
               <button type="button" onClick={dismissError} className="inline-flex h-11 items-center rounded-full px-3 text-caption font-semibold underline">
-                Dismiss
+                {t("Dismiss")}
               </button>
             </div>
           </div>
@@ -196,12 +202,12 @@ export function WelcomeScreen() {
         {/* Log in = reopen an account saved in this browser (there are no passwords). */}
         <div className={cn(entryCard, "ge-rise")} style={rise(180)}>
           <button type="button" disabled={busy} aria-expanded={loginOpen} aria-controls="ge-login-panel" onClick={() => setLoginOpen((v) => !v)} className={entryButton}>
-            <EntryRow icon={LogIn} tile="bg-crimson-50 text-crimson-600" title="Log In" subtitle="Continue your account" open={loginOpen} />
+            <EntryRow icon={LogIn} tile="bg-crimson-50 text-crimson-600" title={t("Log In")} subtitle={t("Continue your account")} open={loginOpen} />
           </button>
           {loginOpen && (
             <section id="ge-login-panel" aria-labelledby="device-accounts" className="ge-reveal border-t border-ink/[0.07] p-3.5 sm:p-4">
               <h2 id="device-accounts" className="flex items-center gap-2 text-caption font-semibold uppercase tracking-[0.12em] text-ink-muted">
-                <Users size={14} aria-hidden /> Accounts in this browser
+                <Users size={14} aria-hidden /> {t("Accounts in this browser")}
               </h2>
               {sorted.length > 0 ? (
                 <ul className="mt-2 grid gap-2">
@@ -217,7 +223,7 @@ export function WelcomeScreen() {
                           {initials(a)}
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block text-body-sm font-semibold text-navy-950">{accountLabel(a, accounts)}</span>
+                          <span className="block text-body-sm font-semibold text-navy-950">{t(accountLabel(a, accounts))}</span>
                           <span className="flex items-center gap-1 text-caption text-ink-muted">
                             {a.mode === "cloud" ? <Cloud size={12} aria-hidden /> : <HardDrive size={12} aria-hidden />} {modeText(a)}
                           </span>
@@ -229,7 +235,7 @@ export function WelcomeScreen() {
                 </ul>
               ) : (
                 <p className="mt-2 text-body-sm text-ink-secondary">
-                  No accounts in this browser yet. Sign up below or open the Demo Account. Accounts are kept on this device only.
+                  {t("No accounts in this browser yet. Sign up below or open the Demo Account. Accounts are kept on this device only.")}
                 </p>
               )}
             </section>
@@ -238,7 +244,7 @@ export function WelcomeScreen() {
 
         <div className={cn(entryCard, "ge-rise")} style={rise(220)}>
           <button type="button" disabled={busy} aria-expanded={creating} aria-controls="ge-signup-panel" onClick={() => setCreating((v) => !v)} className={entryButton}>
-            <EntryRow icon={UserPlus} tile="bg-teal-50 text-teal-700" title="Sign Up" subtitle="Create a new account" open={creating} />
+            <EntryRow icon={UserPlus} tile="bg-teal-50 text-teal-700" title={t("Sign Up")} subtitle={t("Create a new account")} open={creating} />
           </button>
           {creating && (
             <form
@@ -249,21 +255,21 @@ export function WelcomeScreen() {
                 run({ kind: "new", name: name.trim() || undefined });
               }}
             >
-              <p className="text-caption text-ink-secondary">Start fresh: 0 points and no activity. The Welcome Offer is available.</p>
+              <p className="text-caption text-ink-secondary">{t("Start fresh: 0 points and no activity. The Welcome Offer is available.")}</p>
               <label htmlFor="ge-nickname" className="mt-1 text-body-sm font-semibold text-navy-950">
-                Nickname <span className="font-normal text-ink-muted">(optional)</span>
+                {t("Nickname")} <span className="font-normal text-ink-muted">{t("(optional)")}</span>
               </label>
-              <input id="ge-nickname" className="ge-input" maxLength={40} autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} placeholder="Shown in greetings only" />
-              <p className="text-caption text-ink-muted">Not verified and not your real identity. Leave it blank if you like.</p>
+              <input id="ge-nickname" className="ge-input" maxLength={40} autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Shown in greetings only")} />
+              <p className="text-caption text-ink-muted">{t("Not verified and not your real identity. Leave it blank if you like.")}</p>
               <button type="submit" disabled={busy} className="mt-1 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-crimson-600 px-5 text-body-sm font-bold text-white transition-colors hover:bg-crimson-700 disabled:opacity-60">
-                Create account <ArrowRight size={18} aria-hidden />
+                {t("Create account")} <ArrowRight size={18} aria-hidden />
               </button>
             </form>
           )}
         </div>
 
         <div className="ge-rise my-1 flex items-center gap-4 text-body-sm text-ink-muted" style={rise(240)} aria-hidden>
-          <span className="h-px flex-1 bg-ink/10" /> or <span className="h-px flex-1 bg-ink/10" />
+          <span className="h-px flex-1 bg-ink/10" /> {t("or")} <span className="h-px flex-1 bg-ink/10" />
         </div>
 
         <button
@@ -276,8 +282,8 @@ export function WelcomeScreen() {
           <EntryRow
             icon={Gift}
             tile="bg-crimson-100 text-crimson-600"
-            title={demoExists ? "Continue the Demo Account" : "Demo Account"}
-            subtitle={demoExists ? "Reopen the demo with its saved progress" : "Start with 2,450 points"}
+            title={t(demoExists ? "Continue the Demo Account" : "Demo Account")}
+            subtitle={t(demoExists ? "Reopen the demo with its saved progress" : "Start with 2,450 points")}
             subtitleClass="font-semibold text-crimson-600"
           />
         </button>
@@ -285,20 +291,20 @@ export function WelcomeScreen() {
         {/* App Demo: opens the Demo System (src/demo): App Demo or Presentation, on a fictional sample
             profile that is kept separate from every account in this browser. */}
         <a href="/?demo" className={cn(entryCard, entryButton, "ge-rise hover:bg-teal-50/60")} style={rise(280)}>
-          <EntryRow icon={CirclePlay} tile="bg-teal-50 text-teal-700" title="App Demo" subtitle="Explore the app or the presentation, no account needed" />
+          <EntryRow icon={CirclePlay} tile="bg-teal-50 text-teal-700" title={t("App Demo")} subtitle={t("Explore the app or the presentation, no account needed")} />
         </a>
 
         <section aria-labelledby="ge-explore" className="ge-rise mt-5" style={rise(300)}>
           <h2 id="ge-explore" className="flex items-center gap-4 text-center text-subheading text-navy-950">
             <span className="h-px flex-1 bg-ink/10" aria-hidden />
-            Explore What You Can Do
+            {t("Explore What You Can Do")}
             <span className="h-px flex-1 bg-ink/10" aria-hidden />
           </h2>
-          <ul className="mt-4 grid grid-cols-5 gap-2 sm:gap-3">
+          <ul className="ge-explore-grid mt-4 grid grid-cols-5 gap-2 sm:gap-3">
             {features.map(({ label, icon: Icon, tone }) => (
-              <li key={label} className={cn("flex aspect-[4/5] flex-col items-center justify-center gap-2 rounded-2xl ring-1 sm:aspect-square", tone)}>
+              <li key={label} className={cn("flex aspect-[4/5] min-w-0 flex-col items-center justify-center gap-2 rounded-2xl px-0.5 ring-1 sm:aspect-square", tone)}>
                 <Icon size={24} strokeWidth={1.9} aria-hidden />
-                <span className="text-[12px] font-semibold text-navy-950 sm:text-caption">{label}</span>
+                <span className="ge-tile-label max-w-full text-center text-[12px] leading-tight font-semibold text-navy-950 break-words sm:text-caption">{t(label)}</span>
               </li>
             ))}
           </ul>
@@ -307,8 +313,8 @@ export function WelcomeScreen() {
         <p className="mt-4 flex gap-2 rounded-2xl bg-navy-50 p-4 text-caption text-navy-900">
           <Info size={16} className="mt-0.5 shrink-0" aria-hidden />
           <span>
-            {DEMO_NOTE}
-            {!cloudConfigured && " Cloud saving isn't set up for this build, so accounts are saved in this browser only."}
+            {t(DEMO_NOTE)}
+            {!cloudConfigured && ` ${t("Cloud saving isn't set up for this build, so accounts are saved in this browser only.")}`}
           </span>
         </p>
       </main>
@@ -346,6 +352,7 @@ export function AccountButton({ tone = "dark" }: { tone?: "dark" | "light" }) {
 }
 
 function AccountSheet({ account, label, onClose }: { account: DeviceAccount; label: string; onClose: () => void }) {
+  const t = useT();
   const [confirmReset, setConfirmReset] = useState(false);
   const [state, setState] = useState<{ busy?: boolean; message?: string; error?: boolean }>({});
   const ref = useRef<HTMLDivElement>(null);
@@ -361,10 +368,10 @@ function AccountSheet({ account, label, onClose }: { account: DeviceAccount; lab
     setState({ busy: true });
     try {
       await resetDemo();
-      setState({ message: "The demo account was reset to its starting state." });
+      setState({ message: t("The demo account was reset to its starting state.") });
       setConfirmReset(false);
     } catch (e) {
-      setState({ error: true, message: e instanceof Error ? e.message : "Reset failed. Nothing was changed." });
+      setState({ error: true, message: e instanceof Error ? e.message : t("Reset failed. Nothing was changed.") });
     }
   };
 
@@ -383,17 +390,18 @@ function AccountSheet({ account, label, onClose }: { account: DeviceAccount; lab
             {initials(account)}
           </span>
           <div className="min-w-0 flex-1">
-            <h2 id="account-sheet-title" className="text-subheading text-navy-950">{label}</h2>
+            <h2 id="account-sheet-title" className="text-subheading text-navy-950">{t(label)}</h2>
             <p className="flex items-center gap-1 text-caption text-ink-muted">
               {account.mode === "cloud" ? <Cloud size={12} aria-hidden /> : <HardDrive size={12} aria-hidden />} {modeText(account)}
             </p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="-mr-2 -mt-2 inline-flex size-11 items-center justify-center rounded-full text-ink-muted hover:bg-sunken">
+          <button type="button" onClick={onClose} aria-label={t("Close")} className="-mr-2 -mt-2 inline-flex size-11 items-center justify-center rounded-full text-ink-muted hover:bg-sunken">
             <X size={20} aria-hidden />
           </button>
         </div>
 
-        <p className="mt-3 text-caption text-ink-secondary">Demo account — not a verified identity. It can only be reopened in this browser.</p>
+        <p className="mt-3 text-caption text-ink-secondary">{t("Demo account — not a verified identity. It can only be reopened in this browser.")}</p>
+        <LanguagePicker compact className="mt-3" />
         {account.mode === "cloud" && <SyncLine />}
 
         {state.message && (
@@ -406,29 +414,29 @@ function AccountSheet({ account, label, onClose }: { account: DeviceAccount; lab
           {account.type === "demo" &&
             (confirmReset ? (
               <div className="rounded-2xl bg-gold-50 p-3 text-body-sm text-gold-700">
-                <p className="font-semibold">Reset the demo account?</p>
-                <p className="mt-1">Points, progress, passes, bookings and Analyze inputs go back to the demo's starting state. Other accounts aren't affected.</p>
+                <p className="font-semibold">{t("Reset the demo account?")}</p>
+                <p className="mt-1">{t("Points, progress, passes, bookings and Analyze inputs go back to the demo's starting state. Other accounts aren't affected.")}</p>
                 <div className="mt-3 flex gap-2">
                   <button type="button" disabled={state.busy} onClick={doReset} className="inline-flex h-10 items-center gap-2 rounded-full bg-crimson-600 px-4 text-caption font-bold text-white disabled:opacity-60">
-                    {state.busy && <Loader2 size={14} className="animate-spin" aria-hidden />} Yes, reset demo
+                    {state.busy && <Loader2 size={14} className="animate-spin" aria-hidden />} {t("Yes, reset demo")}
                   </button>
                   <button type="button" disabled={state.busy} onClick={() => setConfirmReset(false)} className="inline-flex h-10 items-center rounded-full px-4 text-caption font-semibold text-navy-900 ring-1 ring-ink/15">
-                    Cancel
+                    {t("Cancel")}
                   </button>
                 </div>
               </div>
             ) : (
               <button type="button" onClick={() => setConfirmReset(true)} className="flex h-12 items-center gap-3 rounded-2xl px-3 text-body-sm font-semibold text-navy-950 ring-1 ring-ink/10 hover:bg-sunken">
-                <RotateCcw size={18} aria-hidden /> Reset demo…
+                <RotateCcw size={18} aria-hidden /> {t("Reset demo…")}
               </button>
             ))}
           <button type="button" onClick={() => void signOut()} className="flex h-12 items-center gap-3 rounded-2xl px-3 text-body-sm font-semibold text-navy-950 ring-1 ring-ink/10 hover:bg-sunken">
-            <Users size={18} aria-hidden /> Switch account
+            <Users size={18} aria-hidden /> {t("Switch account")}
           </button>
           <button type="button" onClick={() => void signOut()} className="flex h-12 items-center gap-3 rounded-2xl bg-navy-950 px-3 text-body-sm font-semibold text-white hover:bg-navy-900">
-            <LogOut size={18} aria-hidden /> Sign out of this device
+            <LogOut size={18} aria-hidden /> {t("Sign out of this device")}
           </button>
-          <p className="text-caption text-ink-muted">Signing out keeps this account's data. Reopen it any time from the account list.</p>
+          <p className="text-caption text-ink-muted">{t("Signing out keeps this account's data. Reopen it any time from the account list.")}</p>
         </div>
       </div>
     </div>

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Bell, Gift } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { cn } from "@/lib/cn";
+import { useT } from "@/i18n";
 
 export function Avatar({
   initials = "AH",
@@ -50,12 +51,13 @@ export function AppTopBar({
   /** Optional account button (demo accounts). */
   account?: ReactNode;
 }) {
+  const t = useT();
   return (
     <div className="flex h-14 items-center gap-1 bg-navy-950 pl-4 pr-2 text-white">
       <button
         type="button"
         onClick={onHome}
-        aria-label="GREAT EMPOWER home"
+        aria-label={t("GREAT EMPOWER home")}
         className="mr-auto inline-flex min-h-11 items-center rounded-lg"
       >
         <Logo tone="white" className="w-[112px]" />
@@ -63,7 +65,7 @@ export function AppTopBar({
       <button
         type="button"
         onClick={onRewardsClick}
-        aria-label={`Rewards Hub, ${points.toLocaleString("en-MY")} points`}
+        aria-label={t("Rewards Hub, {n} points", { n: points.toLocaleString("en-MY") })}
         className="inline-flex h-11 shrink-0 items-center"
       >
         <span className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white/10 px-3.5 text-body-sm font-semibold tabular-nums text-white transition-colors hover:bg-white/15">
@@ -75,7 +77,7 @@ export function AppTopBar({
       <button
         type="button"
         onClick={onNotificationsClick}
-        aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
+        aria-label={unread ? t("Notifications, {n} unread", { n: unread }) : t("Notifications")}
         className="relative inline-flex size-11 shrink-0 items-center justify-center rounded-full text-white/85 transition-colors hover:text-white"
       >
         <Bell size={20} strokeWidth={1.75} aria-hidden />

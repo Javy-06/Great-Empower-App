@@ -1,4 +1,5 @@
 import { createStore, useStore } from "@/state/store";
+import { msg } from "@/i18n/msg";
 
 /**
  * Accounts known to THIS browser. This is a demo account picker, not real authentication:
@@ -58,8 +59,8 @@ export function setActiveAccount(id: string | null) {
 
 /** Label shown in the picker. Never implies a verified identity. */
 export function accountLabel(a: DeviceAccount, all: DeviceAccount[] = registryStore.get().accounts) {
-  if (a.type === "demo") return "Demo account";
-  if (a.type === "legacy") return "Earlier progress on this device";
+  if (a.type === "demo") return msg("Demo account");
+  if (a.type === "legacy") return msg("Earlier progress on this device");
   const news = all.filter((x) => x.type === "new").sort((x, y) => x.createdAt - y.createdAt);
   const n = news.findIndex((x) => x.id === a.id) + 1;
   return a.displayName ? `${a.displayName} · new account` : `New account ${n || ""}`.trim();

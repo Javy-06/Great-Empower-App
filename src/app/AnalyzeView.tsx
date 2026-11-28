@@ -18,17 +18,19 @@ import { ApplyFlow, readApply } from "./protect/ApplyFlow";
 import { ProductExplorer } from "./protection/ProductExplorer";
 import { AdviserRequest } from "./protect/AdviserRequest";
 import { GapDetail } from "./protect/GapDetail";
+import { useT, t as tx } from "@/i18n";
+import { msg } from "@/i18n/msg";
 
 const rm = (value: number) => `RM ${value.toLocaleString("en-MY")}`;
 
 // Illustrative sample figures — unchanged from the original Analyze screen. No new calculations:
 // the only derived values are the gap (reference − current) and its share, as before.
 const incomeProtection = { current: 36000, reference: 90000 };
-const spending = [
-  { label: "Needs", value: 52, cls: "bg-navy-900", text: "text-white" },
-  { label: "Wants", value: 26, cls: "bg-navy-300", text: "text-navy-950" },
-  { label: "Savings", value: 14, cls: "bg-teal-600", text: "text-white" },
-  { label: "Protection", value: 8, cls: "bg-crimson-600", text: "text-white" },
+const spending = () => [
+  { label: tx("Needs"), value: 52, cls: "bg-navy-900", text: "text-white" },
+  { label: tx("Wants"), value: 26, cls: "bg-navy-300", text: "text-navy-950" },
+  { label: tx("Savings"), value: 14, cls: "bg-teal-600", text: "text-white" },
+  { label: tx("Protection"), value: 8, cls: "bg-crimson-600", text: "text-white" },
 ];
 const SAVINGS_GUIDELINE = 20; // the common 50/30/20 guideline, as stated on the original screen
 
@@ -44,14 +46,14 @@ function SampleAnalysis() {
       {/* Story 1 — the protection gap */}
       <Band tone="paper" labelledBy="gap-heading">
         <Container>
-          <p className="text-overline uppercase text-teal-700">01 · Income protection</p>
+          <p className="text-overline uppercase text-teal-700">{tx("01 · Income protection")}</p>
           <h2 id="gap-heading" className="sr-only">
-            Income protection gap
+            {tx("Income protection gap")}
           </h2>
           <div className="mt-6 grid gap-10 lg:grid-cols-[7fr_5fr] lg:items-end">
             <div>
               <p className="text-caption font-semibold uppercase tracking-[0.12em] text-ink-muted">
-                Estimated gap
+                {tx("Estimated gap")}
               </p>
               <p className="mt-2 font-brand text-figure tabular-nums text-crimson-600">
                 <span className="align-top text-chapter">RM</span>
@@ -59,8 +61,7 @@ function SampleAnalysis() {
               </p>
             </div>
             <p className="max-w-md text-lede text-ink">
-              If income stopped, existing support would cover only{" "}
-              <strong className="font-semibold">{pct}%</strong> of a common reference amount.
+              {tx("If income stopped, existing support would cover only {pct}% of a common reference amount.", { pct })}
             </p>
           </div>
 
@@ -80,28 +81,26 @@ function SampleAnalysis() {
               </div>
             </div>
             <figcaption className="mt-3 flex flex-wrap justify-between gap-2 text-body-sm tabular-nums text-ink-secondary">
-              <span>Current support {rm(incomeProtection.current)}</span>
-              <span>Reference {rm(incomeProtection.reference)}</span>
+              <span>{tx("Current support {amount}", { amount: rm(incomeProtection.current) })}</span>
+              <span>{tx("Reference {amount}", { amount: rm(incomeProtection.reference) })}</span>
             </figcaption>
           </figure>
 
           <dl className="mt-12 grid gap-8 border-t border-ink/15 pt-8 sm:grid-cols-2">
             <div>
               <dt className="text-caption font-semibold uppercase tracking-[0.12em] text-ink-muted">
-                In the sample
+                {tx("In the sample")}
               </dt>
               <dd className="mt-2 text-body text-ink-secondary">
-                {rm(incomeProtection.current)} of support already in place against a{" "}
-                {rm(incomeProtection.reference)} reference.
+                {tx("{current} of support already in place against a {reference} reference.", { current: rm(incomeProtection.current), reference: rm(incomeProtection.reference) })}
               </dd>
             </div>
             <div>
               <dt className="text-caption font-semibold uppercase tracking-[0.12em] text-ink-muted">
-                Assumptions
+                {tx("Assumptions")}
               </dt>
               <dd className="mt-2 text-body text-ink-secondary">
-                The reference is a planning rule of thumb, not a recommendation. Medical cover pays
-                bills, not salary, so it is not counted.
+                {tx("The reference is a planning rule of thumb, not a recommendation. Medical cover pays bills, not salary, so it is not counted.")}
               </dd>
             </div>
           </dl>
@@ -111,17 +110,17 @@ function SampleAnalysis() {
       {/* Story 2 — where the money goes */}
       <Band tone="canvas" labelledBy="mix-heading">
         <Container>
-          <p className="text-overline uppercase text-teal-700">02 · Monthly spending</p>
+          <p className="text-overline uppercase text-teal-700">{tx("02 · Monthly spending")}</p>
           <h2 id="mix-heading" className="mt-4 max-w-2xl font-brand text-chapter text-navy-950">
-            Savings sit six points below the 50/30/20 guideline.
+            {tx("Savings sit six points below the 50/30/20 guideline.")}
           </h2>
           <figure
             className="mt-12"
-            aria-label="Sample spending mix: needs 52%, wants 26%, savings 14%, protection 8%"
+            aria-label={tx("Sample spending mix: needs 52%, wants 26%, savings 14%, protection 8%")}
           >
             <div className="relative">
               <div className="flex h-16 w-full overflow-hidden">
-                {spending.map(({ label, value, cls, text }) => (
+                {spending().map(({ label, value, cls, text }) => (
                   <div
                     key={label}
                     className={cn(
@@ -142,7 +141,7 @@ function SampleAnalysis() {
               />
             </div>
             <figcaption className="mt-6 grid grid-cols-2 gap-x-6 gap-y-3 text-body-sm sm:grid-cols-4">
-              {spending.map(({ label, value, cls }) => (
+              {spending().map(({ label, value, cls }) => (
                 <span key={label} className="inline-flex items-center gap-2 text-ink-secondary">
                   <span className={cn("size-3", cls)} aria-hidden />
                   {label} <span className="font-semibold tabular-nums text-ink">{value}%</span>
@@ -151,9 +150,7 @@ function SampleAnalysis() {
             </figcaption>
           </figure>
           <p className="mt-8 max-w-xl text-body text-ink-secondary">
-            Dashed frame: where savings would sit at the {SAVINGS_GUIDELINE}% guideline. A sample
-            budget of RM 3,200 a month — guidelines are a starting point for reflection, not a
-            target.
+            {tx("Dashed frame: where savings would sit at the {n}% guideline. A sample budget of RM 3,200 a month — guidelines are a starting point for reflection, not a target.", { n: SAVINGS_GUIDELINE })}
           </p>
 
           <div className="mt-12 border-t border-ink/15 pt-4">
@@ -163,7 +160,7 @@ function SampleAnalysis() {
               onClick={() => setShowAbout((value) => !value)}
               className="inline-flex min-h-11 items-center gap-2 text-body-sm font-semibold text-navy-800"
             >
-              About this data
+              {tx("About this data")}
               <ChevronDown
                 size={18}
                 className={cn("transition-transform", showAbout && "rotate-180")}
@@ -172,9 +169,7 @@ function SampleAnalysis() {
             </button>
             {showAbout && (
               <p className="ge-reveal mt-2 max-w-2xl text-body-sm text-ink-secondary" role="status">
-                Both views use illustrative sample figures. They are not based on a user account, a
-                financial assessment or any insurer's product, and they are not a personal insurance
-                assessment.
+                {tx("Both views use illustrative sample figures. They are not based on a user account, a financial assessment or any insurer's product, and they are not a personal insurance assessment.")}
               </p>
             )}
           </div>
@@ -192,17 +187,17 @@ export type AreaStatus = "covered" | "review" | "gap" | "not-assessed";
 
 /** Each status has a colour AND a shape, so it never depends on colour alone. */
 export const statusStyle: Record<AreaStatus, { label: string; cls: string; bar: string; icon: typeof Check }> = {
-  covered: { label: "Covered", cls: "bg-success-50 text-success-700", bar: "bg-success-700 text-white", icon: Check },
-  review: { label: "Review", cls: "bg-gold-50 text-gold-700", bar: "bg-gold-500 text-navy-950", icon: TriangleAlert },
-  gap: { label: "Gap", cls: "bg-crimson-50 text-crimson-700", bar: "bg-crimson-600 text-white", icon: X },
-  "not-assessed": { label: "Not assessed", cls: "bg-sunken text-ink-muted", bar: "bg-sunken text-ink-muted", icon: CircleHelp },
+  covered: { label: msg("Covered"), cls: "bg-success-50 text-success-700", bar: "bg-success-700 text-white", icon: Check },
+  review: { label: msg("Review"), cls: "bg-gold-50 text-gold-700", bar: "bg-gold-500 text-navy-950", icon: TriangleAlert },
+  gap: { label: msg("Gap"), cls: "bg-crimson-50 text-crimson-700", bar: "bg-crimson-600 text-white", icon: X },
+  "not-assessed": { label: msg("Not assessed"), cls: "bg-sunken text-ink-muted", bar: "bg-sunken text-ink-muted", icon: CircleHelp },
 };
 
 export const areaMeta: Record<ProtectionArea, { icon: typeof HeartPulse; tone: string; what: string }> = {
-  medical: { icon: HeartPulse, tone: "bg-crimson-50 text-crimson-600", what: "Hospitalisation, surgery & medical costs" },
-  critical: { icon: ShieldPlus, tone: "bg-navy-50 text-navy-700", what: "Financial support for major illnesses" },
-  life: { icon: Users, tone: "bg-gold-50 text-gold-700", what: "Income support for people who depend on you" },
-  accident: { icon: Accessibility, tone: "bg-teal-50 text-teal-700", what: "Protection for injuries and disability" },
+  medical: { icon: HeartPulse, tone: "bg-crimson-50 text-crimson-600", what: msg("Hospitalisation, surgery & medical costs") },
+  critical: { icon: ShieldPlus, tone: "bg-navy-50 text-navy-700", what: msg("Financial support for major illnesses") },
+  life: { icon: Users, tone: "bg-gold-50 text-gold-700", what: msg("Income support for people who depend on you") },
+  accident: { icon: Accessibility, tone: "bg-teal-50 text-teal-700", what: msg("Protection for injuries and disability") },
 };
 
 /**
@@ -221,31 +216,31 @@ export function assess(
   if (answer === "yes")
     return {
       status: "covered",
-      why: "Your answer, not verified. Check its limits and exclusions.",
-      next: { label: "Deductibles & limits explained", href: "app/guide/article/cost-sharing-explained" },
+      why: msg("Your answer, not verified. Check its limits and exclusions."),
+      next: { label: msg("Deductibles & limits explained"), href: "app/guide/article/cost-sharing-explained" },
     };
   if (answer === "no" && priority)
     return {
       status: "gap",
-      why: "A priority for you, with no cover yet.",
-      next: { label: "Explore cover options", href: `${GET_COVER}/${area}` },
+      why: msg("A priority for you, with no cover yet."),
+      next: { label: msg("Explore cover options"), href: `${GET_COVER}/${area}` },
     };
   if (answer === "no")
     return {
       status: "review",
-      why: "No cover, not a priority. Revisit as your life changes.",
-      next: { label: "How much cover do I need?", href: "app/guide/article/how-much-cover" },
+      why: msg("No cover, not a priority. Revisit as your life changes."),
+      next: { label: msg("How much cover do I need?"), href: "app/guide/article/how-much-cover" },
     };
   if (answer === "not-sure")
     return {
       status: "review",
-      why: "Not sure? Check your policies and work benefits.",
-      next: { label: "Learn the basics", href: "app/learn" },
+      why: msg("Not sure? Check your policies and work benefits."),
+      next: { label: msg("Learn the basics"), href: "app/learn" },
     };
   return {
     status: "not-assessed",
-    why: "Answer this in your check to see a finding.",
-    next: { label: "Answer in your check", href: "app/protect/check" },
+    why: msg("Answer this in your check to see a finding."),
+    next: { label: msg("Answer in your check"), href: "app/protect/check" },
   };
 }
 
@@ -287,6 +282,7 @@ export function AnalyzeView() {
 }
 
 function ProtectOverview() {
+  const t = useT();
   const p = useProfile();
   const completeness = profileCompleteness(p);
   const results = (Object.keys(areaMeta) as ProtectionArea[]).map((area) => ({ area, ...assess(area, p) }));
@@ -320,22 +316,22 @@ function ProtectOverview() {
               className="relative size-20 shrink-0 rounded-full"
               style={{ background: `conic-gradient(var(--color-teal-600) ${completeness.percent * 3.6}deg, var(--color-sunken) 0deg)` }}
               role="img"
-              aria-label={`Check ${completeness.percent}% complete`}
+              aria-label={t("Check {n}% complete", { n: completeness.percent })}
             >
               <span className="absolute inset-2 flex items-center justify-center rounded-full bg-surface text-heading font-bold tabular-nums text-navy-950">
                 {completeness.percent}%
               </span>
             </div>
             <div className="min-w-0">
-              <h2 id="completeness-title" className="text-subheading text-navy-950">Your check</h2>
+              <h2 id="completeness-title" className="text-subheading text-navy-950">{t("Your check")}</h2>
               <p className="text-body-sm text-ink-secondary">
-                {completeness.done} of {completeness.total} answers. Findings use only what you entered and aren't verified.
+                {t("{n} of {total} answers. Findings use only what you entered and aren't verified.", { n: completeness.done, total: completeness.total })}
               </p>
             </div>
           </div>
           {completeness.done < completeness.total && (
             <button type="button" onClick={() => goHash("app/protect/check")} className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-navy-900 text-body-sm font-semibold text-white">
-              {hasData ? "Finish your check" : "Start your check"} <ArrowRight size={16} aria-hidden />
+              {t(hasData ? "Finish your check" : "Start your check")} <ArrowRight size={16} aria-hidden />
             </button>
           )}
         </section>
@@ -344,7 +340,7 @@ function ProtectOverview() {
       <ProtectJourney />
 
       <Container className="mt-7" id="protect-gaps">
-        <h2 className="text-heading text-navy-950">Your gaps</h2>
+        <h2 className="text-heading text-navy-950">{t("Your gaps")}</h2>
         {assessed.length > 0 && <GapSummary results={results} />}
         {assessed.length > 0 && (
           <ul className="mt-3 grid gap-2.5">
@@ -363,17 +359,17 @@ function ProtectOverview() {
                       <Icon size={20} aria-hidden />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-body font-semibold text-navy-950">{areaLabels[area]}</span>
-                      <span className="block text-caption text-ink-muted">{meta.what}</span>
+                      <span className="block text-body font-semibold text-navy-950">{t(areaLabels[area])}</span>
+                      <span className="block text-caption text-ink-muted">{t(meta.what)}</span>
                     </span>
                     <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-caption font-bold", statusStyle[status].cls)}>
                       {(() => { const I = statusStyle[status].icon; return <I size={13} strokeWidth={2.5} aria-hidden />; })()}
-                      {statusStyle[status].label}
+                      {t(statusStyle[status].label)}
                     </span>
                   </span>
-                  <span className="mt-2.5 block text-body-sm text-ink-secondary">{why}</span>
+                  <span className="mt-2.5 block text-body-sm text-ink-secondary">{t(why)}</span>
                   <span className="mt-2 inline-flex min-h-6 items-center gap-1 text-body-sm font-semibold text-crimson-600">
-                    See details and next steps <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" aria-hidden />
+                    {t("See details and next steps")} <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" aria-hidden />
                   </span>
                   </button>
                 </li>
@@ -386,7 +382,7 @@ function ProtectOverview() {
             <div className="flex items-center gap-3">
               {!assessed.length && <ProfileSpot className="w-24 shrink-0" />}
               <p className="text-body-sm font-semibold text-navy-950">
-                {assessed.length ? "Not assessed yet" : "Answer your check to see a finding for each area"}
+                {t(assessed.length ? "Not assessed yet" : "Answer your check to see a finding for each area")}
               </p>
             </div>
             <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -404,8 +400,8 @@ function ProtectOverview() {
                         <Icon size={17} aria-hidden />
                       </span>
                       <span className="min-w-0 flex-1 text-caption font-semibold leading-tight text-navy-950">
-                        {areaLabels[area]}
-                        <span className="sr-only">: not assessed yet</span>
+                        {t(areaLabels[area])}
+                        <span className="sr-only">: {t("not assessed yet")}</span>
                       </span>
                       <ArrowRight size={14} className="shrink-0 text-ink-muted" aria-hidden />
                     </button>
@@ -419,20 +415,20 @@ function ProtectOverview() {
 
       {hasData && (
         <Container className="mt-7">
-          <h2 className="text-heading text-navy-950">What to do next</h2>
+          <h2 className="text-heading text-navy-950">{t("What to do next")}</h2>
           <div className="mt-3 rounded-2xl bg-navy-950 p-5 text-white">
             <p className="font-brand text-[1.5rem] font-semibold leading-tight">
               {gaps.length
-                ? `${gaps.length} priority ${gaps.length === 1 ? "area has" : "areas have"} no cover yet.`
-                : "No priority gaps from your answers."}
+                ? t(gaps.length === 1 ? "{n} priority area has no cover yet." : "{n} priority areas have no cover yet.", { n: gaps.length })
+                : t("No priority gaps from your answers.")}
             </p>
             <p className="mt-1 text-body-sm text-white/75">
               {gaps.length
-                ? `Start with ${areaLabels[gaps[0].area].toLowerCase()}: understand it, get ready, then choose to apply online or with an adviser. There's no rush.`
-                : "Keep reviewing as your income, commitments and life stage change. You can still explore cover and how to apply."}
+                ? t("Start with {area}: understand it, get ready, then choose to apply online or with an adviser. There's no rush.", { area: t(areaLabels[gaps[0].area]).toLowerCase() })
+                : t("Keep reviewing as your income, commitments and life stage change. You can still explore cover and how to apply.")}
             </p>
             <button type="button" onClick={() => goHash(gaps.length ? `${GET_COVER}/${gaps[0].area}` : GET_COVER)} className="mt-4 inline-flex h-12 items-center gap-2 rounded-full bg-crimson-600 px-5 text-body-sm font-bold text-white">
-              {gaps.length ? `Explore ${areaLabels[gaps[0].area].toLowerCase()} cover` : "Explore cover options"} <ArrowRight size={16} aria-hidden />
+              {gaps.length ? t("Explore {area} cover", { area: t(areaLabels[gaps[0].area]).toLowerCase() }) : t("Explore cover options")} <ArrowRight size={16} aria-hidden />
             </button>
           </div>
         </Container>
@@ -443,13 +439,13 @@ function ProtectOverview() {
       <Container className="mt-7">
         <details className="group rounded-2xl bg-surface ring-1 ring-ink/[0.07]">
           <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between px-4 text-body-sm font-semibold text-navy-900">
-            See a sample analysis (illustrative profile)
+            {t("See a sample analysis (illustrative profile)")}
             <ChevronDown size={18} className="transition-transform group-open:rotate-180" aria-hidden />
           </summary>
           <SampleAnalysis />
         </details>
         <p className="mt-3 text-caption text-ink-muted">
-          Educational assessment only. It does not verify any policy and is not financial advice.
+          {t("Educational assessment only. It does not verify any policy and is not financial advice.")}
         </p>
       </Container>
     </>
@@ -458,11 +454,12 @@ function ProtectOverview() {
 
 /** At a glance: one segment per area (colour + icon + name), then a count per status. */
 function GapSummary({ results }: { results: Array<{ area: ProtectionArea; status: AreaStatus }> }) {
+  const t = useT();
   const order: AreaStatus[] = ["covered", "review", "gap", "not-assessed"];
   const counts = order.map((st) => ({ st, n: results.filter((r) => r.status === st).length })).filter((c) => c.n);
   return (
     <figure className="mt-3 rounded-2xl bg-surface p-4 ring-1 ring-ink/[0.07]">
-      <ul className="grid grid-cols-4 gap-1.5" aria-label="Your four areas at a glance">
+      <ul className="grid grid-cols-4 gap-1.5" aria-label={t("Your four areas at a glance")}>
         {results.map(({ area, status }) => {
           const st = statusStyle[status];
           const Icon = st.icon;
@@ -474,8 +471,8 @@ function GapSummary({ results }: { results: Array<{ area: ProtectionArea; status
                 className={cn("flex min-h-[4.25rem] w-full flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-center transition-[filter] hover:brightness-95", st.bar)}
               >
                 <Icon size={18} strokeWidth={2.5} aria-hidden />
-                <span className="text-[12px] font-semibold leading-tight">{areaLabels[area]}</span>
-                <span className="sr-only">: {st.label}</span>
+                <span className="text-[12px] font-semibold leading-tight">{t(areaLabels[area])}</span>
+                <span className="sr-only">: {t(st.label)}</span>
               </button>
             </li>
           );
@@ -487,7 +484,7 @@ function GapSummary({ results }: { results: Array<{ area: ProtectionArea; status
           return (
             <span key={st} className="inline-flex items-center gap-1.5">
               <span className={cn("inline-flex size-5 items-center justify-center rounded-full", statusStyle[st].bar)}><Icon size={12} strokeWidth={2.5} aria-hidden /></span>
-              {n} {statusStyle[st].label.toLowerCase()}
+              {n} {t(statusStyle[st].label).toLowerCase()}
             </span>
           );
         })}

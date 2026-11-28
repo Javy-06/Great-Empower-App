@@ -29,6 +29,7 @@ import { PageHero } from "@/components/layout/PageHero";
 import { cn } from "@/lib/cn";
 import { TermExplainer } from "./TermExplainer";
 import { CoverPanels, ExampleCard, HowItWorks, LearnMore, paysAs } from "./CoverageGuide";
+import { useT, t as tx } from "@/i18n";
 import { AccidentStory, BillSplitter, CiTimeline, FamilyMap } from "./CategoryStories";
 import { AccidentIcon, CriticalIllnessIcon, FamilyIcon, IncomeIcon, MedicalIcon, type IconLike } from "@/components/illustrations/GeIcons";
 import {
@@ -96,12 +97,12 @@ function HubView() {
   return (
     <>
       <PageHero
-        eyebrow="How protection works"
-        title="A bad day shouldn't wreck your finances."
-        text="Five kinds of cover, explained in pictures."
+        eyebrow={tx("How protection works")}
+        title={tx("A bad day shouldn't wreck your finances.")}
+        text={tx("Five kinds of cover, explained in pictures.")}
         image="/images/pexels/family-protection-conversation.webp"
         imagePosition="55% 30%"
-        backLabel="Learn"
+        backLabel={tx("Learn")}
         onBack={() => go("app/learn")}
         titleId="protection-title"
       />
@@ -109,13 +110,13 @@ function HubView() {
       {/* 1 — The big picture */}
       <Container className="relative -mt-6 max-w-[60rem]">
         <section aria-labelledby="big-picture" className="rounded-2xl bg-surface p-4 shadow-e2 ring-1 ring-ink/[0.06] sm:p-6">
-          <h2 id="big-picture" className="sr-only">Why protection matters</h2>
+          <h2 id="big-picture" className="sr-only">{tx("Why protection matters")}</h2>
           <ol className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-4">
             {[
-              { icon: UserRound, label: "You", text: "Studying, working, saving", tone: "bg-navy-900 text-white" },
-              { icon: Zap, label: "Something happens", text: "Illness, accident, losing income", tone: "bg-gold-500 text-navy-950" },
-              { icon: Wallet, label: "Costs hit", text: "Bills grow, savings drain", tone: "bg-crimson-600 text-white" },
-              { icon: ShieldCheck, label: "Protection helps", text: "Pays part of the cost, as agreed", tone: "bg-teal-600 text-white" },
+              { icon: UserRound, label: tx("You"), text: tx("Studying, working, saving"), tone: "bg-navy-900 text-white" },
+              { icon: Zap, label: tx("Something happens"), text: tx("Illness, accident, losing income"), tone: "bg-gold-500 text-navy-950" },
+              { icon: Wallet, label: tx("Costs hit"), text: tx("Bills grow, savings drain"), tone: "bg-crimson-600 text-white" },
+              { icon: ShieldCheck, label: tx("Protection helps"), text: tx("Pays part of the cost, as agreed"), tone: "bg-teal-600 text-white" },
             ].map(({ icon: Icon, label, text, tone }, i) => (
               <li key={label} className="relative flex flex-col items-start">
                 <span className={cn("inline-flex size-12 items-center justify-center rounded-2xl", tone)}>
@@ -131,7 +132,7 @@ function HubView() {
       </Container>
 
       {/* 2 + 3 — What can happen → which cover helps */}
-      <Section id="what-happens" overline="What can happen" title="Five risks, five kinds of cover">
+      <Section id="what-happens" overline={tx("What can happen")} title={tx("Five risks, five kinds of cover")}>
         <ul className="grid gap-2.5 sm:grid-cols-2">
           {protectionCategories.map((c) => (
             <li key={c.slug} className="sm:last:col-span-2">
@@ -142,29 +143,28 @@ function HubView() {
         <p className="mt-3 flex items-start gap-2 text-caption text-ink-muted">
           <Info size={14} className="mt-0.5 shrink-0" aria-hidden />
           <span>
-            Each cover has two names: the <strong className="font-semibold text-navy-900">purpose</strong> (what it helps with) and the{" "}
-            <strong className="font-semibold text-navy-900">official category</strong> you'll see on a policy.
+            {tx("Each cover has two names: the purpose (what it helps with) and the official category you'll see on a policy.")}
           </span>
         </p>
       </Section>
 
       {/* 4 — Savings ≠ insurance ≠ investing */}
-      <Section id="money-tools" overline="Different tools" title="Savings, insurance and investing do different jobs">
+      <Section id="money-tools" overline={tx("Different tools")} title={tx("Savings, insurance and investing do different jobs")}>
         <MoneyToolsCompare />
       </Section>
 
       {/* 5 — How a medical bill is shared */}
-      <Section id="bill" overline="Medical insurance, step by step" title="Having cover doesn't mean a zero bill">
+      <Section id="bill" overline={tx("Medical insurance, step by step")} title={tx("Having cover doesn't mean a zero bill")}>
         <BillBreakdown />
       </Section>
 
       {/* 6 — Before you buy */}
-      <Section id="before-buy" overline="Before you buy" title="Eight questions to ask">
+      <Section id="before-buy" overline={tx("Before you buy")} title={tx("Eight questions to ask")}>
         <BuyChecklist />
       </Section>
 
       {/* 7 — Where to get protection */}
-      <Section id="channels" overline="Where to get it" title="Three ways people get cover">
+      <Section id="channels" overline={tx("Where to get it")} title={tx("Three ways people get cover")}>
         <Channels />
       </Section>
 
@@ -174,16 +174,16 @@ function HubView() {
           <button type="button" onClick={() => go(`${PROTECTION_HASH}/products`)} className="group flex w-full items-center gap-4 rounded-2xl bg-navy-950 p-4 text-left text-white shadow-e2 sm:col-span-2">
             <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl bg-white/10"><Scale size={22} aria-hidden /></span>
             <span className="min-w-0 flex-1">
-              <span className="block text-body font-semibold">Explore and compare products</span>
-              <span className="block text-caption text-white/80">Verified facts side by side — no rankings or prices.</span>
+              <span className="block text-body font-semibold">{tx("Explore and compare products")}</span>
+              <span className="block text-caption text-white/80">{tx("Verified facts side by side — no rankings or prices.")}</span>
             </span>
             <ArrowRight size={18} className="shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
           </button>
-          <LinkRow icon={Scale} title="A dispute with your insurer?" text="After its final decision, you can go to FMOS." source={protectionSources.fmos} />
-          <LinkRow icon={Landmark} title="If an insurer fails" text="PIDM protects eligible benefits, up to set limits." source={protectionSources.pidm} />
+          <LinkRow icon={Scale} title={tx("A dispute with your insurer?")} text={tx("After its final decision, you can go to FMOS.")} source={protectionSources.fmos} />
+          <LinkRow icon={Landmark} title={tx("If an insurer fails")} text={tx("PIDM protects eligible benefits, up to set limits.")} source={protectionSources.pidm} />
         </div>
         <p className="mt-4 text-caption text-ink-muted">
-          Each category lists Great Eastern products we could verify in official documents ({researchedProducts.filter((p) => p.evidence === "VERIFIED_OFFICIAL").length}, checked {PRODUCT_RESEARCH_DATE}). Independent education — not affiliated with Great Eastern, and not a recommendation or quote.
+          {tx("Each category lists Great Eastern products we could verify in official documents ({n}, checked {date}). Independent education — not affiliated with Great Eastern, and not a recommendation or quote.", { n: researchedProducts.filter((p) => p.evidence === "VERIFIED_OFFICIAL").length, date: PRODUCT_RESEARCH_DATE })}
         </p>
       </Container>
       <div className="pb-6" />
@@ -192,11 +192,12 @@ function HubView() {
 }
 
 function Section({ id, overline, title, children }: { id: string; overline: string; title: string; children: ReactNode }) {
+  const t = useT();
   return (
     <section aria-labelledby={id} className="mt-12">
       <Container className="max-w-[60rem]">
-        <p className="text-overline uppercase tracking-[0.18em] text-teal-700">{overline}</p>
-        <h2 id={id} className="mt-1 font-brand text-[1.75rem] font-semibold leading-tight text-navy-950 sm:text-[2.125rem]">{title}</h2>
+        <p className="text-overline uppercase tracking-[0.18em] text-teal-700">{t(overline)}</p>
+        <h2 id={id} className="mt-1 font-brand text-[1.75rem] font-semibold leading-tight text-navy-950 sm:text-[2.125rem]">{t(title)}</h2>
         <div className="mt-4">{children}</div>
       </Container>
     </section>
@@ -204,6 +205,7 @@ function Section({ id, overline, title, children }: { id: string; overline: stri
 }
 
 function RiskRow({ category: c }: { category: ProtectionCategory }) {
+  const t = useT();
   const Spot = categorySpots[c.slug];
   const Icon = categoryIcons[c.slug];
   return (
@@ -217,14 +219,14 @@ function RiskRow({ category: c }: { category: ProtectionCategory }) {
       </span>
       <span className="flex min-w-0 flex-1 flex-col justify-center py-1">
         <span className="flex items-center gap-1.5 text-caption font-semibold text-crimson-700">
-          <span className="sr-only">Risk: </span>{c.event}
+          <span className="sr-only">{t("Risk:")} </span>{t(c.event)}
         </span>
         <span className="mt-0.5 flex items-center gap-2 text-body font-semibold leading-snug text-navy-950">
           <span className={cn("inline-flex size-7 shrink-0 items-center justify-center rounded-lg", categoryTones[c.slug])}><Icon size={16} aria-hidden /></span>
-          {c.purpose}
+          {t(c.purpose)}
         </span>
         <span className="mt-1.5 inline-flex w-fit items-center gap-1.5 rounded-full bg-teal-50 px-2.5 py-1 text-caption font-semibold text-teal-800">
-          <ShieldCheck size={13} aria-hidden /> {paysAs[c.slug]}
+          <ShieldCheck size={13} aria-hidden /> {t(paysAs[c.slug])}
         </span>
         <span className="mt-1 block text-caption text-ink-muted">{c.official}</span>
       </span>
@@ -236,24 +238,24 @@ function RiskRow({ category: c }: { category: ProtectionCategory }) {
 type Mark = "yes" | "no" | "some";
 function MoneyToolsCompare() {
   const tools = [
-    { icon: PiggyBank, name: "Savings", line: "Money you already have", tone: "bg-teal-600 text-white" },
-    { icon: ShieldCheck, name: "Insurance", line: "Protection against specific risks", tone: "bg-navy-900 text-white" },
-    { icon: TrendingUp, name: "Investing", line: "May grow — or fall", tone: "bg-gold-500 text-navy-950" },
+    { icon: PiggyBank, name: tx("Savings"), line: tx("Money you already have"), tone: "bg-teal-600 text-white" },
+    { icon: ShieldCheck, name: tx("Insurance"), line: tx("Protection against specific risks"), tone: "bg-navy-900 text-white" },
+    { icon: TrendingUp, name: tx("Investing"), line: tx("May grow — or fall"), tone: "bg-gold-500 text-navy-950" },
   ];
   const rows: Array<{ q: string; v: [Mark, Mark, Mark] }> = [
-    { q: "Use it any time", v: ["yes", "no", "some"] },
-    { q: "Pays a big sum for a covered event", v: ["no", "yes", "no"] },
-    { q: "Can grow over time", v: ["some", "no", "yes"] },
-    { q: "Can lose value", v: ["no", "no", "yes"] },
+    { q: tx("Use it any time"), v: ["yes", "no", "some"] },
+    { q: tx("Pays a big sum for a covered event"), v: ["no", "yes", "no"] },
+    { q: tx("Can grow over time"), v: ["some", "no", "yes"] },
+    { q: tx("Can lose value"), v: ["no", "no", "yes"] },
   ];
-  const markLabel: Record<Mark, string> = { yes: "Yes", no: "No", some: "Partly" };
+  const markLabel: Record<Mark, string> = { yes: tx("Yes"), no: tx("No"), some: tx("Partly") };
   // One grid template for the header and every row, so marks always sit under their tool.
   // Mobile: the question spans the full width above three equal mark columns.
   const grid = "grid grid-cols-3 sm:grid-cols-[34%_1fr_1fr_1fr]";
   return (
-    <div role="table" aria-label="How savings, insurance and investing compare" className="overflow-hidden rounded-2xl bg-surface ring-1 ring-ink/[0.08]">
+    <div role="table" aria-label={tx("How savings, insurance and investing compare")} className="overflow-hidden rounded-2xl bg-surface ring-1 ring-ink/[0.08]">
       <div role="row" className={cn(grid, "border-b border-ink/10")}>
-        <span role="columnheader" className="hidden sm:block"><span className="sr-only">Question</span></span>
+        <span role="columnheader" className="hidden sm:block"><span className="sr-only">{tx("Question")}</span></span>
         {tools.map(({ icon: Icon, name, line, tone }) => (
           <div key={name} role="columnheader" className="flex flex-col items-center px-2 py-4 text-center">
             <span className={cn("inline-flex size-11 items-center justify-center rounded-2xl", tone)}><Icon size={20} aria-hidden /></span>
@@ -274,7 +276,7 @@ function MoneyToolsCompare() {
         </div>
       ))}
       <p className="border-t border-ink/10 bg-sunken/60 px-3 py-2.5 text-caption text-ink-secondary">
-        Investment-linked insurance mixes protection and investing, so its values aren't guaranteed.
+        {tx("Investment-linked insurance mixes protection and investing, so its values aren't guaranteed.")}
       </p>
     </div>
   );
@@ -289,15 +291,15 @@ function BillBreakdown() {
   const you = BILL.notCovered + BILL.deductible + copay;
   const rm = (n: number) => `RM${n.toLocaleString("en-MY")}`;
   const lines: Array<{ label: string; hint: string; amount: number; who: "you" | "insurer" }> = [
-    { label: "Not covered", hint: "Items the policy excludes", amount: BILL.notCovered, who: "you" },
-    { label: "Deductible", hint: "You pay this first", amount: BILL.deductible, who: "you" },
-    { label: `Co-payment (${BILL.copayPct}%)`, hint: "Your share of the rest", amount: copay, who: "you" },
-    { label: "Insurer pays", hint: "Within the plan's limits", amount: insurer, who: "insurer" },
+    { label: tx("Not covered"), hint: tx("Items the policy excludes"), amount: BILL.notCovered, who: "you" },
+    { label: tx("Deductible"), hint: tx("You pay this first"), amount: BILL.deductible, who: "you" },
+    { label: `Co-payment (${BILL.copayPct}%)`, hint: tx("Your share of the rest"), amount: copay, who: "you" },
+    { label: tx("Insurer pays"), hint: tx("Within the plan's limits"), amount: insurer, who: "insurer" },
   ];
   return (
     <figure className="overflow-hidden rounded-2xl bg-surface ring-1 ring-ink/[0.08]">
       <div className="flex items-center justify-between gap-3 bg-navy-950 px-4 py-3 text-white">
-        <span className="flex items-center gap-2 whitespace-nowrap text-body-sm font-semibold"><HospitalSpot onDark className="-my-2 w-12 shrink-0" /> Hospital bill</span>
+        <span className="flex items-center gap-2 whitespace-nowrap text-body-sm font-semibold"><HospitalSpot onDark className="-my-2 w-12 shrink-0" /> {tx("Hospital bill")}</span>
         <span className="font-brand text-[1.75rem] font-bold tabular-nums">{rm(BILL.total)}</span>
       </div>
       <ol className="divide-y divide-ink/[0.06]">
@@ -318,29 +320,29 @@ function BillBreakdown() {
           <div className="flex-1 bg-navy-900" />
         </div>
         <p className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
-          <span className="text-body-sm font-semibold text-navy-950">You pay</span>
+          <span className="text-body-sm font-semibold text-navy-950">{tx("You pay")}</span>
           <span className="font-brand text-[2rem] font-bold leading-none tabular-nums text-crimson-600">{rm(you)}</span>
         </p>
         <figcaption className="mt-2 text-caption text-ink-muted">
-          Illustrative example, not a real plan. Plans differ: some have no co-payment, and limits can leave more for you to pay.
+          {tx("Illustrative example, not a real plan. Plans differ: some have no co-payment, and limits can leave more for you to pay.")}
         </figcaption>
         <button type="button" onClick={() => go("app/simulate/needs/tool-bill")} className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-body-sm font-semibold text-crimson-600">
-          Try it with your own bill <ArrowRight size={16} aria-hidden />
+          {tx("Try it with your own bill")} <ArrowRight size={16} aria-hidden />
         </button>
       </div>
     </figure>
   );
 }
 
-const CHECKS: Array<{ icon: typeof Receipt; q: string; a: string }> = [
-  { icon: FileText, q: "What's covered?", a: "Check the benefits in the Product Disclosure Sheet (PDS). The policy wording decides." },
-  { icon: ShieldX, q: "What's excluded?", a: "Pre-existing conditions and listed exclusions aren't paid." },
-  { icon: Receipt, q: "Annual limit?", a: "The most the plan pays in one year." },
-  { icon: Wallet, q: "Deductible?", a: "An amount you pay first, before the plan pays." },
-  { icon: Scale, q: "Co-payment?", a: "A share of each bill you pay yourself, e.g. 10%." },
-  { icon: CalendarClock, q: "Waiting period?", a: "Illness soon after cover starts may not be covered." },
-  { icon: TrendingUp, q: "Can premiums rise?", a: "Yes — medical premiums can be revised at renewal." },
-  { icon: FileSearch, q: "How do I claim?", a: "Panel hospitals can bill the insurer with a guarantee letter; otherwise pay first and claim." },
+const CHECKS = (): Array<{ icon: typeof Receipt; q: string; a: string }> => [
+  { icon: FileText, q: tx("What's covered?"), a: tx("Check the benefits in the Product Disclosure Sheet (PDS). The policy wording decides.") },
+  { icon: ShieldX, q: tx("What's excluded?"), a: tx("Pre-existing conditions and listed exclusions aren't paid.") },
+  { icon: Receipt, q: tx("Annual limit?"), a: tx("The most the plan pays in one year.") },
+  { icon: Wallet, q: tx("Deductible?"), a: tx("An amount you pay first, before the plan pays.") },
+  { icon: Scale, q: tx("Co-payment?"), a: tx("A share of each bill you pay yourself, e.g. 10%.") },
+  { icon: CalendarClock, q: tx("Waiting period?"), a: tx("Illness soon after cover starts may not be covered.") },
+  { icon: TrendingUp, q: tx("Can premiums rise?"), a: tx("Yes — medical premiums can be revised at renewal.") },
+  { icon: FileSearch, q: tx("How do I claim?"), a: tx("Panel hospitals can bill the insurer with a guarantee letter; otherwise pay first and claim.") },
 ];
 function BuyChecklist() {
   const [open, setOpen] = useState<number | null>(null);
@@ -348,7 +350,7 @@ function BuyChecklist() {
     <>
       <div className="grid items-center gap-4 lg:grid-cols-[1fr_11rem]">
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {CHECKS.map(({ icon: Icon, q }, i) => (
+        {CHECKS().map(({ icon: Icon, q }, i) => (
           <li key={q}>
             <button
               type="button"
@@ -371,15 +373,15 @@ function BuyChecklist() {
       <div id="check-answer" aria-live="polite" className="min-h-[3.25rem]">
         {open !== null && (
           <p className="ge-reveal mt-2 rounded-xl bg-teal-50 px-4 py-3 text-body-sm text-navy-950">
-            <span className="font-semibold">{CHECKS[open].q}</span> {CHECKS[open].a}
+            <span className="font-semibold">{CHECKS()[open].q}</span> {CHECKS()[open].a}
           </p>
         )}
-        {open === null && <p className="mt-2 px-1 text-caption text-ink-muted">Tap a question for a one-line answer.</p>}
+        {open === null && <p className="mt-2 px-1 text-caption text-ink-muted">{tx("Tap a question for a one-line answer.")}</p>}
       </div>
       <div className="mt-2 flex gap-3 rounded-xl bg-gold-50 px-4 py-3 ring-1 ring-gold-100">
         <CircleAlert size={18} className="mt-0.5 shrink-0 text-gold-700" aria-hidden />
         <div className="text-body-sm text-navy-950">
-          <p><span className="font-semibold">Answer health questions honestly.</span> Not disclosing a condition is one of the biggest reasons hospital guarantee letters are declined.</p>
+          <p><span className="font-semibold">{tx("Answer health questions honestly.")}</span> {tx("Not disclosing a condition is one of the biggest reasons hospital guarantee letters are declined.")}</p>
           <SourceLink source={protectionSources.star} className="mt-1" />
         </div>
       </div>
@@ -393,9 +395,9 @@ function BuyChecklist() {
 
 function Channels() {
   const channels = [
-    { spot: LaptopSpot, title: "Online, direct", text: "Some simple plans — term life, critical illness or medical — are sold on insurers' own websites." },
-    { spot: AdviserSpot, title: "Agent or adviser", text: "Guidance for complex plans. Some products are only sold this way." },
-    { spot: OfficeSpot, title: "Your employer", text: "Group cover from your job — it usually ends when you leave." },
+    { spot: LaptopSpot, title: tx("Online, direct"), text: tx("Some simple plans — term life, critical illness or medical — are sold on insurers' own websites.") },
+    { spot: AdviserSpot, title: tx("Agent or adviser"), text: tx("Guidance for complex plans. Some products are only sold this way.") },
+    { spot: OfficeSpot, title: tx("Your employer"), text: tx("Group cover from your job — it usually ends when you leave.") },
   ];
   return (
     <>
@@ -411,14 +413,14 @@ function Channels() {
         ))}
       </ul>
       <button type="button" onClick={() => go("app/protect/get-cover")} className="mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-navy-900 text-body-sm font-semibold text-white sm:w-auto sm:px-6">
-        See how to apply in GREAT EMPOWER <ArrowRight size={16} aria-hidden />
+        {tx("See how to apply in GREAT EMPOWER")} <ArrowRight size={16} aria-hidden />
       </button>
-      <Disclosure title="Good to know">
+      <Disclosure title={tx("Good to know")}>
         <ul className="grid gap-2 text-body-sm text-ink-secondary">
-          <li>BNM introduced commission-free standalone protection sold directly — term life from July 2017, critical illness and medical from July 2018. <SourceLink source={protectionSources.bnmDirect} /></li>
-          <li>Online or not, eligibility rules apply: age, residency, health and occupation. Some applicants need full underwriting.</li>
-          <li>Takaful works on shared contributions and is open to non-Muslims.</li>
-          <li>GREAT EMPOWER doesn't sell insurance, give quotes or recommend products.</li>
+          <li>{tx("BNM introduced commission-free standalone protection sold directly — term life from July 2017, critical illness and medical from July 2018.")} <SourceLink source={protectionSources.bnmDirect} /></li>
+          <li>{tx("Online or not, eligibility rules apply: age, residency, health and occupation. Some applicants need full underwriting.")}</li>
+          <li>{tx("Takaful works on shared contributions and is open to non-Muslims.")}</li>
+          <li>{tx("GREAT EMPOWER doesn't sell insurance, give quotes or recommend products.")}</li>
         </ul>
       </Disclosure>
     </>
@@ -442,6 +444,7 @@ function LinkRow({ icon: Icon, title, text, source }: { icon: typeof Scale; titl
 /* =========================================================================== category */
 
 function CategoryView({ category: c }: { category: ProtectionCategory }) {
+  const t = useT();
   const Icon = categoryIcons[c.slug];
   const index = protectionCategories.findIndex((x) => x.slug === c.slug);
   const prev = protectionCategories[index - 1];
@@ -456,16 +459,16 @@ function CategoryView({ category: c }: { category: ProtectionCategory }) {
         </div>
         <Container className="max-w-[56rem] pb-7 pt-3 md:pt-10">
           <button type="button" onClick={() => go(PROTECTION_HASH)} className="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-body-sm font-semibold text-white/85 hover:text-white">
-            <ArrowLeft size={18} aria-hidden /> How protection works
+            <ArrowLeft size={18} aria-hidden /> {tx("How protection works")}
           </button>
           <div className="mt-3 flex items-start gap-4">
             <span className={cn("inline-flex size-14 shrink-0 items-center justify-center rounded-2xl", categoryTones[c.slug])}>
               <Icon size={26} aria-hidden />
             </span>
             <div className="min-w-0 max-w-[15rem] sm:max-w-none">
-              <h1 id="category-title" className="font-brand text-[2.25rem] font-semibold leading-[1.05] [text-shadow:0_1px_12px_rgb(10_28_51/0.45)] sm:text-[2.75rem]">{c.purpose}</h1>
+              <h1 id="category-title" className="font-brand text-[2.25rem] font-semibold leading-[1.05] [text-shadow:0_1px_12px_rgb(10_28_51/0.45)] sm:text-[2.75rem]">{t(c.purpose)}</h1>
               <p className="mt-2 inline-flex flex-wrap items-center gap-2 text-body-sm">
-                <span className="rounded-md bg-white/10 px-2 py-0.5 text-[12px] font-bold uppercase tracking-[0.06em] text-white/80">Official category</span>
+                <span className="rounded-md bg-white/10 px-2 py-0.5 text-[12px] font-bold uppercase tracking-[0.06em] text-white/80">{tx("Official category")}</span>
                 <span className="font-semibold">{c.official}</span>
               </p>
             </div>
@@ -507,20 +510,20 @@ function CategoryView({ category: c }: { category: ProtectionCategory }) {
       </Container>
 
       <Container className="mt-10 max-w-[56rem]">
-        <p className="text-overline uppercase tracking-[0.18em] text-teal-700">Myth or fact?</p>
-        <h2 className="mt-1 font-brand text-[1.75rem] font-semibold leading-tight text-navy-950">Tap a myth to see the facts</h2>
+        <p className="text-overline uppercase tracking-[0.18em] text-teal-700">{tx("Myth or fact?")}</p>
+        <h2 className="mt-1 font-brand text-[1.75rem] font-semibold leading-tight text-navy-950">{tx("Tap a myth to see the facts")}</h2>
         <ul className="mt-3 grid gap-2">
           {c.misunderstandings.map((m) => (
             <li key={m.myth}>
               <details className="group rounded-2xl bg-surface ring-1 ring-ink/[0.08] open:ring-teal-600/40">
                 <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 text-body-sm font-semibold text-navy-950">
                   <CircleAlert size={18} className="shrink-0 text-crimson-600" aria-hidden />
-                  <span className="flex-1"><span className="sr-only">Myth: </span>{m.myth}</span>
+                  <span className="flex-1"><span className="sr-only">{tx("Myth:")} </span>{m.myth}</span>
                   <ChevronDown size={18} className="shrink-0 text-ink-muted transition-transform group-open:rotate-180" aria-hidden />
                 </summary>
                 <p className="mx-3 mb-3 flex gap-2 rounded-xl bg-teal-50 px-3 py-2.5 text-body-sm text-navy-950">
                   <BadgeCheck size={18} className="mt-0.5 shrink-0 text-teal-700" aria-hidden />
-                  <span><span className="font-semibold text-teal-800">Fact: </span>{m.reality}</span>
+                  <span><span className="font-semibold text-teal-800">{tx("Fact:")} </span>{m.reality}</span>
                 </p>
               </details>
             </li>
@@ -556,11 +559,11 @@ function CategoryView({ category: c }: { category: ProtectionCategory }) {
               ))}
             </ul>
             <button type="button" onClick={() => go(`${PROTECTION_HASH}/products`)} className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-body-sm font-semibold text-crimson-600">
-              <Scale size={16} aria-hidden /> Compare products side by side
+              <Scale size={16} aria-hidden /> {tx("Compare products side by side")}
             </button>
             </>
           ) : (
-            <p className="mt-3 text-body-sm text-ink-secondary">No product in this category has officially verified facts in our research yet.</p>
+            <p className="mt-3 text-body-sm text-ink-secondary">{tx("No product in this category has officially verified facts in our research yet.")}</p>
           )}
         </Disclosure>
         <Disclosure title={`Sources (${c.sources.length})`} icon={ExternalLink}>
@@ -573,23 +576,23 @@ function CategoryView({ category: c }: { category: ProtectionCategory }) {
       </Container>
 
       <Container className="mt-8 max-w-[56rem]">
-        <nav aria-label="Other categories" className="grid grid-cols-2 gap-3">
+        <nav aria-label={tx("Other categories")} className="grid grid-cols-2 gap-3">
           {prev ? (
             <button type="button" onClick={() => go(`${PROTECTION_HASH}/${prev.slug}`)} className="flex min-h-16 flex-col items-start justify-center rounded-2xl bg-surface px-4 text-left ring-1 ring-ink/[0.07]">
-              <span className="inline-flex items-center gap-1 text-caption text-ink-muted"><ArrowLeft size={14} aria-hidden /> Previous</span>
+              <span className="inline-flex items-center gap-1 text-caption text-ink-muted"><ArrowLeft size={14} aria-hidden /> {tx("Previous")}</span>
               <span className="text-body-sm font-semibold text-navy-950">{prev.purpose}</span>
             </button>
           ) : <span />}
           {next ? (
             <button type="button" onClick={() => go(`${PROTECTION_HASH}/${next.slug}`)} className="flex min-h-16 flex-col items-end justify-center rounded-2xl bg-surface px-4 text-right ring-1 ring-ink/[0.07]">
-              <span className="inline-flex items-center gap-1 text-caption text-ink-muted">Next <ArrowRight size={14} aria-hidden /></span>
+              <span className="inline-flex items-center gap-1 text-caption text-ink-muted">{tx("Next")} <ArrowRight size={14} aria-hidden /></span>
               <span className="text-body-sm font-semibold text-navy-950">{next.purpose}</span>
             </button>
           ) : <span />}
         </nav>
         <p className="mt-6 pb-6 text-caption text-ink-muted">
           General education — not advice, a quote or a promise of cover. The policy wording decides what is paid. For personal advice, speak to a licensed adviser.{" "}
-          Photo: <a href={c.photo.credit.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">{c.photo.credit.photographer} / Pexels<span className="sr-only"> (opens in a new tab)</span></a>.
+          Photo: <a href={c.photo.credit.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">{c.photo.credit.photographer} / Pexels<span className="sr-only"> {tx("(opens in a new tab)")}</span></a>.
         </p>
       </Container>
     </>
@@ -599,11 +602,11 @@ function CategoryView({ category: c }: { category: ProtectionCategory }) {
 /** For TPD: how a lump sum differs from a monthly income. */
 function LumpSumVsIncome() {
   return (
-    <figure className="rounded-2xl bg-surface p-4 ring-1 ring-ink/[0.07]" aria-label="Illustration: a lump sum is paid once and then drawn down, while an income benefit pays a regular amount each month.">
-      <p className="text-caption font-bold uppercase tracking-[0.08em] text-ink-muted">Lump sum vs regular income</p>
+    <figure className="rounded-2xl bg-surface p-4 ring-1 ring-ink/[0.07]" aria-label={tx("Illustration: a lump sum is paid once and then drawn down, while an income benefit pays a regular amount each month.")}>
+      <p className="text-caption font-bold uppercase tracking-[0.08em] text-ink-muted">{tx("Lump sum vs regular income")}</p>
       <div className="mt-3 grid gap-3" aria-hidden>
         <div>
-          <p className="text-caption font-semibold text-navy-950">TPD — usually a lump sum, paid once</p>
+          <p className="text-caption font-semibold text-navy-950">{tx("TPD — usually a lump sum, paid once")}</p>
           <div className="mt-1 flex h-8 items-end gap-1">
             {[100, 84, 68, 52, 36, 20, 6].map((h, i) => (
               <span key={i} className="flex-1 rounded-t bg-teal-600" style={{ height: `${h}%` }} />
@@ -611,7 +614,7 @@ function LumpSumVsIncome() {
           </div>
         </div>
         <div>
-          <p className="text-caption font-semibold text-navy-950">Income protection — a regular amount</p>
+          <p className="text-caption font-semibold text-navy-950">{tx("Income protection — a regular amount")}</p>
           <div className="mt-1 flex h-8 items-end gap-1">
             {Array.from({ length: 7 }, (_, i) => (
               <span key={i} className="h-1/2 flex-1 rounded-t bg-navy-700" />
@@ -619,7 +622,7 @@ function LumpSumVsIncome() {
           </div>
         </div>
       </div>
-      <figcaption className="mt-2 text-caption text-ink-muted">Illustrative only. The lump sum shrinks as you spend it.</figcaption>
+      <figcaption className="mt-2 text-caption text-ink-muted">{tx("Illustrative only. The lump sum shrinks as you spend it.")}</figcaption>
     </figure>
   );
 }
@@ -634,7 +637,7 @@ function ProductRow({ product: p }: { product: ResearchedProduct }) {
           <span className="flex flex-wrap items-center gap-1.5">
             <span className="text-body-sm font-semibold text-navy-950">{p.name}</span>
             <Chip>{p.basis === "Takaful" ? "Takaful" : "Insurance"}</Chip>
-            {notice && <Chip tone="gold">Notice</Chip>}
+            {notice && <Chip tone="gold">{tx("Notice")}</Chip>}
           </span>
           <span className="block text-caption text-ink-muted">{p.type}</span>
         </span>
@@ -648,7 +651,7 @@ function ProductRow({ product: p }: { product: ResearchedProduct }) {
         </dl>
         {p.verifiedFacts.length > 0 && (
           <div className="mt-3 rounded-lg bg-teal-50 p-3">
-            <p className="flex items-center gap-1.5 text-caption font-bold uppercase tracking-[0.06em] text-teal-800"><FileText size={12} aria-hidden /> Verified facts</p>
+            <p className="flex items-center gap-1.5 text-caption font-bold uppercase tracking-[0.06em] text-teal-800"><FileText size={12} aria-hidden /> {tx("Verified facts")}</p>
             <dl className="mt-1.5 grid gap-1.5 text-body-sm">
               {p.verifiedFacts.map((f) => (
                 <Row key={f.label} term={f.label}>{f.value}</Row>
@@ -656,7 +659,7 @@ function ProductRow({ product: p }: { product: ResearchedProduct }) {
             </dl>
           </div>
         )}
-        <p className="mt-3 text-caption font-bold uppercase tracking-[0.06em] text-gold-700">Needs official confirmation</p>
+        <p className="mt-3 text-caption font-bold uppercase tracking-[0.06em] text-gold-700">{tx("Needs official confirmation")}</p>
         <p className="mt-0.5 text-body-sm text-ink-secondary">{p.needsConfirmation.join(" · ")}</p>
         {p.note && <p className="mt-2 flex gap-1.5 text-caption text-ink-secondary"><Info size={14} className="mt-0.5 shrink-0" aria-hidden />{p.note}</p>}
         <ul className="mt-2 grid gap-1">
@@ -705,7 +708,7 @@ function SourceLink({ source, className }: { source: Source; className?: string 
   return (
     <a href={source.url} target="_blank" rel="noreferrer" className={cn("inline-flex min-h-6 items-start gap-1 text-caption font-semibold text-navy-800 underline underline-offset-2", className)}>
       <ExternalLink size={12} className="mt-0.5 shrink-0" aria-hidden />
-      <span>{source.label}<span className="sr-only"> (opens in a new tab)</span></span>
+      <span>{source.label}<span className="sr-only"> {tx("(opens in a new tab)")}</span></span>
     </a>
   );
 }

@@ -1,4 +1,5 @@
 import type { ProtectionArea } from "../state/profile.ts";
+import { msg } from "../i18n/msg.ts";
 
 /**
  * The in-app insurance application (Protect → Get cover → Apply). Pure data + validation, no UI.
@@ -45,37 +46,37 @@ export interface InsuranceApplication {
 }
 
 export const APPLICATION_STEPS = [
-  { key: "details", label: "Your details" },
-  { key: "cover", label: "Your cover" },
-  { key: "health", label: "Health questions" },
-  { key: "review", label: "Review" },
+  { key: "details", label: msg("Your details") },
+  { key: "cover", label: msg("Your cover") },
+  { key: "health", label: msg("Health questions") },
+  { key: "review", label: msg("Review") },
 ] as const;
 export type ApplicationStepKey = (typeof APPLICATION_STEPS)[number]["key"];
 
 /** Preference bands only. They are not products, limits of any plan, or prices. */
 export const coverAmountOptions: Record<ProtectionArea, { label: string; options: string[] }> = {
-  medical: { label: "Yearly limit you'd like", options: ["Up to RM100,000", "RM100,000 – RM500,000", "RM500,000 – RM1 million", "Over RM1 million", "Not sure yet"] },
-  critical: { label: "Lump sum you'd like", options: ["Under RM100,000", "RM100,000 – RM250,000", "Over RM250,000", "Not sure yet"] },
-  life: { label: "Amount of life cover you'd like", options: ["Under RM100,000", "RM100,000 – RM500,000", "Over RM500,000", "Not sure yet"] },
-  accident: { label: "Amount of cover you'd like", options: ["Under RM50,000", "RM50,000 – RM200,000", "Over RM200,000", "Not sure yet"] },
+  medical: { label: msg("Yearly limit you'd like"), options: [msg("Up to RM100,000"), msg("RM100,000 – RM500,000"), msg("RM500,000 – RM1 million"), msg("Over RM1 million"), msg("Not sure yet")] },
+  critical: { label: msg("Lump sum you'd like"), options: [msg("Under RM100,000"), msg("RM100,000 – RM250,000"), msg("Over RM250,000"), msg("Not sure yet")] },
+  life: { label: msg("Amount of life cover you'd like"), options: [msg("Under RM100,000"), msg("RM100,000 – RM500,000"), msg("Over RM500,000"), msg("Not sure yet")] },
+  accident: { label: msg("Amount of cover you'd like"), options: [msg("Under RM50,000"), msg("RM50,000 – RM200,000"), msg("Over RM200,000"), msg("Not sure yet")] },
 };
 
 export const healthQuestions: Array<{ key: HealthKey; q: string }> = [
-  { key: "tobacco", q: "Have you smoked or vaped in the last 12 months?" },
-  { key: "condition", q: "In the last 5 years, have you been diagnosed with or treated for a medical condition?" },
-  { key: "medication", q: "Do you take any medication regularly?" },
-  { key: "hospital", q: "Have you stayed in hospital in the last 5 years?" },
-  { key: "occupationRisk", q: "Does your work involve physical risk, such as heights, heavy machinery or offshore work?" },
+  { key: "tobacco", q: msg("Have you smoked or vaped in the last 12 months?") },
+  { key: "condition", q: msg("In the last 5 years, have you been diagnosed with or treated for a medical condition?") },
+  { key: "medication", q: msg("Do you take any medication regularly?") },
+  { key: "hospital", q: msg("Have you stayed in hospital in the last 5 years?") },
+  { key: "occupationRisk", q: msg("Does your work involve physical risk, such as heights, heavy machinery or offshore work?") },
 ];
 
 export const residencyLabels: Record<Exclude<ApplicationDetails["residency"], "">, string> = {
-  citizen: "Malaysian citizen",
-  pr: "Malaysian permanent resident",
-  other: "Other",
+  citizen: msg("Malaysian citizen"),
+  pr: msg("Malaysian permanent resident"),
+  other: msg("Other"),
 };
-export const frequencyLabels = { monthly: "Monthly", yearly: "Yearly" } as const;
-export const basisLabels = { conventional: "Conventional insurance", takaful: "Takaful", either: "Either is fine" } as const;
-export const existingLabels = { yes: "Yes", no: "No", "not-sure": "Not sure" } as const;
+export const frequencyLabels = { monthly: msg("Monthly"), yearly: msg("Yearly") };
+export const basisLabels = { conventional: msg("Conventional insurance"), takaful: msg("Takaful"), either: msg("Either is fine") } as const;
+export const existingLabels = { yes: msg("Yes"), no: msg("No"), "not-sure": msg("Not sure") } as const;
 
 export function emptyApplication(area: ProtectionArea, prefill?: { fullName?: string; existing?: ApplicationCover["existing"] }): InsuranceApplication {
   return {
@@ -110,29 +111,29 @@ export const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.tri
 
 export function validateDetails(d: ApplicationDetails, today = new Date()): FieldErrors {
   const e: FieldErrors = {};
-  if (d.fullName.trim().length < 2) e.fullName = "Enter your full name as it appears on your MyKad.";
+  if (d.fullName.trim().length < 2) e.fullName = msg("Enter your full name as it appears on your MyKad.");
   const age = ageOn(d.dateOfBirth, today);
-  if (!d.dateOfBirth) e.dateOfBirth = "Enter your date of birth.";
-  else if (age === null || age < 0 || age > 100) e.dateOfBirth = "Enter a valid date of birth.";
-  else if (age < 18) e.dateOfBirth = "This in-app application is for people 18 or older applying on their own. Under 18? Use a parent- or guardian-assisted adviser request instead.";
-  if (!d.residency) e.residency = "Choose your residency status.";
-  if (d.occupation.trim().length < 2) e.occupation = "Enter your occupation, for example “Student” or “Software engineer”.";
-  if (!d.mobile.trim()) e.mobile = "Enter your mobile number.";
-  else if (!isMalaysianMobile(d.mobile)) e.mobile = "Enter a Malaysian mobile number, for example 012-345 6789.";
-  if (!d.email.trim()) e.email = "Enter your email address.";
-  else if (!isEmail(d.email)) e.email = "Enter a valid email address, for example name@example.com.";
+  if (!d.dateOfBirth) e.dateOfBirth = msg("Enter your date of birth.");
+  else if (age === null || age < 0 || age > 100) e.dateOfBirth = msg("Enter a valid date of birth.");
+  else if (age < 18) e.dateOfBirth = msg("This in-app application is for people 18 or older applying on their own. Under 18? Use a parent- or guardian-assisted adviser request instead.");
+  if (!d.residency) e.residency = msg("Choose your residency status.");
+  if (d.occupation.trim().length < 2) e.occupation = msg("Enter your occupation, for example “Student” or “Software engineer”.");
+  if (!d.mobile.trim()) e.mobile = msg("Enter your mobile number.");
+  else if (!isMalaysianMobile(d.mobile)) e.mobile = msg("Enter a Malaysian mobile number, for example 012-345 6789.");
+  if (!d.email.trim()) e.email = msg("Enter your email address.");
+  else if (!isEmail(d.email)) e.email = msg("Enter a valid email address, for example name@example.com.");
   return e;
 }
 
 export function validateCover(c: ApplicationCover): FieldErrors {
   const e: FieldErrors = {};
-  if (!c.amount) e.amount = "Choose the amount of cover you'd like, or “Not sure yet”.";
+  if (!c.amount) e.amount = msg("Choose the amount of cover you'd like, or “Not sure yet”.");
   const budget = Number(c.budget);
-  if (!c.budget.trim()) e.budget = "Enter how much you could spend a month.";
-  else if (!Number.isFinite(budget) || budget < 10 || budget > 10000) e.budget = "Enter an amount between RM10 and RM10,000.";
-  if (!c.frequency) e.frequency = "Choose how often you'd like to pay.";
-  if (!c.basis) e.basis = "Choose conventional, takaful or either.";
-  if (!c.existing) e.existing = "Tell us whether you already have this kind of cover.";
+  if (!c.budget.trim()) e.budget = msg("Enter how much you could spend a month.");
+  else if (!Number.isFinite(budget) || budget < 10 || budget > 10000) e.budget = msg("Enter an amount between RM10 and RM10,000.");
+  if (!c.frequency) e.frequency = msg("Choose how often you'd like to pay.");
+  if (!c.basis) e.basis = msg("Choose conventional, takaful or either.");
+  if (!c.existing) e.existing = msg("Tell us whether you already have this kind of cover.");
   return e;
 }
 
@@ -144,8 +145,8 @@ export function validateHealth(h: ApplicationHealth): FieldErrors {
 
 export function validateDeclaration(d: InsuranceApplication["declaration"]): FieldErrors {
   const e: FieldErrors = {};
-  if (!d.truthful) e.truthful = "Confirm that your answers are true and complete.";
-  if (!d.understandsNotSent) e.understandsNotSent = "Confirm that you understand this isn't sent to an insurer.";
+  if (!d.truthful) e.truthful = msg("Confirm that your answers are true and complete.");
+  if (!d.understandsNotSent) e.understandsNotSent = msg("Confirm that you understand this isn't sent to an insurer.");
   return e;
 }
 

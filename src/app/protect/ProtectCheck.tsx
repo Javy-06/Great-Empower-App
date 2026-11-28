@@ -1,4 +1,6 @@
 import { useState, type ReactNode } from "react";
+import { useT } from "@/i18n";
+import { msg } from "@/i18n/msg";
 import { Accessibility, ArrowRight, Calendar, Check, HeartPulse, Info, ShieldPlus, Users, Wallet } from "lucide-react";
 import { Container } from "@/components/layout/Editorial";
 import { PageHero } from "@/components/layout/PageHero";
@@ -21,10 +23,10 @@ const go = (hash: string) => {
 
 /** The four areas Protect assesses, with a one-line plain-language hint each. */
 export const protectAreas: Array<{ key: ProtectionArea; icon: typeof HeartPulse; hint: string; tone: string }> = [
-  { key: "medical", icon: HeartPulse, hint: "Help with hospital and treatment costs.", tone: "bg-crimson-500/20 text-crimson-200" },
-  { key: "critical", icon: ShieldPlus, hint: "A lump sum if you're diagnosed with a major illness.", tone: "bg-navy-400/25 text-navy-100" },
-  { key: "life", icon: Users, hint: "Support for people who depend on your income.", tone: "bg-gold-500/20 text-gold-100" },
-  { key: "accident", icon: Accessibility, hint: "Protection for injuries and accidental disability.", tone: "bg-teal-400/20 text-teal-100" },
+  { key: "medical", icon: HeartPulse, hint: msg("Help with hospital and treatment costs."), tone: "bg-crimson-500/20 text-crimson-200" },
+  { key: "critical", icon: ShieldPlus, hint: msg("A lump sum if you're diagnosed with a major illness."), tone: "bg-navy-400/25 text-navy-100" },
+  { key: "life", icon: Users, hint: msg("Support for people who depend on your income."), tone: "bg-gold-500/20 text-gold-100" },
+  { key: "accident", icon: Accessibility, hint: msg("Protection for injuries and accidental disability."), tone: "bg-teal-400/20 text-teal-100" },
 ];
 
 /**
@@ -32,6 +34,7 @@ export const protectAreas: Array<{ key: ProtectionArea; icon: typeof HeartPulse;
  * Moved here from Simulate so that Protect owns the protection check end to end. Device-only.
  */
 export function ProtectCheck() {
+  const t = useT();
   const saved = useProfile();
   const [p, setP] = useState<ProtectionProfile>(saved);
   const set = (patch: Partial<ProtectionProfile>) => setP((cur) => ({ ...cur, ...patch }));
@@ -58,39 +61,39 @@ export function ProtectCheck() {
       <Container className="max-w-[44rem] pt-5">
         <section className="rounded-2xl bg-surface p-4 shadow-e1 ring-1 ring-ink/[0.06] sm:p-5" aria-labelledby="profile-title">
           <div className="flex items-baseline justify-between">
-            <h2 id="profile-title" className="font-brand text-[1.625rem] font-semibold text-navy-950">About you</h2>
-            <span className="text-caption text-ink-muted" aria-live="polite">{completeness.done}/{completeness.total} answered</span>
+            <h2 id="profile-title" className="font-brand text-[1.625rem] font-semibold text-navy-950">{t("About you")}</h2>
+            <span className="text-caption text-ink-muted" aria-live="polite">{t("{n}/{total} answered", { n: completeness.done, total: completeness.total })}</span>
           </div>
           <div className="mt-3 grid gap-3">
-            <Field icon={Calendar} label="Age" suffix="years">
-              <input inputMode="numeric" value={p.age} onChange={(e) => set({ age: e.target.value.replace(/\D/g, "").slice(0, 3) })} className="ge-input" placeholder="e.g. 24" />
+            <Field icon={Calendar} label={t("Age")} suffix={t("years")}>
+              <input inputMode="numeric" value={p.age} onChange={(e) => set({ age: e.target.value.replace(/\D/g, "").slice(0, 3) })} className="ge-input" placeholder={t("e.g. {n}", { n: 24 })} />
             </Field>
-            <Field icon={Wallet} label="Monthly income" prefix="RM">
-              <input inputMode="numeric" value={p.monthlyIncome} onChange={(e) => set({ monthlyIncome: e.target.value.replace(/\D/g, "").slice(0, 7) })} className="ge-input" placeholder="e.g. 3000" />
+            <Field icon={Wallet} label={t("Monthly income")} prefix="RM">
+              <input inputMode="numeric" value={p.monthlyIncome} onChange={(e) => set({ monthlyIncome: e.target.value.replace(/\D/g, "").slice(0, 7) })} className="ge-input" placeholder={t("e.g. {n}", { n: 3000 })} />
             </Field>
-            <Field icon={Wallet} label="Monthly expenses" prefix="RM">
-              <input inputMode="numeric" value={p.monthlyExpenses} onChange={(e) => set({ monthlyExpenses: e.target.value.replace(/\D/g, "").slice(0, 7) })} className="ge-input" placeholder="e.g. 1800" />
+            <Field icon={Wallet} label={t("Monthly expenses")} prefix="RM">
+              <input inputMode="numeric" value={p.monthlyExpenses} onChange={(e) => set({ monthlyExpenses: e.target.value.replace(/\D/g, "").slice(0, 7) })} className="ge-input" placeholder={t("e.g. {n}", { n: 1800 })} />
             </Field>
-            <Field icon={Users} label="Who depends on you">
+            <Field icon={Users} label={t("Who depends on you")}>
               <select value={p.dependants} onChange={(e) => set({ dependants: e.target.value as ProtectionProfile["dependants"] })} className="ge-input">
-                <option value="">Select</option>
-                <option value="none">No one</option>
-                <option value="parents">Parents</option>
-                <option value="partner">Partner</option>
-                <option value="children">Children</option>
+                <option value="">{t("Select")}</option>
+                <option value="none">{t("No one")}</option>
+                <option value="parents">{t("Parents")}</option>
+                <option value="partner">{t("Partner")}</option>
+                <option value="children">{t("Children")}</option>
               </select>
             </Field>
           </div>
 
-          <h3 className="mt-6 text-body font-semibold text-navy-950">Do you already have this cover?</h3>
+          <h3 className="mt-6 text-body font-semibold text-navy-950">{t("Do you already have this cover?")}</h3>
           <p className="text-caption text-ink-muted">
-            Count cover from your employer or your parents too. Not sure? Ask HR or check your policy documents, or answer “Not sure”.
+            {t("Count cover from your employer or your parents too. Not sure? Ask HR or check your policy documents, or answer “Not sure”.")}
           </p>
           <ul className="mt-2 grid gap-2.5">
             {protectAreas.map(({ key }) => (
               <li key={key} className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-body-sm text-navy-950">{areaLabels[key]}</span>
-                <span className="flex gap-1" role="radiogroup" aria-label={`${areaLabels[key]} cover`}>
+                <span className="text-body-sm text-navy-950">{t(areaLabels[key])}</span>
+                <span className="flex gap-1" role="radiogroup" aria-label={t("{area} cover", { area: t(areaLabels[key]) })}>
                   {(["yes", "no", "not-sure"] as CoverageAnswer[]).map((a) => (
                     <button
                       key={a}
@@ -100,7 +103,7 @@ export function ProtectCheck() {
                       onClick={() => setP((cur) => ({ ...cur, coverage: { ...cur.coverage, [key]: a } }))}
                       className={cn("h-11 rounded-full px-3.5 text-caption font-semibold", p.coverage[key] === a ? "bg-navy-900 text-white" : "bg-sunken text-navy-900")}
                     >
-                      {a === "yes" ? "Yes" : a === "no" ? "No" : "Not sure"}
+                      {t(a === "yes" ? "Yes" : a === "no" ? "No" : "Not sure")}
                     </button>
                   ))}
                 </span>
@@ -110,9 +113,9 @@ export function ProtectCheck() {
         </section>
 
         <section className="mt-4 rounded-2xl bg-navy-950 p-4 text-white sm:p-5" aria-labelledby="priorities-title">
-          <h2 id="priorities-title" className="font-brand text-[1.625rem] font-semibold">What matters to you? <span className="text-body-sm font-normal text-white/70">Optional</span></h2>
+          <h2 id="priorities-title" className="font-brand text-[1.625rem] font-semibold">{t("What matters to you?")} <span className="text-body-sm font-normal text-white/70">{t("Optional")}</span></h2>
           <p className="mt-1 text-caption text-white/75">
-            Tick the areas you want to look at first. An area you don&apos;t have cover for is only shown as a gap if you tick it here.
+            {t("Tick the areas you want to look at first. An area you don't have cover for is only shown as a gap if you tick it here.")}
           </p>
           <ul className="mt-2 divide-y divide-white/10">
             {protectAreas.map(({ key, icon: Icon, hint, tone }) => {
@@ -133,8 +136,8 @@ export function ProtectCheck() {
                   >
                     <span className={cn("inline-flex size-11 shrink-0 items-center justify-center rounded-xl", tone)}><Icon size={20} aria-hidden /></span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-body font-semibold">{areaLabels[key]}</span>
-                      <span className="block text-caption text-white/70">{hint}</span>
+                      <span className="block text-body font-semibold">{t(areaLabels[key])}</span>
+                      <span className="block text-caption text-white/70">{t(hint)}</span>
                     </span>
                     <span className={cn("inline-flex size-6 shrink-0 items-center justify-center rounded-md ring-2", on ? "bg-teal-500 ring-teal-500" : "ring-white/40")}>
                       {on && <Check size={15} aria-hidden />}
@@ -147,10 +150,10 @@ export function ProtectCheck() {
         </section>
 
         <button type="button" onClick={save} className="mt-5 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-crimson-600 text-body font-bold text-white hover:bg-crimson-700">
-          Save and see my results <ArrowRight size={18} aria-hidden />
+          {t("Save and see my results")} <ArrowRight size={18} aria-hidden />
         </button>
         <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-caption text-ink-muted">
-          <Info size={13} className="shrink-0" aria-hidden /> Educational check · Not advice, a quote or an approval · Saved on this device
+          <Info size={13} className="shrink-0" aria-hidden /> {t("Educational check · Not advice, a quote or an approval · Saved on this device")}
         </p>
       </Container>
     </>

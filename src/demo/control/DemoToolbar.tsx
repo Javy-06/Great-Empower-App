@@ -5,6 +5,7 @@ import { rewardsStore } from "@/rewards/store";
 import { resetDemoData } from "../demoSession";
 import { demoControl, useControl, useSkipWaiting } from "./demoControl";
 import { findJourney, journeys } from "./journeys";
+import { useT } from "@/i18n";
 
 /**
  * The App Demo's floating control: a small pill (bottom right, above the tab bar) that opens a
@@ -14,6 +15,7 @@ import { findJourney, journeys } from "./journeys";
  * app fully usable. Resume continues from the same point.
  */
 export function DemoToolbar() {
+  const t = useT();
   const c = useControl();
   const skip = useSkipWaiting();
   const [open, setOpen] = useState(false);
@@ -87,8 +89,8 @@ export function DemoToolbar() {
         >
           <div className="flex items-center justify-between gap-2 bg-navy-950 px-4 py-3 text-white">
             <p className="flex items-center gap-2 text-caption font-bold uppercase tracking-[0.12em]">
-              <span className="size-2 rounded-full bg-crimson-600" aria-hidden /> Demo mode
-              {c.paused && <span className="rounded-full bg-gold-500 px-2 py-0.5 text-navy-950">Paused</span>}
+              <span className="size-2 rounded-full bg-crimson-600" aria-hidden /> {t("Demo mode")}
+              {c.paused && <span className="rounded-full bg-gold-500 px-2 py-0.5 text-navy-950">{t("Paused")}</span>}
             </p>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close demo controls" className="-mr-2 inline-flex size-10 items-center justify-center rounded-full hover:bg-white/10">
               <X size={18} aria-hidden />
@@ -104,7 +106,7 @@ export function DemoToolbar() {
                   if (c.paused) demoControl.resume();
                   else demoControl.pause();
                 }} className={cn(btn, c.paused ? "bg-gold-500 text-navy-950" : "bg-sunken text-navy-950")}>
-                {c.paused ? <Play size={16} aria-hidden /> : <Pause size={16} aria-hidden />} {c.paused ? "Resume" : "Pause"}
+                {c.paused ? <Play size={16} aria-hidden /> : <Pause size={16} aria-hidden />} {t(c.paused ? "Resume" : "Pause")}
               </button>
               <button
                 type="button"
@@ -112,8 +114,8 @@ export function DemoToolbar() {
                   setOpen(false);
                   skip?.run();
                 }}
-                disabled={!skip} title={skip ? skip.label : "Nothing to wait for on this screen"} className={cn(btn, "bg-sunken text-navy-950")}>
-                <FastForward size={16} aria-hidden /> Skip waiting
+                disabled={!skip} title={skip ? skip.label : t("Nothing to wait for on this screen")} className={cn(btn, "bg-sunken text-navy-950")}>
+                <FastForward size={16} aria-hidden /> {t("Skip waiting")}
               </button>
               {journey && (
                 <>
@@ -124,13 +126,13 @@ export function DemoToolbar() {
                       demoControl.next();
                     }}
                     disabled={last} className={cn(btn, "col-span-2 bg-crimson-600 text-white hover:bg-crimson-700")}>
-                    <SkipForward size={16} aria-hidden /> {last ? "Last step" : `Next step: ${journey.steps[c.step + 1].label}`}
+                    <SkipForward size={16} aria-hidden /> {last ? t("Last step") : `${t("Next step")}: ${journey.steps[c.step + 1].label}`}
                   </button>
                   <button type="button" onClick={() => demoControl.restart()} className={cn(btn, "ring-1 ring-ink/15 text-navy-900")}>
-                    <RotateCcw size={16} aria-hidden /> Restart journey
+                    <RotateCcw size={16} aria-hidden /> {t("Restart journey")}
                   </button>
                   <button type="button" onClick={() => demoControl.exit()} className={cn(btn, "ring-1 ring-ink/15 text-navy-900")}>
-                    <Flag size={16} aria-hidden /> Exit journey
+                    <Flag size={16} aria-hidden /> {t("Exit journey")}
                   </button>
                 </>
               )}
@@ -140,7 +142,7 @@ export function DemoToolbar() {
             <div className="mt-4">
             {journey ? (
               <section aria-labelledby="demo-journey-title">
-                <p className="text-caption font-bold uppercase tracking-[0.12em] text-ink-muted">Journey</p>
+                <p className="text-caption font-bold uppercase tracking-[0.12em] text-ink-muted">{t("Journey")}</p>
                 <h2 id="demo-journey-title" className="text-body font-semibold text-navy-950">{journey.title}</h2>
                 <ol className="mt-2 grid gap-1" aria-label="Steps">
                   {journey.steps.map((s, i) => (
@@ -162,8 +164,8 @@ export function DemoToolbar() {
               </section>
             ) : (
               <section aria-labelledby="demo-journeys-title">
-                <h2 id="demo-journeys-title" className="text-body font-semibold text-navy-950">Guided journeys</h2>
-                <p className="text-caption text-ink-secondary">Optional. Start one, or just explore the app freely.</p>
+                <h2 id="demo-journeys-title" className="text-body font-semibold text-navy-950">{t("Guided journeys")}</h2>
+                <p className="text-caption text-ink-secondary">{t("Optional. Start one, or just explore the app freely.")}</p>
                 <ul className="mt-2 grid gap-1.5">
                   {journeys.map((j) => (
                     <li key={j.id}>
@@ -191,7 +193,7 @@ export function DemoToolbar() {
             <div className="mt-4 border-t border-ink/10 pt-3">
               {confirmReset ? (
                 <div className="rounded-2xl bg-gold-50 p-3 text-body-sm text-navy-950">
-                  <p className="font-semibold">Reset the whole demo?</p>
+                  <p className="font-semibold">{t("Reset the whole demo?")}</p>
                   <p className="mt-1 text-caption text-ink-secondary">Sample profile, points, progress and drafts go back to the start. Real accounts aren&apos;t touched.</p>
                   <div className="mt-2 flex gap-2">
                     <button
@@ -203,14 +205,14 @@ export function DemoToolbar() {
                       }}
                       className="inline-flex h-10 items-center rounded-full bg-crimson-600 px-4 font-bold text-white"
                     >
-                      Yes, reset demo
+                      {t("Yes, reset demo")}
                     </button>
                     <button type="button" onClick={() => setConfirmReset(false)} className="inline-flex h-10 items-center rounded-full px-4 font-semibold ring-1 ring-ink/15">Cancel</button>
                   </div>
                 </div>
               ) : (
                 <button type="button" onClick={() => setConfirmReset(true)} className="inline-flex min-h-11 items-center gap-2 text-body-sm font-semibold text-navy-800">
-                  <RotateCcw size={15} aria-hidden /> Reset demo…
+                  <RotateCcw size={15} aria-hidden /> {t("Reset demo…")}
                 </button>
               )}
             </div>
@@ -226,7 +228,7 @@ export function DemoToolbar() {
           className="inline-flex h-10 max-w-[14rem] items-center gap-2 rounded-full pl-3 pr-2.5 text-caption font-bold"
         >
           <span className={cn("size-2 shrink-0 rounded-full", c.paused ? "bg-gold-500" : "bg-crimson-500")} aria-hidden />
-          <span className="uppercase tracking-[0.1em]">{c.paused ? "Paused" : "Demo"}</span>
+          <span className="uppercase tracking-[0.1em]">{t(c.paused ? "Paused" : "Demo")}</span>
           <span className="sr-only"> controls</span>
           {journey && (
             <span className="min-w-0 truncate font-semibold normal-case tracking-normal text-white/85">

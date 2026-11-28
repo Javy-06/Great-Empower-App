@@ -1,5 +1,6 @@
 import type { ProtectionArea } from "../state/profile.ts";
 import { ageOn, isEmail, isMalaysianMobile, type FieldErrors } from "./application.ts";
+import { msg } from "../i18n/msg.ts";
 
 /**
  * "Talk to an adviser" request (Protect → Get cover → Adviser request). Pure data + validation.
@@ -52,24 +53,24 @@ export interface SavedAdviserRequest extends AdviserRequestDraft {
 }
 
 export const ADVISER_REQUEST_STEPS = [
-  { key: "details", label: "Personal details", short: "You" },
-  { key: "guidance", label: "Age guidance", short: "Age" },
-  { key: "contact", label: "Contact preferences", short: "Contact" },
-  { key: "review", label: "Review", short: "Review" },
+  { key: "details", label: msg("Personal details"), short: msg("You") },
+  { key: "guidance", label: msg("Age guidance"), short: msg("Age") },
+  { key: "contact", label: msg("Contact preferences"), short: msg("Contact") },
+  { key: "review", label: msg("Review"), short: msg("Review") },
 ] as const;
 export type AdviserRequestStep = (typeof ADVISER_REQUEST_STEPS)[number]["key"];
 
-export const contactMethodLabels: Record<ContactMethod, string> = { phone: "Phone call", whatsapp: "WhatsApp", email: "Email" };
+export const contactMethodLabels: Record<ContactMethod, string> = { phone: msg("Phone call"), whatsapp: msg("WhatsApp"), email: msg("Email") };
 export const contactTimeLabels: Record<Exclude<ContactTime, "">, string> = {
-  morning: "Morning (9am–12pm)",
-  afternoon: "Afternoon (12pm–5pm)",
-  evening: "Evening (5pm–8pm)",
+  morning: msg("Morning (9am–12pm)"),
+  afternoon: msg("Afternoon (12pm–5pm)"),
+  evening: msg("Evening (5pm–8pm)"),
 };
 export const relationshipLabels: Record<Exclude<GuardianRelationship, "">, string> = {
-  mother: "Mother",
-  father: "Father",
-  "legal-guardian": "Legal guardian",
-  "other-guardian": "Other guardian",
+  mother: msg("Mother"),
+  father: msg("Father"),
+  "legal-guardian": msg("Legal guardian"),
+  "other-guardian": msg("Other guardian"),
 };
 
 export function emptyAdviserRequest(prefill?: { fullName?: string; topics?: ProtectionArea[] }): AdviserRequestDraft {
@@ -118,39 +119,40 @@ export const isMinor = (band: AgeBand | undefined) => band !== undefined && band
  * Plain-language guidance per band. Only what the sources support; everything product-specific is
  * left to the adviser and insurer.
  */
-export const ELIGIBILITY_NOTE =
-  "Insurance eligibility and policy ownership depend on the insurer and selected plan. A parent or legal guardian may need to participate.";
+export const ELIGIBILITY_NOTE = msg(
+  "Insurance eligibility and policy ownership depend on the insurer and selected plan. A parent or legal guardian may need to participate.",
+);
 
 export const ageGuidance: Record<AgeBand, { headline: string; points: string[] }> = {
   adult: {
-    headline: "You can continue with your own adviser request.",
+    headline: msg("You can continue with your own adviser request."),
     points: [
-      "You're 18 or older, so you can ask for help in your own name.",
-      "The adviser and insurer still confirm which plans you're eligible for.",
+      msg("You're 18 or older, so you can ask for help in your own name."),
+      msg("The adviser and insurer still confirm which plans you're eligible for."),
     ],
   },
   "16-17": {
-    headline: "Because you're under 18, a parent or legal guardian may need to help with the insurance process.",
+    headline: msg("Because you're under 18, a parent or legal guardian may need to help with the insurance process."),
     points: [
-      "For life insurance, Malaysian law lets someone aged 16 or 17 take out a policy on their own life.",
-      "Many other plans, such as medical or accident cover, have their own age rules and may need a parent or guardian.",
-      "We'll ask for a parent's or guardian's details so they can be part of the conversation.",
+      msg("For life insurance, Malaysian law lets someone aged 16 or 17 take out a policy on their own life."),
+      msg("Many other plans, such as medical or accident cover, have their own age rules and may need a parent or guardian."),
+      msg("We'll ask for a parent's or guardian's details so they can be part of the conversation."),
     ],
   },
   "10-15": {
-    headline: "Because you're under 18, a parent or legal guardian may need to help with the insurance process.",
+    headline: msg("Because you're under 18, a parent or legal guardian may need to help with the insurance process."),
     points: [
-      "For life insurance, Malaysian law lets someone aged 10 to 15 take out a policy only with a parent's or guardian's written consent.",
-      "Other plans, such as medical or accident cover, have their own rules, and a parent or guardian is often the policy owner.",
-      "We'll ask for a parent's or guardian's details: they're the contact for this request.",
+      msg("For life insurance, Malaysian law lets someone aged 10 to 15 take out a policy only with a parent's or guardian's written consent."),
+      msg("Other plans, such as medical or accident cover, have their own rules, and a parent or guardian is often the policy owner."),
+      msg("We'll ask for a parent's or guardian's details: they're the contact for this request."),
     ],
   },
   "under-10": {
-    headline: "Because this is for a child, a parent or legal guardian needs to lead the insurance process.",
+    headline: msg("Because this is for a child, a parent or legal guardian needs to lead the insurance process."),
     points: [
-      "A parent or legal guardian usually arranges cover for a young child.",
-      "Plans for children have their own entry ages and rules, set by each insurer.",
-      "We'll ask for a parent's or guardian's details: they're the contact for this request.",
+      msg("A parent or legal guardian usually arranges cover for a young child."),
+      msg("Plans for children have their own entry ages and rules, set by each insurer."),
+      msg("We'll ask for a parent's or guardian's details: they're the contact for this request."),
     ],
   },
 };
@@ -175,9 +177,9 @@ export const MINOR_SOURCES = [
 
 export function validateAdviserDetails(d: AdviserRequestDraft, today = new Date()): FieldErrors {
   const e: FieldErrors = {};
-  if (d.fullName.trim().length < 2) e.fullName = "Enter the full name of the person the cover would be for.";
-  if (!d.dateOfBirth) e.dateOfBirth = "Enter the date of birth.";
-  else if (!readAge(d.dateOfBirth, today)) e.dateOfBirth = "Enter a valid date of birth.";
+  if (d.fullName.trim().length < 2) e.fullName = msg("Enter the full name of the person the cover would be for.");
+  if (!d.dateOfBirth) e.dateOfBirth = msg("Enter the date of birth.");
+  else if (!readAge(d.dateOfBirth, today)) e.dateOfBirth = msg("Enter a valid date of birth.");
   return e;
 }
 
@@ -186,27 +188,27 @@ export function validateAdviserContact(d: AdviserRequestDraft, today = new Date(
   const a = readAge(d.dateOfBirth, today);
   const minor = isMinor(a?.band);
   if (minor) {
-    if (d.guardianName.trim().length < 2) e.guardianName = "Enter the parent's or guardian's full name.";
-    if (!d.relationship) e.relationship = "Choose their relationship to the child.";
-    if (!d.guardianPhone.trim()) e.guardianPhone = "Enter the parent's or guardian's mobile number.";
-    else if (!isMalaysianMobile(d.guardianPhone)) e.guardianPhone = "Enter a Malaysian mobile number, for example 012-345 6789.";
-    if (!d.guardianEmail.trim()) e.guardianEmail = "Enter the parent's or guardian's email.";
-    else if (!isEmail(d.guardianEmail)) e.guardianEmail = "Enter a valid email address, for example name@example.com.";
-    if (!d.guardianConsent) e.guardianConsent = "Confirm that the parent or guardian knows about this request.";
+    if (d.guardianName.trim().length < 2) e.guardianName = msg("Enter the parent's or guardian's full name.");
+    if (!d.relationship) e.relationship = msg("Choose their relationship to the child.");
+    if (!d.guardianPhone.trim()) e.guardianPhone = msg("Enter the parent's or guardian's mobile number.");
+    else if (!isMalaysianMobile(d.guardianPhone)) e.guardianPhone = msg("Enter a Malaysian mobile number, for example 012-345 6789.");
+    if (!d.guardianEmail.trim()) e.guardianEmail = msg("Enter the parent's or guardian's email.");
+    else if (!isEmail(d.guardianEmail)) e.guardianEmail = msg("Enter a valid email address, for example name@example.com.");
+    if (!d.guardianConsent) e.guardianConsent = msg("Confirm that the parent or guardian knows about this request.");
   } else {
-    if (!d.phone.trim()) e.phone = "Enter your mobile number.";
-    else if (!isMalaysianMobile(d.phone)) e.phone = "Enter a Malaysian mobile number, for example 012-345 6789.";
-    if (!d.email.trim()) e.email = "Enter your email address.";
-    else if (!isEmail(d.email)) e.email = "Enter a valid email address, for example name@example.com.";
+    if (!d.phone.trim()) e.phone = msg("Enter your mobile number.");
+    else if (!isMalaysianMobile(d.phone)) e.phone = msg("Enter a Malaysian mobile number, for example 012-345 6789.");
+    if (!d.email.trim()) e.email = msg("Enter your email address.");
+    else if (!isEmail(d.email)) e.email = msg("Enter a valid email address, for example name@example.com.");
   }
-  if (!d.method) e.method = "Choose how you'd like to be contacted.";
+  if (!d.method) e.method = msg("Choose how you'd like to be contacted.");
   if (d.preferredDate) {
     const last = new Date(today);
     last.setFullYear(last.getFullYear() + 1);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d.preferredDate) || d.preferredDate < isoDay(today) || d.preferredDate > isoDay(last))
-      e.preferredDate = "Choose a day from today up to a year ahead, or leave it blank.";
+      e.preferredDate = msg("Choose a day from today up to a year ahead, or leave it blank.");
   }
-  if ((d.notes ?? "").length > NOTES_MAX) e.notes = `Keep the note under ${NOTES_MAX} characters.`;
+  if ((d.notes ?? "").length > NOTES_MAX) e.notes = msg("Keep the note under 300 characters.");
   return e;
 }
 

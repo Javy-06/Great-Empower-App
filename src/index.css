@@ -1,5 +1,8 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&display=swap");
+/* Chinese and Tamil: Google serves these in small unicode-range slices, so a browser only downloads
+   them when those characters are actually on screen (English pages fetch nothing extra). */
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
 /*
@@ -613,4 +616,36 @@
 [data-demo-paused] *::before,
 [data-demo-paused] *::after {
   animation-play-state: paused !important;
+}
+
+/*
+ * Languages (src/i18n): <html lang> is set to en-MY, ms-MY, zh-Hans-MY or ta-MY. Latin text keeps Inter
+ * and Cormorant; Chinese and Tamil characters fall through to fonts that have them. All four
+ * languages are left-to-right. Tamil glyphs are taller, so text gets a little more line height.
+ */
+:root:lang(zh-Hans-MY) {
+  --font-sans: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+  --font-brand: "Cormorant Garamond", "Noto Serif SC", "Songti SC", "SimSun", serif;
+}
+:root:lang(ta-MY) {
+  --font-sans: "Inter", "Noto Sans Tamil", "Nirmala UI", "Tamil Sangam MN", ui-sans-serif, system-ui, sans-serif;
+  --font-brand: "Cormorant Garamond", "Noto Sans Tamil", "Nirmala UI", "Tamil Sangam MN", serif;
+}
+:root:lang(ta-MY) body {
+  line-height: 1.6;
+}
+/* Wide letter-spacing on uppercase overlines suits Latin text, not Chinese or Tamil. */
+:root:lang(zh-Hans-MY) .uppercase,
+:root:lang(ta-MY) .uppercase {
+  letter-spacing: 0.02em;
+}
+/* Welcome "Explore" tiles are narrow on phones; Tamil words are long. */
+@media (max-width: 639px) {
+  :root:lang(ta-MY) .ge-explore-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  :root:lang(ta-MY) .ge-explore-grid > li {
+    aspect-ratio: auto;
+    padding-block: 0.75rem;
+  }
 }

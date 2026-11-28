@@ -1,3 +1,4 @@
+import { t as tx } from "@/i18n";
 import { useState } from 'react'
 import { LifeBuoy } from 'lucide-react'
 import { Card } from '@/components/ui/Card'
@@ -19,19 +20,19 @@ export function EmergencyFundCalculator() {
       <div className="flex items-center gap-3 border-b border-line p-4">
         <IconTile icon={LifeBuoy} tone="teal" />
         <div>
-          <h3 className="text-subheading text-ink">Emergency fund calculator</h3>
-          <p className="text-caption text-ink-muted">Educational estimate · not financial advice</p>
+          <h3 className="text-subheading text-ink">{tx("Emergency fund calculator")}</h3>
+          <p className="text-caption text-ink-muted">{tx("Educational estimate · not financial advice")}</p>
         </div>
       </div>
       <div className="flex flex-col gap-2 p-4">
-        <Slider label="Monthly expenses" min={800} max={6000} step={100} value={expenses} onChange={setExpenses} format={rm} />
-        <Slider label="Months of cover" min={3} max={12} value={months} onChange={setMonths} format={(v) => `${v} mo`} />
-        <Slider label="Already saved" min={0} max={30000} step={500} value={saved} onChange={setSaved} format={rm} />
+        <Slider label={tx("Monthly expenses")} min={800} max={6000} step={100} value={expenses} onChange={setExpenses} format={rm} />
+        <Slider label={tx("Months of cover")} min={3} max={12} value={months} onChange={setMonths} format={(v) => `${v} mo`} />
+        <Slider label={tx("Already saved")} min={0} max={30000} step={500} value={saved} onChange={setSaved} format={rm} />
       </div>
       <div className="bg-navy-900 p-4 text-white">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-caption text-white/70">Suggested target</p>
+            <p className="text-caption text-white/70">{tx("Suggested target")}</p>
             <p className="text-numeric tabular-nums">{rm(target)}</p>
           </div>
           <Badge tone={pct >= 100 ? 'success' : pct >= 50 ? 'teal' : 'warning'} variant="solid">

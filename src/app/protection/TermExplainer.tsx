@@ -1,6 +1,7 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Ban, CalendarClock, Check, Gauge, Percent, Receipt, X } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { t as tx } from "@/i18n";
 
 /**
  * Insurance terms in pictures. Each term = one plain sentence + one code-drawn diagram + one
@@ -16,34 +17,34 @@ const PLAN_PAYS = AFTER_DEDUCTIBLE - YOUR_COPAY; // 8,550
 const rm = (n: number) => `RM${n.toLocaleString("en-MY")}`;
 
 type TermId = "deductible" | "copay" | "limit" | "waiting" | "exclusion" | "preexisting";
-const TERMS: { id: TermId; label: string; icon: typeof Receipt; line: string }[] = [
-  { id: "deductible", label: "Deductible", icon: Receipt, line: "A fixed amount you pay first, before the plan pays." },
-  { id: "copay", label: "Co-payment", icon: Percent, line: "After the deductible, you share a percentage of the rest." },
-  { id: "limit", label: "Annual limit", icon: Gauge, line: "The most the plan pays in a policy year. Costs above it are yours." },
-  { id: "waiting", label: "Waiting period", icon: CalendarClock, line: "A period after cover starts when some illnesses aren't covered yet." },
-  { id: "exclusion", label: "Exclusion", icon: Ban, line: "Something the policy says it will never pay for." },
-  { id: "preexisting", label: "Pre-existing condition", icon: CalendarClock, line: "A condition you had before buying. It may be excluded or limited." },
+const TERMS = (): { id: TermId; label: string; icon: typeof Receipt; line: string }[] => [
+  { id: "deductible", label: tx("Deductible"), icon: Receipt, line: tx("A fixed amount you pay first, before the plan pays.") },
+  { id: "copay", label: tx("Co-payment"), icon: Percent, line: tx("After the deductible, you share a percentage of the rest.") },
+  { id: "limit", label: tx("Annual limit"), icon: Gauge, line: tx("The most the plan pays in a policy year. Costs above it are yours.") },
+  { id: "waiting", label: tx("Waiting period"), icon: CalendarClock, line: tx("A period after cover starts when some illnesses aren't covered yet.") },
+  { id: "exclusion", label: tx("Exclusion"), icon: Ban, line: tx("Something the policy says it will never pay for.") },
+  { id: "preexisting", label: tx("Pre-existing condition"), icon: CalendarClock, line: tx("A condition you had before buying. It may be excluded or limited.") },
 ];
 
 export function TermExplainer() {
   const [active, setActive] = useState<TermId>("deductible");
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-  const idx = TERMS.findIndex((t) => t.id === active);
+  const idx = TERMS().findIndex((t) => t.id === active);
   const onKey = (e: KeyboardEvent) => {
     const d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
     if (!d) return;
     e.preventDefault();
-    const next = (idx + d + TERMS.length) % TERMS.length;
-    setActive(TERMS[next].id);
+    const next = (idx + d + TERMS().length) % TERMS().length;
+    setActive(TERMS()[next].id);
     tabs.current[next]?.focus();
   };
-  const term = TERMS[idx];
+  const term = TERMS()[idx];
   return (
     <section aria-labelledby="terms-title" className="mt-8">
-      <p className="text-overline uppercase text-teal-700">Six terms, in pictures</p>
-      <h2 id="terms-title" className="font-brand text-[1.875rem] font-semibold leading-tight text-navy-950">What you pay, and when</h2>
-      <div role="tablist" aria-label="Insurance terms" onKeyDown={onKey} className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {TERMS.map((t, i) => {
+      <p className="text-overline uppercase text-teal-700">{tx("Six terms, in pictures")}</p>
+      <h2 id="terms-title" className="font-brand text-[1.875rem] font-semibold leading-tight text-navy-950">{tx("What you pay, and when")}</h2>
+      <div role="tablist" aria-label={tx("Insurance terms")} onKeyDown={onKey} className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {TERMS().map((t, i) => {
           const sel = t.id === active;
           return (
             <button
@@ -69,8 +70,8 @@ export function TermExplainer() {
       </div>
       <div id="term-panel" role="tabpanel" aria-labelledby={`term-tab-${term.id}`} className="mt-3 rounded-2xl bg-surface p-4 ring-1 ring-ink/[0.08] sm:p-5">
         <p className="text-body font-semibold text-navy-950">{term.line}</p>
-        <div className="mt-4">{diagrams[term.id]}</div>
-        <p className="mt-4 text-caption text-ink-muted">Illustrative figures, not a real plan. Your policy wording sets the actual amounts and rules.</p>
+        <div className="mt-4">{diagrams()[term.id]}</div>
+        <p className="mt-4 text-caption text-ink-muted">{tx("Illustrative figures, not a real plan. Your policy wording sets the actual amounts and rules.")}</p>
       </div>
     </section>
   );
@@ -127,24 +128,24 @@ function Timeline({ marks, band }: { marks: { at: number; label: string; ok: boo
   );
 }
 
-const diagrams: Record<TermId, ReactNode> = {
+const diagrams = (): Record<TermId, ReactNode> => ({
   deductible: (
     <Split
-      label="Hospital bill"
+      label={tx("Hospital bill")}
       total={BILL}
       parts={[
-        { amount: DEDUCTIBLE, label: "Deductible — you pay this first", tone: "you" },
-        { amount: AFTER_DEDUCTIBLE, label: "Left for the plan's rules", tone: "muted" },
+        { amount: DEDUCTIBLE, label: tx("Deductible — you pay this first"), tone: "you" },
+        { amount: AFTER_DEDUCTIBLE, label: tx("Left for the plan's rules"), tone: "muted" },
       ]}
     />
   ),
   copay: (
     <Split
-      label="After the deductible"
+      label={tx("After the deductible")}
       total={AFTER_DEDUCTIBLE}
       parts={[
-        { amount: YOUR_COPAY, label: "Your 10% co-payment", tone: "you" },
-        { amount: PLAN_PAYS, label: "Plan pays", tone: "plan" },
+        { amount: YOUR_COPAY, label: tx("Your 10% co-payment"), tone: "you" },
+        { amount: PLAN_PAYS, label: tx("Plan pays"), tone: "plan" },
       ]}
     />
   ),
@@ -157,30 +158,30 @@ const diagrams: Record<TermId, ReactNode> = {
           <span className="h-full bg-navy-900" style={{ width: `${(40 / 115) * 100}%` }} />
           <span className="h-full bg-crimson-600" style={{ width: `${(15 / 115) * 100}%` }} />
         </div>
-        <span className="absolute -top-6 -translate-x-1/2 text-caption font-semibold text-navy-950" style={{ left: `${(100 / 115) * 100}%` }}>Limit</span>
+        <span className="absolute -top-6 -translate-x-1/2 text-caption font-semibold text-navy-950" style={{ left: `${(100 / 115) * 100}%` }}>{tx("Limit")}</span>
         <span className="absolute -top-1.5 h-7 w-0.5 -translate-x-1/2 bg-navy-950" style={{ left: `${(100 / 115) * 100}%` }} />
       </div>
       <ul className="mt-3 grid gap-1.5 text-body-sm">
-        <li className="flex justify-between gap-3"><span className="flex items-center gap-2"><span className="size-2.5 rounded-full bg-navy-300" aria-hidden />Already claimed earlier this year</span><b className="tabular-nums">{rm(60_000)}</b></li>
-        <li className="flex justify-between gap-3"><span className="flex items-center gap-2"><span className="size-2.5 rounded-full bg-navy-900" aria-hidden />New bill — plan pays up to the limit</span><b className="tabular-nums">{rm(40_000)}</b></li>
-        <li className="flex justify-between gap-3 text-crimson-700"><span className="flex items-center gap-2"><span className="size-2.5 rounded-full bg-crimson-600" aria-hidden />New bill above the limit — you pay</span><b className="tabular-nums">{rm(15_000)}</b></li>
+        <li className="flex justify-between gap-3"><span className="flex items-center gap-2"><span className="size-2.5 rounded-full bg-navy-300" aria-hidden />{tx("Already claimed earlier this year")}</span><b className="tabular-nums">{rm(60_000)}</b></li>
+        <li className="flex justify-between gap-3"><span className="flex items-center gap-2"><span className="size-2.5 rounded-full bg-navy-900" aria-hidden />{tx("New bill — plan pays up to the limit")}</span><b className="tabular-nums">{rm(40_000)}</b></li>
+        <li className="flex justify-between gap-3 text-crimson-700"><span className="flex items-center gap-2"><span className="size-2.5 rounded-full bg-crimson-600" aria-hidden />{tx("New bill above the limit — you pay")}</span><b className="tabular-nums">{rm(15_000)}</b></li>
       </ul>
       <p className="mt-2 text-caption text-ink-secondary">A {rm(55_000)} bill when {rm(40_000)} of the limit is left. Many plans also have sub-limits, e.g. for room and board.</p>
     </figure>
   ),
   waiting: (
     <Timeline
-      band={{ from: 0, to: 45, label: "Waiting period" }}
+      band={{ from: 0, to: 45, label: tx("Waiting period") }}
       marks={[
-        { at: 22, label: "Illness diagnosed during the waiting period — not covered.", ok: false },
-        { at: 75, label: "Illness after the waiting period ends — may be covered.", ok: true },
+        { at: 22, label: tx("Illness diagnosed during the waiting period — not covered."), ok: false },
+        { at: 75, label: tx("Illness after the waiting period ends — may be covered."), ok: true },
       ]}
     />
   ),
   exclusion: (
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="rounded-xl bg-sunken p-3">
-        <p className="text-caption font-semibold text-ink-muted">Policy wording, page 12</p>
+        <p className="text-caption font-semibold text-ink-muted">{tx("Policy wording, page 12")}</p>
         <p className="mt-1 text-body-sm font-semibold text-navy-950">&ldquo;We will not pay for…&rdquo;</p>
         <ul className="mt-2 grid gap-1 text-body-sm text-navy-950">
           {["Cosmetic treatment", "Self-inflicted injury", "Conditions named as excluded"].map((x) => (
@@ -193,11 +194,11 @@ const diagrams: Record<TermId, ReactNode> = {
   ),
   preexisting: (
     <Timeline
-      band={{ from: 0, to: 40, label: "Before you bought cover" }}
+      band={{ from: 0, to: 40, label: tx("Before you bought cover") }}
       marks={[
-        { at: 18, label: "A condition you already had — a claim for it may be excluded or limited, especially if you didn't disclose it.", ok: false },
-        { at: 72, label: "A new, unrelated illness after cover starts (and any waiting period) — may be covered.", ok: true },
+        { at: 18, label: tx("A condition you already had — a claim for it may be excluded or limited, especially if you didn't disclose it."), ok: false },
+        { at: 72, label: tx("A new, unrelated illness after cover starts (and any waiting period) — may be covered."), ok: true },
       ]}
     />
   ),
-};
+});

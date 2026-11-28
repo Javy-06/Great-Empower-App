@@ -1,6 +1,7 @@
 import { useId, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react'
 import { AlertCircle, Check, ChevronDown, Search, X, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/cn'
+import { useT } from '@/i18n'
 
 function FieldShell({
   id,
@@ -64,6 +65,11 @@ export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
 }
 
 export function TextField({ label, hint, error, optional, leadingIcon: Icon, prefix, suffix, forceFocus, disabled, className, id: idProp, ...rest }: TextFieldProps) {
+  // Labels, hints and messages follow the app language (English text is the key; see src/i18n).
+  const t = useT()
+  label = label && t(label)
+  hint = hint && t(hint)
+  error = error && t(error)
   const autoId = useId()
   const id = idProp ?? autoId
   return (

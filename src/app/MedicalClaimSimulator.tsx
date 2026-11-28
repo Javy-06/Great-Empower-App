@@ -27,6 +27,7 @@ import { MedicalClaimResults } from "./medical-claim/MedicalClaimResults";
 import { isDemoRuntime } from "@/demo/demoSession";
 import { demoSignal, useDemoSkip } from "@/demo/control/demoControl";
 import { demoBillDraft } from "@/demo/demoSamples";
+import { t as tx } from "@/i18n";
 import {
   validateMyrInput,
   validateShareRateInput,
@@ -373,7 +374,7 @@ export function MedicalClaimSimulator() {
     setStep(item.step);
   };
 
-  const entryButtonLabel = hasDraft ? "Continue your draft" : "Start the bill simulator";
+  const entryButtonLabel = hasDraft ? tx("Continue your draft") : tx("Start the bill simulator");
 
   // App Demo only: fill the wizard with a sample bill instead of typing it live. The same
   // validation and Engine 2 calculation run when the presenter presses Calculate.
@@ -397,7 +398,7 @@ export function MedicalClaimSimulator() {
   return (
     <section
       id="medical-claim-simulator"
-      aria-label="Medical Claim Simulator"
+      aria-label={tx("Medical Claim Simulator")}
       className="scroll-mt-24"
     >
       {!isOpen ? (
@@ -407,13 +408,13 @@ export function MedicalClaimSimulator() {
           <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-10 lg:p-8">
             <div className="flex min-w-0 flex-col items-start">
               <p className="inline-flex items-center gap-2 rounded-full bg-teal-50 px-3 py-1 text-caption font-semibold text-teal-800">
-                <ShieldCheck size={14} aria-hidden /> Educational simulation · not a claim
+                <ShieldCheck size={14} aria-hidden /> {tx("Educational simulation · not a claim")}
               </p>
               <h2 className="mt-3 font-brand text-[1.875rem] font-semibold leading-tight text-navy-950 sm:text-[2.25rem]">
-                Split a hospital bill, stage by stage.
+                {tx("Split a hospital bill, stage by stage.")}
               </h2>
               <p className="mt-2 max-w-xl text-body text-ink-secondary">
-                Pick a bill and the plan rules you want to try. See what a plan, an employer and you might each pay.
+                {tx("Pick a bill and the plan rules you want to try. See what a plan, an employer and you might each pay.")}
               </p>
               <button
                 type="button"
@@ -424,22 +425,22 @@ export function MedicalClaimSimulator() {
                 className="group mt-5 inline-flex h-14 items-center gap-3 rounded-full bg-navy-950 px-6 text-body font-semibold text-white transition-colors hover:bg-navy-800"
               >
                 <Calculator size={18} aria-hidden />
-                {entryButtonLabel}
+                {tx(entryButtonLabel)}
                 <ArrowRight size={20} className="transition-transform group-hover:translate-x-1" aria-hidden />
               </button>
               <p className="mt-3 text-caption text-ink-muted">About 3 minutes · 7 short steps · your draft stays on this page and isn&apos;t saved.</p>
             {isDemoRuntime() && (
               <button type="button" onClick={loadDemoSample} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-dashed border-gold-500/70 bg-gold-50 px-4 text-body-sm font-semibold text-navy-950">
-                Demo only: load a sample bill
+                {tx("Demo only: load a sample bill")}
               </button>
             )}
             </div>
-            <ol className="grid gap-2" aria-label="What you'll do">
+            <ol className="grid gap-2" aria-label={tx("What you'll do")}>
               {[
-                { icon: FileText, label: "The visit", text: "Type of visit, and whether you assume it's covered", tone: "bg-navy-900 text-white" },
-                { icon: Hospital, label: "The bill", text: "Bill lines, and which ones are eligible", tone: "bg-gold-500 text-navy-950" },
-                { icon: BriefcaseBusiness, label: "The plan rules", text: "Employer help, deductible, co-payment, limits", tone: "bg-teal-600 text-white" },
-                { icon: Calculator, label: "Who pays", text: "Plan, employer and you, with every stage explained", tone: "bg-crimson-600 text-white" },
+                { icon: FileText, label: tx("The visit"), text: tx("Type of visit, and whether you assume it's covered"), tone: "bg-navy-900 text-white" },
+                { icon: Hospital, label: tx("The bill"), text: tx("Bill lines, and which ones are eligible"), tone: "bg-gold-500 text-navy-950" },
+                { icon: BriefcaseBusiness, label: tx("The plan rules"), text: tx("Employer help, deductible, co-payment, limits"), tone: "bg-teal-600 text-white" },
+                { icon: Calculator, label: tx("Who pays"), text: tx("Plan, employer and you, with every stage explained"), tone: "bg-crimson-600 text-white" },
               ].map(({ icon: Icon, label, text, tone }, index) => (
                 <li key={label} className="flex items-center gap-3 rounded-2xl bg-sunken/60 p-3">
                   <span className={cn("relative inline-flex size-11 shrink-0 items-center justify-center rounded-xl", tone)}>

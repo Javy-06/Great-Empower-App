@@ -33,6 +33,8 @@ import { initAccounts, useSession } from "@/account/session";
 import { AccountButton, WelcomeScreen } from "./account/AccountScreens";
 import { readDemoMode, isDemoRuntime, demoControlsEnabled } from "@/demo/demoSession";
 import { DemoToolbar } from "@/demo/control/DemoToolbar";
+import { getLang, subscribeLang, useT } from "@/i18n";
+import { learnActions, learnProgressStore } from "@/state/learnProgress";
 import { DemoAccountButton } from "@/demo/DemoAccountButton";
 
 // Migrate pre-account data once and reopen the last active account (if any). Never in the Demo
@@ -92,12 +94,32 @@ export function navigateTo(destination: DashboardDestination) {
   window.scrollTo({ top: 0 });
 }
 
+/**
+ * One language setting: the device's app language (src/i18n). Learn's video-edition language follows
+ * it, so an open account (including cloud accounts, which sync it) always matches what the user chose.
+ */
+function useSyncLessonLanguage(ready: boolean) {
+  useEffect(() => {
+    if (!ready) return;
+    const sync = () => {
+      if (learnProgressStore.get().language !== getLang()) learnActions.setLanguage(getLang());
+    };
+    sync();
+    const off = subscribeLang(sync);
+    return () => {
+      off();
+    };
+  }, [ready]);
+}
+
 export function ApplicationApp() {
+  const t = useT();
   const [destination, setDestination] = useState<DashboardDestination>(readDestination);
   const [currentRoute, setCurrentRoute] = useState(routeKey);
   const { points } = useRewards();
   const { unread } = useNotifications();
   const session = useSession();
+  useSyncLessonLanguage(session.kind === "ready");
 
   useEffect(() => {
     const onHashChange = () => {
@@ -143,7 +165,7 @@ export function ApplicationApp() {
           }}
           className="fixed left-3 top-3 z-[60] -translate-y-24 rounded-xl bg-navy-900 px-4 py-3 text-body-sm font-semibold text-white shadow-e3 transition-transform focus:translate-y-0"
         >
-          Skip to content
+          {t("Skip to content")}
         </a>
 
         {/* Tablet & desktop top bar */}
@@ -186,8 +208,7 @@ export function ApplicationApp() {
           {/* One slim line, not a website footer: the essential independence and not-advice notice. */}
           <Container className="pb-6 pt-2 md:pb-10">
             <p className="border-t border-ink/10 pt-4 text-caption text-ink-muted">
-              Independent financial protection education for young Malaysians. Not financial advice,
-              and not an official product of, or endorsed by, any insurer. Examples are illustrative.
+              {t("Independent financial protection education for young Malaysians. Not financial advice, and not an official product of, or endorsed by, any insurer. Examples are illustrative.")}
             </p>
           </Container>
         </main>

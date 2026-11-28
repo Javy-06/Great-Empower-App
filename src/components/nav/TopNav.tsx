@@ -3,6 +3,7 @@ import { Bell, Gift } from "lucide-react";
 import { Logo, LogoMark } from "@/components/brand/Logo";
 import { primaryNav, type NavKey } from "./navItems";
 import { cn } from "@/lib/cn";
+import { useT, t as tx } from "@/i18n";
 
 /**
  * Editorial top navigation for tablet and desktop: wordmark, the five primary destinations,
@@ -30,11 +31,12 @@ export function TopNav({
   /** Optional account button (demo accounts). */
   account?: ReactNode;
 }) {
+  const t = useT();
   return (
     <div className="mx-auto flex h-[72px] w-full max-w-[1200px] items-center gap-6 px-5 sm:px-8 lg:px-12">
       <button
         type="button"
-        aria-label="GREAT EMPOWER home"
+        aria-label={t("GREAT EMPOWER home")}
         onClick={onHome}
         className="shrink-0 rounded-lg"
       >
@@ -45,7 +47,7 @@ export function TopNav({
           <Logo size="sm" />
         </span>
       </button>
-      <nav aria-label="Primary" className="flex min-w-0 flex-1 justify-center">
+      <nav aria-label={t("Primary")} className="flex min-w-0 flex-1 justify-center">
         <ul className="flex items-center gap-1 lg:gap-2">
           {primaryNav.map(({ key, label }) => {
             const isActive = key === active;
@@ -60,7 +62,7 @@ export function TopNav({
                     isActive ? "text-navy-950" : "text-ink-muted hover:text-navy-900",
                   )}
                 >
-                  {label}
+                  {t(label)}
                   <span
                     aria-hidden
                     className={cn(
@@ -87,13 +89,13 @@ export function TopNav({
       >
         <Gift size={16} className={rewardsActive ? "text-white" : "text-crimson-600"} aria-hidden />
         {points.toLocaleString("en-MY")}
-        <span className="sr-only">points — open Rewards Hub</span>
+        <span className="sr-only">{tx("points — open Rewards Hub")}</span>
       </button>
       {onNotifications && (
         <button
           type="button"
           onClick={onNotifications}
-          aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
+          aria-label={unread ? t("Notifications, {n} unread", { n: unread }) : t("Notifications")}
           className="relative -ml-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-navy-900 hover:bg-navy-900/5"
         >
           <Bell size={20} strokeWidth={1.75} aria-hidden />

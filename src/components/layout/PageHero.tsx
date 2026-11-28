@@ -1,4 +1,5 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
+import { useT } from "@/i18n";
 import { ArrowLeft } from "lucide-react";
 import { Container } from "./Editorial";
 import { cn } from "@/lib/cn";
@@ -34,6 +35,10 @@ export function PageHero({
   /** Colour of the section that follows; image heroes fade into it. Defaults to the page canvas. */
   fadeTo?: string;
 }) {
+  // Hero text is translated here, so every page's hero follows the app language. Eyebrows like
+  // "Protect · Get cover" are translated part by part.
+  const t = useT();
+  const tx = (v: ReactNode) => (typeof v === "string" ? v.split(" · ").map((part) => t(part)).join(" · ") : v);
   const hasArt = Boolean(image);
   const [imageFailed, setImageFailed] = useState(false);
   return (
@@ -64,19 +69,19 @@ export function PageHero({
             className="-ml-2 inline-flex min-h-11 items-center gap-3 rounded-lg px-2 text-[1.0625rem] font-semibold text-white md:hidden"
           >
             <ArrowLeft size={22} aria-hidden />
-            {backLabel}
+            {tx(backLabel)}
           </button>
         )}
         <div className={cn("max-w-[64%] sm:max-w-[30rem]", backLabel ? "mt-3" : "mt-3 md:mt-0")}>
-          <p className="text-overline uppercase tracking-[0.22em] text-teal-200">{eyebrow}</p>
+          <p className="text-overline uppercase tracking-[0.22em] text-teal-200">{tx(eyebrow)}</p>
           <h1
             id={titleId}
             className="mt-2 font-brand text-[2.125rem] font-semibold leading-[1.02] tracking-[-0.01em] text-white sm:text-[2.75rem] md:text-[3.5rem]"
           >
-            {title}
+            {tx(title)}
           </h1>
           {text && (
-            <p className="mt-2.5 text-body-sm leading-relaxed text-white/80 sm:text-body">{text}</p>
+            <p className="mt-2.5 text-body-sm leading-relaxed text-white/80 sm:text-body">{tx(text)}</p>
           )}
         </div>
         {children}

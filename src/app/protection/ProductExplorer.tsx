@@ -13,6 +13,7 @@ import {
 } from "@/data/protection";
 import { PROTECTION_HASH } from "./ProtectionHub";
 import { applicationChannel, splitFactLabel, type Channel } from "./channel";
+import { t as tx } from "@/i18n";
 
 /**
  * Explore → Compare → Apply (information only). Uses ONLY the products whose facts were verified in
@@ -23,12 +24,12 @@ import { applicationChannel, splitFactLabel, type Channel } from "./channel";
 const MAX_COMPARE = 3;
 const go = (hash: string) => { window.location.hash = hash; };
 
-const channelInfo: Record<Channel, { label: string; icon: typeof Globe; tone: string }> = {
-  direct: { label: "Apply online with the insurer", icon: Globe, tone: "bg-teal-50 text-teal-800" },
-  adviser: { label: "Through an agent or adviser", icon: UserRound, tone: "bg-navy-50 text-navy-800" },
-  check: { label: "Ask the insurer how to apply", icon: Info, tone: "bg-gold-50 text-gold-700" },
-  closed: { label: "Not open to new applications", icon: X, tone: "bg-crimson-50 text-crimson-700" },
-};
+const channelInfo = (): Record<Channel, { label: string; icon: typeof Globe; tone: string }> => ({
+  direct: { label: tx("Apply online with the insurer"), icon: Globe, tone: "bg-teal-50 text-teal-800" },
+  adviser: { label: tx("Through an agent or adviser"), icon: UserRound, tone: "bg-navy-50 text-navy-800" },
+  check: { label: tx("Ask the insurer how to apply"), icon: Info, tone: "bg-gold-50 text-gold-700" },
+  closed: { label: tx("Not open to new applications"), icon: X, tone: "bg-crimson-50 text-crimson-700" },
+});
 
 /** `context`: where the explorer was opened from, so Back and the tab stay where the user was. */
 export function ProductExplorer({ context = "learn" }: { context?: "learn" | "protect" }) {
@@ -54,9 +55,9 @@ export function ProductExplorer({ context = "learn" }: { context?: "learn" | "pr
     <>
       <PageHero
         eyebrow={context === "protect" ? "Protect · Compare" : "How protection works"}
-        title="Explore products"
-        text="Products whose facts we could check in official documents. Pick up to three to compare side by side."
-        backLabel="Explore products"
+        title={tx("Explore products")}
+        text={tx("Products whose facts we could check in official documents. Pick up to three to compare side by side.")}
+        backLabel={tx("Explore products")}
         onBack={() => go(context === "protect" ? "app/protect" : PROTECTION_HASH)}
         titleId="products-title"
       />
@@ -69,8 +70,8 @@ export function ProductExplorer({ context = "learn" }: { context?: "learn" | "pr
           </span>
         </p>
 
-        <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Filter by kind of cover">
-          {[{ slug: "all" as const, label: "All" }, ...protectionCategories.map((c) => ({ slug: c.slug, label: c.purpose }))].map((c) => {
+        <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label={tx("Filter by kind of cover")}>
+          {[{ slug: "all" as const, label: tx("All") }, ...protectionCategories.map((c) => ({ slug: c.slug, label: c.purpose }))].map((c) => {
             const count = c.slug === "all" ? products.length : products.filter((p) => p.categories.includes(c.slug)).length;
             if (!count) return null;
             const on = filter === c.slug;
@@ -91,8 +92,8 @@ export function ProductExplorer({ context = "learn" }: { context?: "learn" | "pr
           })}
         </div>
 
-        <h2 className="sr-only">Products</h2>
-        <ul className="mt-4 grid gap-3 md:grid-cols-2" aria-label="Products">
+        <h2 className="sr-only">{tx("Products")}</h2>
+        <ul className="mt-4 grid gap-3 md:grid-cols-2" aria-label={tx("Products")}>
           {shown.map((p) => (
             <li key={p.id}>
               <ProductCard product={p} picked={picked.includes(p.id)} disabled={!picked.includes(p.id) && picked.length >= MAX_COMPARE} onToggle={() => toggle(p.id)} />
@@ -108,7 +109,7 @@ export function ProductExplorer({ context = "learn" }: { context?: "learn" | "pr
 
         <section aria-labelledby="compare-title" className="mt-8 scroll-mt-24" id="compare">
           <h2 id="compare-title" className="flex items-center gap-2 font-brand text-[1.875rem] font-semibold text-navy-950">
-            <Scale size={24} className="text-teal-700" aria-hidden /> Compare
+            <Scale size={24} className="text-teal-700" aria-hidden /> {tx("Compare")}
           </h2>
           <p className="mt-0.5 text-body-sm text-ink-secondary" aria-live="polite">
             {compared.length < 2 ? `Pick ${compared.length ? "one more product" : "two or three products"} above to compare.` : `Comparing ${compared.length} products.`}
@@ -121,8 +122,8 @@ export function ProductExplorer({ context = "learn" }: { context?: "learn" | "pr
           className="mt-8 flex w-full items-center gap-4 rounded-2xl bg-navy-950 p-4 text-left text-white shadow-e2"
         >
           <span className="min-w-0 flex-1">
-            <span className="block text-body font-semibold">Ready to look at applying?</span>
-            <span className="block text-caption text-white/80">Get ready, then apply right here in GREAT EMPOWER.</span>
+            <span className="block text-body font-semibold">{tx("Ready to look at applying?")}</span>
+            <span className="block text-caption text-white/80">{tx("Get ready, then apply right here in GREAT EMPOWER.")}</span>
           </span>
           <ArrowRight size={18} className="shrink-0" aria-hidden />
         </button>
@@ -144,7 +145,7 @@ export function ProductExplorer({ context = "learn" }: { context?: "learn" | "pr
 }
 
 function ProductCard({ product: p, picked, disabled, onToggle }: { product: ResearchedProduct; picked: boolean; disabled: boolean; onToggle: () => void }) {
-  const ch = channelInfo[applicationChannel(p)];
+  const ch = channelInfo()[applicationChannel(p)];
   const cats = protectionCategories.filter((c) => p.categories.includes(c.slug));
   return (
     <article className={cn("flex h-full flex-col rounded-2xl bg-surface p-4 ring-1 transition-shadow", picked ? "ring-2 ring-navy-900 shadow-e2" : "ring-ink/[0.08]")} aria-label={p.name}>
@@ -163,12 +164,12 @@ function ProductCard({ product: p, picked, disabled, onToggle }: { product: Rese
       </p>
       <details className="group mt-3">
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-body-sm font-semibold text-navy-900">
-          How to apply <ChevronDown size={16} className="transition-transform group-open:rotate-180" aria-hidden />
+          {tx("How to apply")} <ChevronDown size={16} className="transition-transform group-open:rotate-180" aria-hidden />
         </summary>
         <p className="text-body-sm text-ink-secondary">{p.howToApply}</p>
       </details>
       <a href={p.sources[0]?.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1.5 text-body-sm font-semibold text-crimson-600">
-        Official page <ExternalLink size={14} aria-hidden /><span className="sr-only"> (leaves GREAT EMPOWER, opens in a new tab)</span>
+        {tx("Official page")} <ExternalLink size={14} aria-hidden /><span className="sr-only"> {tx("(leaves GREAT EMPOWER, opens in a new tab)")}</span>
       </a>
       <div className="mt-auto pt-3">
         <button
@@ -200,25 +201,25 @@ function CompareTable({ products, onRemove }: { products: ResearchedProduct[]; o
         factRows.get(label)!.set(p.id, { value: f.value, source });
       }
     return [
-      { label: "Kind of cover", cells: products.map((p) => ({ value: protectionCategories.filter((c) => p.categories.includes(c.slug)).map((c) => c.purpose).join(", "), source: "" })) },
-      { label: "Insurance or takaful", cells: products.map((p) => ({ value: p.basis, source: "" })) },
-      { label: "Product type", cells: products.map((p) => ({ value: p.type, source: "" })) },
-      { label: "How to apply", cells: products.map((p) => ({ value: channelInfo[applicationChannel(p)].label, source: "" })) },
+      { label: tx("Kind of cover"), cells: products.map((p) => ({ value: protectionCategories.filter((c) => p.categories.includes(c.slug)).map((c) => c.purpose).join(", "), source: "" })) },
+      { label: tx("Insurance or takaful"), cells: products.map((p) => ({ value: p.basis, source: "" })) },
+      { label: tx("Product type"), cells: products.map((p) => ({ value: p.type, source: "" })) },
+      { label: tx("How to apply"), cells: products.map((p) => ({ value: channelInfo()[applicationChannel(p)].label, source: "" })) },
       ...[...factRows.entries()].map(([label, byId]) => ({ label, cells: products.map((p) => byId.get(p.id) ?? null) })),
-      { label: "Still to confirm", cells: products.map((p) => ({ value: p.needsConfirmation.join(" · "), source: "" })) },
+      { label: tx("Still to confirm"), cells: products.map((p) => ({ value: p.needsConfirmation.join(" · "), source: "" })) },
     ];
   }, [products]);
 
   return (
     <div className="mt-3 overflow-hidden rounded-2xl bg-surface ring-1 ring-ink/[0.08]">
-      <div role="table" aria-label="Product comparison" className="grid" style={{ gridTemplateColumns: `minmax(7rem, 0.8fr) repeat(${products.length}, minmax(0, 1fr))` }}>
+      <div role="table" aria-label={tx("Product comparison")} className="grid" style={{ gridTemplateColumns: `minmax(7rem, 0.8fr) repeat(${products.length}, minmax(0, 1fr))` }}>
         <div role="row" className="contents">
-          <span role="columnheader" className="border-b border-ink/[0.06] bg-sunken p-3 text-caption font-semibold text-ink-muted">Fact</span>
+          <span role="columnheader" className="border-b border-ink/[0.06] bg-sunken p-3 text-caption font-semibold text-ink-muted">{tx("Fact")}</span>
           {products.map((p) => (
             <span role="columnheader" key={p.id} className="border-b border-ink/[0.06] bg-sunken p-3">
               <span className="block text-body-sm font-semibold leading-snug text-navy-950">{p.name}</span>
               <button type="button" onClick={() => onRemove(p.id)} className="mt-1 inline-flex min-h-11 items-center gap-1 text-caption font-semibold text-crimson-600">
-                <X size={13} aria-hidden /> Remove<span className="sr-only"> {p.name}</span>
+                <X size={13} aria-hidden /> {tx("Remove")}<span className="sr-only"> {p.name}</span>
               </button>
             </span>
           ))}
@@ -234,7 +235,7 @@ function CompareTable({ products, onRemove }: { products: ResearchedProduct[]; o
                     {c.source && <span className="mt-1 flex items-center gap-1 text-[12px] text-teal-800"><BadgeCheck size={12} aria-hidden /> {c.source}</span>}
                   </>
                 ) : (
-                  <span className="text-ink-muted">Not in verified sources</span>
+                  <span className="text-ink-muted">{tx("Not in verified sources")}</span>
                 )}
               </span>
             ))}

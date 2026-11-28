@@ -42,7 +42,8 @@ export const DEMO_URL = {
   entry: "/?demo",
   app: "/?demo=app#app/home",
   present: (topic?: string) => `/?demo=present${topic ? `&topic=${topic}` : ""}`,
-  phone: (hash: string) => `/?demo=app&embed=1#${hash}`,
+  /** The Presentation's phone: always English, to match the deck and the Auto Demo script. */
+  phone: (hash: string) => `/?demo=app&embed=1&lang=en#${hash}`,
   /** The App Demo's desktop phone: same app, with the presenter controls. */
   stagePhone: (hash: string) => `/?demo=app&embed=1&controls=1#${hash}`,
 };

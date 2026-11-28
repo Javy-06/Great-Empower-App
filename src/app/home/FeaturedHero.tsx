@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useT, t as tx } from "@/i18n";
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { Container } from "@/components/layout/Editorial";
 import { cn } from "@/lib/cn";
@@ -67,11 +68,12 @@ export function FeaturedHero({
 }) {
   const story = mediAsasStory;
 
+  const t = useT();
   const slides: Slide[] = [
     {
       id: "welcome",
-      label: "Welcome",
-      eyebrow: "Your financial journey",
+      label: t("Welcome"),
+      eyebrow: t("Your financial journey"),
       title: (
         <>
           {profileName ? (
@@ -86,8 +88,8 @@ export function FeaturedHero({
         </>
       ),
       // What GREAT EMPOWER does, in one line. Progress-based "continue" lives in Home's Your next step.
-      text: "Understand protection, check your cover and compare real options — at your own pace.",
-      cta: "Explore protection",
+      text: t("Understand protection, check your cover and compare real options — at your own pace."),
+      cta: t("Explore protection"),
       onAction: onContinue,
       media: {
         kind: "photo",
@@ -100,10 +102,10 @@ export function FeaturedHero({
     {
       id: "mediasas",
       label: "MediAsas",
-      eyebrow: "Featured · Medical protection",
-      title: "A new chapter in medical protection.",
-      text: "Discover what Malaysia's upcoming MediAsas plan means for medical protection and healthcare financing.",
-      cta: "Explore MediAsas",
+      eyebrow: t("Featured · Medical protection"),
+      title: t("A new chapter in medical protection."),
+      text: t("Discover what Malaysia's upcoming MediAsas plan means for medical protection and healthcare financing."),
+      cta: t("Explore MediAsas"),
       onAction: () => {
         window.location.hash = `${NEWS_HASH_PREFIX}${story.id}`;
         window.scrollTo({ top: 0 });
@@ -112,11 +114,11 @@ export function FeaturedHero({
     },
     {
       id: "get-cover",
-      label: "Get cover",
-      eyebrow: "When you're ready",
-      title: "Explore cover and how to apply.",
-      text: "Understand a kind of cover, get ready, then apply right here in the app, or get an adviser's help.",
-      cta: "Explore cover options",
+      label: t("Get cover"),
+      eyebrow: t("When you're ready"),
+      title: t("Explore cover and how to apply."),
+      text: t("Understand a kind of cover, get ready, then apply right here in the app, or get an adviser's help."),
+      cta: t("Explore cover options"),
       onAction: onGetCover,
       media: {
         kind: "photo",
@@ -168,7 +170,7 @@ export function FeaturedHero({
       }}
       className="ge-hero relative isolate overflow-hidden text-white"
     >
-      <h1 className="sr-only">GREAT EMPOWER — Home</h1>
+      <h1 className="sr-only">{tx("GREAT EMPOWER — Home")}</h1>
 
       {/* Slides share one grid cell: the hero is as tall as its tallest TEXT block. Images are
           absolutely positioned, cropped and masked, so they never set the height. */}
@@ -264,12 +266,12 @@ export function FeaturedHero({
         <button
           type="button"
           onClick={() => goTo(index - 1)}
-          aria-label="Previous featured story"
+          aria-label={t("Previous featured story")}
           className="inline-flex size-11 items-center justify-center rounded-full text-navy-900/70 hover:bg-navy-900/5 hover:text-navy-900"
         >
           <ChevronLeft size={18} aria-hidden />
         </button>
-        <div className="flex items-center" role="group" aria-label="Choose a featured story">
+        <div className="flex items-center" role="group" aria-label={t("Choose a featured story")}>
           {slides.map((slide, i) => {
             const active = i === index;
             return (
@@ -277,7 +279,7 @@ export function FeaturedHero({
                 key={slide.id}
                 type="button"
                 onClick={() => goTo(i)}
-                aria-label={`Show ${slide.label}`}
+                aria-label={t("Show {name}", { name: slide.label })}
                 aria-current={active ? "true" : undefined}
                 className="group inline-flex h-11 min-w-11 items-center justify-center"
               >
@@ -294,7 +296,7 @@ export function FeaturedHero({
         <button
           type="button"
           onClick={() => goTo(index + 1)}
-          aria-label="Next featured story"
+          aria-label={t("Next featured story")}
           className="inline-flex size-11 items-center justify-center rounded-full text-navy-900/70 hover:bg-navy-900/5 hover:text-navy-900"
         >
           <ChevronRight size={18} aria-hidden />
@@ -303,7 +305,7 @@ export function FeaturedHero({
           <button
             type="button"
             onClick={() => setUserPaused((paused) => !paused)}
-            aria-label={userPaused ? "Play featured stories" : "Pause featured stories"}
+            aria-label={t(userPaused ? "Play featured stories" : "Pause featured stories")}
             aria-pressed={userPaused}
             className="absolute right-3 inline-flex size-11 items-center justify-center rounded-full text-navy-900/60 hover:bg-navy-900/5 hover:text-navy-900"
           >

@@ -42,6 +42,8 @@ import { RewardQuiz } from "./RewardQuiz";
 import { useWatchTime } from "./useWatchTime";
 import { isDemoRuntime } from "@/demo/demoSession";
 import { DemoLearnControls } from "@/demo/control/DemoLearnControls";
+import { useT, t as tx } from "@/i18n";
+import { msg } from "@/i18n/msg";
 import { protectionCategories } from "@/data/protection";
 import { GeIcon } from "@/components/illustrations/GeIcons";
 import type { LearningCategoryKey } from "@/types/learning";
@@ -52,9 +54,9 @@ const go = (hash: string) => {
 };
 type FormatKey = "videos" | "infographics" | "lessons";
 const FORMATS: { key: FormatKey; label: string; icon: typeof Play }[] = [
-  { key: "videos", label: "Videos", icon: Play },
-  { key: "infographics", label: "Infographics", icon: ImageIcon },
-  { key: "lessons", label: "Lessons", icon: Layers },
+  { key: "videos", label: msg("Videos"), icon: Play },
+  { key: "infographics", label: msg("Infographics"), icon: ImageIcon },
+  { key: "lessons", label: msg("Lessons"), icon: Layers },
 ];
 
 const scrollToId = (id: string) =>
@@ -117,6 +119,7 @@ function LessonCover({ id, category }: { id: string; category: string }) {
 /* ========================================================================================== */
 
 export function LearnHome() {
+  const tr = useT();
   const progress = useLearnProgress();
   const [category, setCategory] = useState<LearningCategoryKey | "all">("all");
   const [format, setFormat] = useState<FormatKey>(() => {
@@ -168,7 +171,7 @@ export function LearnHome() {
           >
             <LessonCover id={next.id} category={next.category} />
             <span className="min-w-0 flex-1">
-              <span className="block text-[12px] font-semibold uppercase tracking-[0.18em] text-teal-200">Continue learning</span>
+              <span className="block text-[12px] font-semibold uppercase tracking-[0.18em] text-teal-200">{tr("Continue learning")}</span>
               <span className="mt-0.5 block font-brand text-[1.375rem] font-semibold leading-tight">{next.title}</span>
               <span className="mt-1.5 flex items-center gap-2 text-caption text-white/70">
                 <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/15">
@@ -193,8 +196,8 @@ export function LearnHome() {
         >
           <span className="flex items-start justify-between gap-3">
             <span>
-              <span className="block text-[12px] font-semibold uppercase tracking-[0.18em] text-teal-700">How protection works</span>
-              <span className="mt-0.5 block font-brand text-[1.5rem] font-semibold leading-tight text-navy-950">What each type of cover does — and doesn't</span>
+              <span className="block text-[12px] font-semibold uppercase tracking-[0.18em] text-teal-700">{tr("How protection works")}</span>
+              <span className="mt-0.5 block font-brand text-[1.5rem] font-semibold leading-tight text-navy-950">{tr("What each type of cover does — and doesn't")}</span>
             </span>
             <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-navy-900 text-white transition-transform group-hover:translate-x-0.5">
               <ArrowRight size={18} aria-hidden />
@@ -213,7 +216,7 @@ export function LearnHome() {
 
       {/* One format at a time: each view carries one idea, and mobile scroll halves. */}
       <Container className="mt-8">
-        <div role="tablist" aria-label="Learning formats" onKeyDown={onFormatKey} className="grid grid-cols-3 gap-1 rounded-full bg-sunken p-1">
+        <div role="tablist" aria-label={tr("Learning formats")} onKeyDown={onFormatKey} className="grid grid-cols-3 gap-1 rounded-full bg-sunken p-1">
           {FORMATS.map((f, i) => {
             const on = format === f.key;
             return (
@@ -233,7 +236,7 @@ export function LearnHome() {
                 )}
               >
                 <f.icon size={16} aria-hidden />
-                {f.label}
+                {tr(f.label)}
                 <span className={cn("hidden text-caption sm:inline", on ? "text-white/70" : "text-ink-muted")}>{counts[f.key]}</span>
               </button>
             );
@@ -245,7 +248,7 @@ export function LearnHome() {
       {format === "videos" && (
       <Container className="mt-5" >
         <section id="learn-videos" role="tabpanel" aria-labelledby="fmt-videos" className="scroll-mt-20">
-          <h2 id="videos-title" className="font-brand text-[1.875rem] font-semibold text-navy-950">Video lessons</h2>
+          <h2 id="videos-title" className="font-brand text-[1.875rem] font-semibold text-navy-950">{tr("Video lessons")}</h2>
           <LanguageSelector className="mt-2" />
           {lang !== "en" && (
             <p className="mt-2 text-caption text-ink-muted">
@@ -262,7 +265,7 @@ export function LearnHome() {
             <span className="relative block aspect-video">
               <img src={longShown.poster} alt="" className="ge-skeleton h-full w-full object-cover" />
               <span className="absolute inset-0 bg-gradient-to-t from-navy-950/70 via-transparent to-transparent" aria-hidden />
-              <span className="absolute left-3 top-3 rounded-md bg-crimson-600 px-2 py-0.5 text-[12px] font-bold uppercase tracking-[0.08em] text-white">Foundation lesson</span>
+              <span className="absolute left-3 top-3 rounded-md bg-crimson-600 px-2 py-0.5 text-[12px] font-bold uppercase tracking-[0.08em] text-white">{tr("Foundation lesson")}</span>
               <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-md bg-black/60 px-2 py-0.5 text-caption font-semibold text-white">
                 <Clock3 size={12} aria-hidden /> {formatDuration(longShown.seconds)} · {languageLabels[longShown.lang].native}
               </span>
@@ -276,7 +279,7 @@ export function LearnHome() {
             </span>
           </button>
 
-          <h3 className="mt-6 text-subheading text-navy-950">Quick explainers</h3>
+          <h3 className="mt-6 text-subheading text-navy-950">{tr("Quick explainers")}</h3>
           {/* Mobile: a swipeable row of portrait posters. Tablet+: a 3-up row of compact cards (poster + title), so no empty half-row. */}
           <ul className="-mx-5 mt-3 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 scrollbar-none md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
             {shorts.map((v) => (
@@ -289,11 +292,11 @@ export function LearnHome() {
                       <Play size={12} aria-hidden /> {formatDuration(v.seconds)}
                     </span>
                     {progress.completed.includes(v.id) && (
-                      <CheckCircle2 size={20} className="absolute right-2 top-2 text-success-600 drop-shadow" aria-label="Watched" />
+                      <CheckCircle2 size={20} className="absolute right-2 top-2 text-success-600 drop-shadow" aria-label={tx("Watched")} />
                     )}
                     {lang !== "en" && (
                       <span className="absolute left-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-[12px] font-bold uppercase tracking-[0.06em] text-white">
-                        English only
+                        {tx("English only")}
                       </span>
                     )}
                   </span>
@@ -314,7 +317,7 @@ export function LearnHome() {
       {format === "infographics" && (
       <Container className="mt-5">
         <section id="learn-infographics" role="tabpanel" aria-labelledby="fmt-infographics" className="scroll-mt-20">
-          <h2 id="ig-title" className="font-brand text-[1.875rem] font-semibold text-navy-950">Infographics</h2>
+          <h2 id="ig-title" className="font-brand text-[1.875rem] font-semibold text-navy-950">{tr("Infographics")}</h2>
           <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {infographics.map((g) => (
               <li key={g.id}>
@@ -345,8 +348,8 @@ export function LearnHome() {
       {format === "lessons" && (
       <Container className="mt-5">
         <section id="learn-lessons" role="tabpanel" aria-labelledby="fmt-lessons" className="scroll-mt-20">
-          <h2 id="lessons-title" className="font-brand text-[1.875rem] font-semibold text-navy-950">All lessons</h2>
-          <p className="mt-0.5 text-body-sm text-ink-secondary">Pick a topic, or browse them all.</p>
+          <h2 id="lessons-title" className="font-brand text-[1.875rem] font-semibold text-navy-950">{tr("All lessons")}</h2>
+          <p className="mt-0.5 text-body-sm text-ink-secondary">{tr("Pick a topic, or browse them all.")}</p>
           {/* Topic cards: a visual way into the same filter. Counts come from the lesson list. */}
           <ul className="mt-3 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
             {topics.map((c) => {
@@ -401,7 +404,7 @@ export function LearnHome() {
             <p className="mt-4 flex flex-wrap items-center gap-2 text-body-sm text-ink-secondary" aria-live="polite">
               Showing <strong className="font-semibold text-navy-950">{topics.find((t) => t.key === category)?.label}</strong>
               <button type="button" onClick={() => setCategory("all")} className="inline-flex min-h-11 items-center font-semibold text-crimson-600">
-                Show all topics
+                {tr("Show all topics")}
               </button>
             </p>
           )}
@@ -417,8 +420,8 @@ export function LearnHome() {
                       <span className="text-[12px] font-bold uppercase tracking-[0.1em] text-ink-muted">{lesson.categoryLabel}</span>
                       <span className="mt-0.5 block font-brand text-[1.1875rem] font-semibold leading-tight text-navy-950">{lesson.title}</span>
                       <span className="mt-0.5 flex items-center gap-1.5 text-caption text-ink-muted">
-                        <Clock3 size={12} aria-hidden /> {lesson.minutes} min read
-                        {done && <span className="ml-1 inline-flex items-center gap-0.5 font-semibold text-success-700"><CheckCircle2 size={12} aria-hidden /> Completed</span>}
+                        <Clock3 size={12} aria-hidden /> {tr("{n} min read", { n: lesson.minutes })}
+                        {done && <span className="ml-1 inline-flex items-center gap-0.5 font-semibold text-success-700"><CheckCircle2 size={12} aria-hidden /> {tr("Completed")}</span>}
                       </span>
                     </span>
                   </button>
@@ -441,7 +444,7 @@ export function LearnHome() {
               onClick={() => setShowAllLessons(true)}
               className="mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-surface text-body-sm font-semibold text-navy-900 ring-1 ring-ink/[0.1] hover:ring-ink/25"
             >
-              Show all {lessons.length} lessons
+              {tr("Show all {n} lessons", { n: lessons.length })}
             </button>
           )}
         </section>
@@ -456,6 +459,7 @@ export function LearnHome() {
 /* ========================================================================================== */
 
 export function VideoLessonView({ id }: { id: string }) {
+  const tr = useT();
   const video = findVideo(id)!;
   const videoRef = useRef<HTMLVideoElement>(null);
   const progress = useLearnProgress();
@@ -467,7 +471,7 @@ export function VideoLessonView({ id }: { id: string }) {
   const missing = !selected;
   // Points depend on valid watch time, never on reaching the end (seeking there doesn't count).
   const watch = useWatchTime(videoRef, id, playing.lang);
-  const earned = watch.justEarned !== null ? `+${watch.justEarned} pts for watching this video` : null;
+  const earned = watch.justEarned !== null ? tr("+{n} pts for watching this video", { n: watch.justEarned }) : null;
 
   useEffect(() => {
     if (watch.earned && !done) learnActions.complete(id);
@@ -481,7 +485,7 @@ export function VideoLessonView({ id }: { id: string }) {
           onClick={() => go("app/learn")}
           className={cn("-ml-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-body-sm font-semibold", portrait ? "text-white/80 hover:text-white" : "text-navy-900")}
         >
-          <ArrowLeft size={18} aria-hidden /> Learn
+          <ArrowLeft size={18} aria-hidden /> {tr("Learn")}
         </button>
       </Container>
 
@@ -492,7 +496,7 @@ export function VideoLessonView({ id }: { id: string }) {
             role="status"
             className={cn("mt-2 rounded-xl px-3 py-2 text-caption font-semibold", portrait ? "bg-white/10 text-white" : "bg-gold-50 text-gold-700")}
           >
-            This video isn't available in {languageLabels[lang].label}. You're watching the English version.
+            {tr("This video isn't available in {language}. You're watching the English version.", { language: languageLabels[lang].native })}
           </p>
         )}
       </Container>
@@ -533,7 +537,7 @@ export function VideoLessonView({ id }: { id: string }) {
         </div>
         {watch.earned ? (
           <p className={cn("mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-caption font-bold", portrait ? "bg-white/10 text-white" : "bg-success-50 text-success-700")} role="status">
-            <CheckCircle2 size={14} aria-hidden /> {earned ?? "Watched · points earned"}
+            <CheckCircle2 size={14} aria-hidden /> {earned ?? tr("Watched · points earned")}
           </p>
         ) : watch.required > 0 ? (
           <div data-demo="watch-rule" className={cn("mt-4 rounded-2xl p-4", portrait ? "bg-white/10" : "bg-surface ring-1 ring-ink/[0.07]")}>
@@ -543,16 +547,15 @@ export function VideoLessonView({ id }: { id: string }) {
               tone={portrait ? "white" : "teal"}
               size="sm"
               onDark={portrait}
-              label="Valid watch time"
+              label={tr("Valid watch time")}
               valueLabel={`${formatDuration(watch.watched)} / ${formatDuration(watch.required)}`}
             />
             <p className={cn("mt-2 text-caption", portrait ? "text-white/70" : "text-ink-muted")}>
-              Earn {earningRules["video-finished"].points} pts once you've watched the whole video. Only new footage you actually watch counts — skipping ahead, replaying parts you have already watched,
-              pauses and time on other tabs don't. You can finish over several visits.
+              {tr("Earn {n} pts once you've watched the whole video. Only new footage you actually watch counts — skipping ahead, replaying parts you have already watched, pauses and time on other tabs don't. You can finish over several visits.", { n: earningRules["video-finished"].points })}
             </p>
             {watch.error && (
               <p role="status" className={cn("mt-1.5 text-caption font-semibold", portrait ? "text-gold-300" : "text-gold-700")}>
-                {watch.error} Your progress will be saved again shortly.
+                {watch.error} {tr("Your progress will be saved again shortly.")}
               </p>
             )}
           </div>
@@ -571,8 +574,8 @@ export function VideoLessonView({ id }: { id: string }) {
       {video.summary && playing.lang === "en" && (
         <Container className="max-w-[44rem] pt-6">
           <section className="rounded-2xl bg-surface p-5 ring-1 ring-ink/[0.07]">
-            <h2 className="text-subheading text-navy-950">Key takeaways</h2>
-            <p className="text-caption text-ink-muted">Lesson summary by GREAT EMPOWER — not a transcript.</p>
+            <h2 className="text-subheading text-navy-950">{tr("Key takeaways")}</h2>
+            <p className="text-caption text-ink-muted">{tr("Lesson summary by GREAT EMPOWER — not a transcript.")}</p>
             <ol className="mt-3 grid gap-2.5">
               {video.summary.map((point, i) => (
                 <li key={point} className="grid grid-cols-[1.5rem_1fr] text-body-sm text-ink-secondary">
@@ -595,6 +598,7 @@ export function VideoLessonView({ id }: { id: string }) {
 /* ========================================================================================== */
 
 export function InfographicDetailView({ id }: { id: string }) {
+  const tr = useT();
   const g = findInfographic(id)!;
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -607,7 +611,7 @@ export function InfographicDetailView({ id }: { id: string }) {
     <div className="pb-4">
       <Container className="max-w-[44rem] pt-4">
         <button type="button" onClick={() => go("app/learn")} className="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-body-sm font-semibold text-navy-900">
-          <ArrowLeft size={18} aria-hidden /> Learn
+          <ArrowLeft size={18} aria-hidden /> {tr("Learn")}
         </button>
         <p className="mt-2 text-overline uppercase tracking-[0.2em] text-teal-700">Infographic · {mediaTopicLabels[g.topic]}</p>
         <h1 className="mt-2 font-brand text-[2rem] font-semibold leading-tight text-navy-950">{g.title}</h1>
@@ -625,7 +629,7 @@ export function InfographicDetailView({ id }: { id: string }) {
             <Maximize2 size={14} aria-hidden /> Zoom
           </span>
         </button>
-        <p className="mt-2 text-caption text-ink-muted">General education. Product features vary by insurer — check the policy wording.</p>
+        <p className="mt-2 text-caption text-ink-muted">{tr("General education. Product features vary by insurer — check the policy wording.")}</p>
       </Container>
       <Container className="max-w-[44rem] pt-6">
         <RewardQuiz key={id} kind="infographic-viewed" contentId={id} onPassed={() => learnActions.complete(id)} />
@@ -657,11 +661,12 @@ export function InfographicDetailView({ id }: { id: string }) {
 }
 
 function Related({ ids, dark }: { ids: string[]; dark?: boolean }) {
+  const tr = useT();
   const items = ids.map(findMedia).filter(Boolean) as Array<VideoResource | InfographicResource>;
   if (!items.length) return null;
   return (
     <Container className="max-w-[44rem] pt-7">
-      <h2 className={cn("text-subheading", dark ? "text-white" : "text-navy-950")}>Keep learning</h2>
+      <h2 className={cn("text-subheading", dark ? "text-white" : "text-navy-950")}>{tr("Keep learning")}</h2>
       <ul className="mt-3 grid gap-2.5">
         {items.map((m) => (
           <li key={m.id}>
@@ -673,7 +678,7 @@ function Related({ ids, dark }: { ids: string[]; dark?: boolean }) {
               <img src={m.kind === "video" ? m.poster : m.thumb} alt="" loading="lazy" className="size-14 shrink-0 rounded-xl object-cover object-top" />
               <span className="min-w-0 flex-1">
                 <span className={cn("block text-[12px] font-bold uppercase tracking-[0.1em]", dark ? "text-teal-200" : "text-teal-700")}>
-                  {m.kind === "video" ? `Video · ${formatDuration(m.seconds)}` : "Infographic"}
+                  {m.kind === "video" ? `${tr("Video")} · ${formatDuration(m.seconds)}` : tr("Infographic")}
                 </span>
                 <span className={cn("block text-body-sm font-semibold", dark ? "text-white" : "text-navy-950")}>{m.title}</span>
               </span>

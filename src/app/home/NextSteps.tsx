@@ -1,4 +1,5 @@
 import { ArrowRight, Check, ClipboardCheck, Gift, GraduationCap, Scale } from "lucide-react";
+import { useT } from "@/i18n";
 import { useLearnProgress } from "@/state/learnProgress";
 import { profileCompleteness, useProfile } from "@/state/profile";
 import { useRewards } from "@/rewards/store";
@@ -17,6 +18,7 @@ export function NextSteps() {
   const learn = useLearnProgress();
   const profile = useProfile();
   const rewards = useRewards();
+  const t = useT();
   const lessonsDone = demoLessons.filter((l) => learn.completed.includes(l.id)).length;
   const next = demoLessons.find((l) => !learn.completed.includes(l.id));
   const check = profileCompleteness(profile);
@@ -26,31 +28,31 @@ export function NextSteps() {
     {
       key: "learn",
       icon: GraduationCap,
-      title: "Learn the basics",
-      status: `${lessonsDone} of ${demoLessons.length} lessons`,
+      title: t("Learn the basics"),
+      status: t("{n} of {total} lessons", { n: lessonsDone, total: demoLessons.length }),
       progress: lessonsDone / demoLessons.length,
       done: lessonsDone === demoLessons.length,
-      action: next ? `Continue: ${next.title}` : "Review lessons",
+      action: next ? t("Continue: {title}", { title: next.title }) : t("Review lessons"),
       to: next ? `app/learn/lesson/${next.id}` : "app/learn?format=lessons",
     },
     {
       key: "check",
       icon: ClipboardCheck,
-      title: "Check your protection",
-      status: `${check.done} of ${check.total} answers`,
+      title: t("Check your protection"),
+      status: t("{n} of {total} answers", { n: check.done, total: check.total }),
       progress: check.done / check.total,
       done: check.done === check.total,
-      action: check.done ? "Finish your check" : "Start your check",
+      action: t(check.done ? "Finish your check" : "Start your check"),
       to: "app/protect/check",
     },
     {
       key: "compare",
       icon: Scale,
-      title: "Explore real products",
-      status: `${products} verified products`,
+      title: t("Explore real products"),
+      status: t("{n} verified products", { n: products }),
       progress: 0,
       done: false,
-      action: "Compare side by side",
+      action: t("Compare side by side"),
       to: "app/learn/protection/products",
     },
   ];
@@ -59,7 +61,7 @@ export function NextSteps() {
   return (
     <section aria-labelledby="next-title" className="rounded-[1.25rem] bg-surface p-4 shadow-e1 ring-1 ring-ink/[0.06] sm:p-5">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="next-title" className="font-brand text-[1.75rem] font-semibold leading-tight text-navy-950">Your next step</h2>
+        <h2 id="next-title" className="font-brand text-[1.75rem] font-semibold leading-tight text-navy-950">{t("Your next step")}</h2>
         <button type="button" onClick={() => go("app/rewards")} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-body-sm font-semibold text-gold-700">
           <Gift size={16} aria-hidden /> {rewards.points.toLocaleString("en-MY")} pts
         </button>

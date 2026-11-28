@@ -2,6 +2,7 @@ import { useId, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Info, Ribbon, Sparkles, Users } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useProfile } from "@/state/profile";
+import { t as tx } from "@/i18n";
 import {
   ENGINE3_REFERENCES,
   calculateCiRunway,
@@ -19,10 +20,10 @@ const num = (v: Money) => (v.trim() === "" ? null : Number(v));
 
 /* ==================================================================== family (life) scenario */
 
-const yearPresets = [
-  { label: "Parents", years: ENGINE3_REFERENCES.dependantYears.parents },
-  { label: "Children", years: ENGINE3_REFERENCES.dependantYears.children },
-  { label: "No dependants", years: ENGINE3_REFERENCES.dependantYears.none },
+const yearPresets = () => [
+  { label: tx("Parents"), years: ENGINE3_REFERENCES.dependantYears.parents },
+  { label: tx("Children"), years: ENGINE3_REFERENCES.dependantYears.children },
+  { label: tx("No dependants"), years: ENGINE3_REFERENCES.dependantYears.none },
 ];
 
 export function FamilyProtectionScenario() {
@@ -85,10 +86,10 @@ export function FamilyProtectionScenario() {
     <ScenarioShell
       icon={Users}
       tone="bg-navy-900 text-white"
-      title="Family protection scenario"
-      category="Life · Family Financial Protection"
+      title={tx("Family protection scenario")}
+      category={tx("Life · Family Financial Protection")}
       onExample={useExample}
-      exampleLabel="Fill in the research example (a fresh graduate supporting parents)"
+      exampleLabel={tx("Fill in the research example (a fresh graduate supporting parents)")}
       inputs={
         <>
           <div>
@@ -101,54 +102,54 @@ export function FamilyProtectionScenario() {
             </div>
           </div>
           {step === 0 && (<>
-          <MoneyField label="Monthly support for dependants" hint="What you give each month to people who rely on you" value={support} onChange={setSupport} />
+          <MoneyField label={tx("Monthly support for dependants")} hint={tx("What you give each month to people who rely on you")} value={support} onChange={setSupport} />
           <div>
-            <p className="text-body-sm font-semibold text-navy-950" id="years-label">Years of support</p>
+            <p className="text-body-sm font-semibold text-navy-950" id="years-label">{tx("Years of support")}</p>
             <p className="text-caption text-ink-muted">
               Research suggestion: parents 5 years, children 10. {profileYears !== null && "Pre-set from your profile."}
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-labelledby="years-label">
-              {yearPresets.map((p) => (
+              {yearPresets().map((p) => (
                 <button key={p.label} type="button" aria-pressed={years === p.years} onClick={() => setYears(p.years)} className={cn("h-10 rounded-full px-3.5 text-caption font-semibold", years === p.years ? "bg-navy-900 text-white" : "bg-sunken text-navy-900")}>
                   {p.label} · {p.years}y
                 </button>
               ))}
               <label className="flex items-center gap-1.5 text-caption text-ink-secondary">
-                Custom
-                <input type="number" min={0} max={40} value={years ?? ""} placeholder="–" onChange={(e) => setYears(e.target.value === "" ? null : Math.max(0, Math.min(40, Math.trunc(Number(e.target.value) || 0))))} className="ge-input h-10 w-20" aria-label="Years of support" />
+                {tx("Custom")}
+                <input type="number" min={0} max={40} value={years ?? ""} placeholder="–" onChange={(e) => setYears(e.target.value === "" ? null : Math.max(0, Math.min(40, Math.trunc(Number(e.target.value) || 0))))} className="ge-input h-10 w-20" aria-label={tx("Years of support")} />
               </label>
             </div>
           </div>
           </>)}
           {step === 1 && (<>
-          <MoneyField label="Debts your family may face" hint="e.g. a car loan or a loan someone co-signed" value={debt} onChange={setDebt} />
-          <MoneyField label="Other liabilities" value={other} onChange={setOther} />
-          <MoneyField label="Final expenses" hint="Research example RM25,000 — change it to your own estimate" value={finalExp} onChange={setFinalExp} />
+          <MoneyField label={tx("Debts your family may face")} hint="e.g. a car loan or a loan someone co-signed" value={debt} onChange={setDebt} />
+          <MoneyField label={tx("Other liabilities")} value={other} onChange={setOther} />
+          <MoneyField label={tx("Final expenses")} hint={tx("Research example RM25,000 — change it to your own estimate")} value={finalExp} onChange={setFinalExp} />
           </>)}
           {step === 2 && (<>
-          <MoneyField label="Savings you could use" hint="Cash or savings your family could access" value={savings} onChange={setSavings} />
-          <MoneyField label="Your own life cover" hint="Sum assured on policies you own (your own answer)" value={personal} onChange={setPersonal} />
-          <MoneyField label="Employer group life cover" value={employer} onChange={setEmployer} />
+          <MoneyField label={tx("Savings you could use")} hint={tx("Cash or savings your family could access")} value={savings} onChange={setSavings} />
+          <MoneyField label={tx("Your own life cover")} hint={tx("Sum assured on policies you own (your own answer)")} value={personal} onChange={setPersonal} />
+          <MoneyField label={tx("Employer group life cover")} value={employer} onChange={setEmployer} />
           {num(employer) ? <PortabilitySlider value={kappa} onChange={setKappa} /> : null}
           </>)}
           {so.length > 0 && (
-            <ul className="grid gap-1 rounded-xl bg-sunken p-3 text-caption text-navy-950" aria-label="Your answers so far">
+            <ul className="grid gap-1 rounded-xl bg-sunken p-3 text-caption text-navy-950" aria-label={tx("Your answers so far")}>
               {so.map((t) => <li key={t} className="flex items-center gap-1.5"><Check size={13} className="text-teal-700" aria-hidden />{t}</li>)}
             </ul>
           )}
           <div className="flex items-center justify-between gap-2">
             <button type="button" onClick={() => setStep((x) => Math.max(0, x - 1))} disabled={step === 0} className="inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-body-sm font-semibold text-navy-900 disabled:invisible">
-              <ArrowLeft size={16} aria-hidden /> Back
+              <ArrowLeft size={16} aria-hidden /> {tx("Back")}
             </button>
             {step < 2 ? (
               <button type="button" onClick={() => setStep((x) => x + 1)} disabled={!stepDone[step]} className="inline-flex h-11 items-center gap-1.5 rounded-full bg-navy-900 px-5 text-body-sm font-semibold text-white disabled:opacity-40">
-                Next <ArrowRight size={16} aria-hidden />
+                {tx("Next")} <ArrowRight size={16} aria-hidden />
               </button>
             ) : (
               <span className="text-caption text-ink-muted">{stepDone[2] ? "Your result is ready" : "Enter 0 where something doesn't apply"}</span>
             )}
           </div>
-          {!stepDone[step] && step < 2 && <p className="-mt-1 text-right text-caption text-ink-muted">Fill in every amount — enter 0 if none.</p>}
+          {!stepDone[step] && step < 2 && <p className="-mt-1 text-right text-caption text-ink-muted">{tx("Fill in every amount — enter 0 if none.")}</p>}
         </>
       }
       result={
@@ -158,7 +159,7 @@ export function FamilyProtectionScenario() {
           <Errors errors={result.errors} />
         ) : (
           <>
-            <p className="text-caption text-white/70">Our source gives two ways to treat your savings, so you see both.</p>
+            <p className="text-caption text-white/70">{tx("Our source gives two ways to treat your savings, so you see both.")}</p>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
               {result.variants.map((v) => (
                 <VariantCard key={v.id} variant={v} coverSen={result.coverSen} />
@@ -187,9 +188,9 @@ function VariantCard({ variant: v, coverSen }: { variant: GapVariant; coverSen: 
     <div className="rounded-xl bg-white/[0.06] p-3 ring-1 ring-white/10">
       <p className="text-caption font-semibold text-white/80">{v.label}</p>
       <p className="mt-0.5 text-[12px] leading-snug text-white/55">{v.explanation}</p>
-      <p className="mt-2 text-caption text-white/70">Estimated gap</p>
+      <p className="mt-2 text-caption text-white/70">{tx("Estimated gap")}</p>
       <p className="font-brand text-[2rem] font-bold leading-none tabular-nums text-white break-all">{formatSen(v.gapSen)}</p>
-      {v.gapSen === 0n && <p className="mt-1 text-caption font-semibold text-teal-200">No gap in this illustration — the cover you counted meets the need.</p>}
+      {v.gapSen === 0n && <p className="mt-1 text-caption font-semibold text-teal-200">{tx("No gap in this illustration — the cover you counted meets the need.")}</p>}
       <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-white/15" aria-hidden>
         <div className="h-full rounded-full bg-teal-300" style={{ width: `${coverPct}%` }} />
       </div>
@@ -225,8 +226,8 @@ export function CiRunwayScenario() {
     <ScenarioShell
       icon={Ribbon}
       tone="bg-gold-500 text-navy-950"
-      title="Critical illness recovery runway"
-      category="Critical Illness · Critical Illness Recovery"
+      title={tx("Critical illness recovery runway")}
+      category={tx("Critical Illness · Critical Illness Recovery")}
       onExample={() => {
         setIncome("3000");
         setYears(example);
@@ -234,20 +235,20 @@ export function CiRunwayScenario() {
         setEmployer("0");
         setKappa(0);
       }}
-      exampleLabel="Fill in an example (RM3,000 take-home, RM50,000 cover)"
+      exampleLabel={tx("Fill in an example (RM3,000 take-home, RM50,000 cover)")}
       inputs={
         <>
-          <MoneyField label="Monthly take-home income" hint={profile.monthlyIncome ? "Pre-filled from your profile — use your take-home (net) pay" : "Your net pay after deductions"} value={income} onChange={setIncome} />
+          <MoneyField label={tx("Monthly take-home income")} hint={profile.monthlyIncome ? "Pre-filled from your profile — use your take-home (net) pay" : "Your net pay after deductions"} value={income} onChange={setIncome} />
           <div>
             <label htmlFor="ci-years" className="flex items-baseline justify-between text-body-sm font-semibold text-navy-950">
-              Recovery period
+              {tx("Recovery period")}
               <span className="font-brand text-[1.5rem] text-crimson-600 tabular-nums">{years} {years === 1 ? "year" : "years"}</span>
             </label>
             <input id="ci-years" type="range" min={min} max={max} step={1} value={years} onChange={(e) => setYears(Number(e.target.value))} className="ge-range mt-1" style={{ ["--fill" as string]: `${((years - min) / (max - min)) * 100}%` }} />
             <p className="text-caption text-ink-muted">You choose 1–5 years. The research example uses {example}.</p>
           </div>
-          <MoneyField label="Your own critical illness cover" hint="Lump sum on policies you own (your own answer)" value={personal} onChange={setPersonal} />
-          <MoneyField label="Employer group critical illness cover" value={employer} onChange={setEmployer} />
+          <MoneyField label={tx("Your own critical illness cover")} hint={tx("Lump sum on policies you own (your own answer)")} value={personal} onChange={setPersonal} />
+          <MoneyField label={tx("Employer group critical illness cover")} value={employer} onChange={setEmployer} />
           {num(employer) ? <PortabilitySlider value={kappa} onChange={setKappa} /> : null}
         </>
       }
@@ -260,7 +261,7 @@ export function CiRunwayScenario() {
           <>
             <p className="text-caption text-white/70">Estimated gap over {years} {years === 1 ? "year" : "years"}</p>
             <p className="font-brand text-[2.5rem] font-bold leading-none tabular-nums text-white break-all">{formatSen(result.gapSen)}</p>
-            {result.gapSen === 0n && <p className="mt-1 text-caption font-semibold text-gold-300">No gap in this illustration — the cover you counted meets the runway.</p>}
+            {result.gapSen === 0n && <p className="mt-1 text-caption font-semibold text-gold-300">{tx("No gap in this illustration — the cover you counted meets the runway.")}</p>}
             <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-white/15" aria-hidden>
               <div className="h-full rounded-full bg-gold-300" style={{ width: `${Math.min(100, result.ratioPermille / 10)}%` }} />
             </div>
@@ -336,8 +337,8 @@ function MoneyField({ label, hint, value, onChange }: { label: string; hint?: st
       <label htmlFor={id} className="text-body-sm font-semibold text-navy-950">{label}</label>
       {hint && <p className="text-caption text-ink-muted" id={`${id}-hint`}>{hint}</p>}
       <div className="mt-1 flex items-center gap-2">
-        <span className="text-body-sm font-semibold text-ink-muted">RM</span>
-        <input id={id} inputMode="numeric" autoComplete="off" placeholder="Enter 0 if none" value={value} onChange={(e) => onChange(digits(e.target.value))} aria-describedby={hint ? `${id}-hint` : undefined} className="ge-input" />
+        <span className="text-body-sm font-semibold text-ink-muted">{tx("RM")}</span>
+        <input id={id} inputMode="numeric" autoComplete="off" placeholder={tx("Enter 0 if none")} value={value} onChange={(e) => onChange(digits(e.target.value))} aria-describedby={hint ? `${id}-hint` : undefined} className="ge-input" />
       </div>
     </div>
   );
@@ -347,7 +348,7 @@ function PortabilitySlider({ value, onChange }: { value: number; onChange: (v: n
   return (
     <div className="rounded-xl bg-sunken/70 p-3">
       <label htmlFor="kappa" className="flex items-baseline justify-between text-body-sm font-semibold text-navy-950">
-        How much employer cover to count
+        {tx("How much employer cover to count")}
         <span className="tabular-nums text-crimson-600">{value}%</span>
       </label>
       <input id="kappa" type="range" min={0} max={100} step={10} value={value} onChange={(e) => onChange(Number(e.target.value))} className="ge-range mt-1" style={{ ["--fill" as string]: `${value}%` }} />
@@ -361,8 +362,8 @@ function PortabilitySlider({ value, onChange }: { value: number; onChange: (v: n
 function EmptyResult() {
   return (
     <div className="flex h-full min-h-40 flex-col justify-center">
-      <p className="font-brand text-[1.5rem] font-semibold">Your result appears here</p>
-      <p className="mt-1 text-body-sm text-white/70">Fill in every amount — enter 0 where something doesn't apply. Nothing is assumed for you.</p>
+      <p className="font-brand text-[1.5rem] font-semibold">{tx("Your result appears here")}</p>
+      <p className="mt-1 text-body-sm text-white/70">{tx("Fill in every amount — enter 0 where something doesn't apply. Nothing is assumed for you.")}</p>
     </div>
   );
 }
@@ -380,7 +381,7 @@ function Errors({ errors }: { errors: Array<{ field: string; message: string }> 
 function Workings({ steps, assumptions, changes }: { steps: Engine3Step[]; assumptions: string[]; changes: string[] }) {
   return (
     <div className="mt-4 grid gap-2">
-      <Disclosure title="How this was calculated">
+      <Disclosure title={tx("How this was calculated")}>
         <ol className="grid gap-2">
           {steps.map((s, i) => (
             <li key={`${s.id}-${i}`} className="rounded-lg bg-white/[0.05] p-2.5">
@@ -393,15 +394,15 @@ function Workings({ steps, assumptions, changes }: { steps: Engine3Step[]; assum
           ))}
         </ol>
       </Disclosure>
-      <Disclosure title="Assumptions">
+      <Disclosure title={tx("Assumptions")}>
         <ul className="grid gap-1.5">{assumptions.map((a) => <li key={a} className="text-caption text-white/80">{a}</li>)}</ul>
       </Disclosure>
-      <Disclosure title="What could change the result">
+      <Disclosure title={tx("What could change the result")}>
         <ul className="grid gap-1.5">{changes.map((a) => <li key={a} className="text-caption text-white/80">{a}</li>)}</ul>
       </Disclosure>
       <p className="flex gap-1.5 text-[12px] leading-snug text-white/55">
         <Info size={12} className="mt-0.5 shrink-0" aria-hidden />
-        Formula from the GREAT EMPOWER V2 research blueprint (Engine 3). An educational illustration from your own numbers — not a quote, a needs analysis, a recommendation to buy any amount or product, or a promise that a claim would be paid.
+        {tx("Formula from the GREAT EMPOWER V2 research blueprint (Engine 3). An educational illustration from your own numbers — not a quote, a needs analysis, a recommendation to buy any amount or product, or a promise that a claim would be paid.")}
       </p>
     </div>
   );

@@ -1,14 +1,16 @@
 import { primaryNav, type NavKey } from './navItems'
 import { cn } from '@/lib/cn'
+import { useT } from '@/i18n'
 
 /**
  * Floating, pill-shaped glass navigation. It sits above the phone's own home indicator using the
  * safe-area inset — it never imitates the operating system's navigation buttons.
  */
 export function BottomNav({ active, onChange, className }: { active: NavKey | null; onChange?: (k: NavKey) => void; className?: string }) {
+  const t = useT()
   return (
     <nav
-      aria-label="Primary"
+      aria-label={t('Primary')}
       className={cn(
         'ge-glass-nav rounded-full px-1.5 py-1.5 ring-1 ring-white/60 shadow-[0_12px_32px_-10px_rgb(10_28_51/0.35),0_2px_6px_-2px_rgb(10_28_51/0.12)]',
         className,
@@ -29,7 +31,7 @@ export function BottomNav({ active, onChange, className }: { active: NavKey | nu
                 )}
               >
                 <Icon size={20} strokeWidth={isActive ? 2.1 : 1.75} aria-hidden />
-                <span className={cn('text-[12px] leading-none', isActive ? 'font-semibold' : 'font-medium')}>{label}</span>
+                <span className={cn('text-[12px] leading-none', isActive ? 'font-semibold' : 'font-medium')}>{t(label)}</span>
               </button>
             </li>
           )

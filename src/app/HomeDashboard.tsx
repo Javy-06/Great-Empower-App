@@ -1,4 +1,6 @@
 import { ArrowRight, ArrowUpRight, CalendarDays, Megaphone } from "lucide-react";
+import { useT, t as tx } from "@/i18n";
+import { msg } from "@/i18n/msg";
 import { Container } from "@/components/layout/Editorial";
 import { useSession } from "@/account/session";
 import { protectionCategories } from "@/data/protection";
@@ -25,10 +27,11 @@ const go = (hash: string) => {
 
 /** Home — compact and app-first: featured carousel, one update, a protection starting point, the game. */
 export function HomeDashboard() {
+  const t = useT();
   const session = useSession();
   const profileName = session.kind === "ready" ? session.account.displayName : undefined;
   const hour = new Date().getHours();
-  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const greeting = t(hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening");
 
   return (
     <>
@@ -57,6 +60,9 @@ export function HomeDashboard() {
 
 /** Section heading: small navy overline + crimson serif title. */
 function SectionHeading({ id, overline, title }: { id: string; overline: string; title: string }) {
+  const t = useT();
+  overline = t(overline);
+  title = t(title);
   return (
     <div>
       <p className="text-overline uppercase tracking-[0.18em] text-navy-700">{overline}</p>
@@ -71,6 +77,7 @@ function SectionHeading({ id, overline, title }: { id: string; overline: string;
 }
 
 function LatestUpdate() {
+  const t = useT();
   const date = new Date(`${mediAsasStory.publishedOn}T00:00:00`).toLocaleDateString("en-MY", {
     day: "numeric",
     month: "short",
@@ -89,7 +96,7 @@ function LatestUpdate() {
         <span className="min-w-0 flex-1 border-l border-ink/10 pl-4">
           <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
             <span className="text-overline uppercase tracking-[0.14em] text-navy-800">
-              Latest update · MediAsas
+              {t("Latest update")} · MediAsas
             </span>
             <span className="inline-flex items-center gap-1 text-caption text-ink-muted">
               <CalendarDays size={13} aria-hidden />
@@ -104,7 +111,7 @@ function LatestUpdate() {
           </span>
           <span className="mt-1 block text-body-sm text-ink-secondary">{mediAsasStory.teaser.text}</span>
           <span className="mt-2 inline-flex items-center gap-1.5 text-body-sm font-semibold text-crimson-600">
-            Read update <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" aria-hidden />
+            {t("Read update")} <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" aria-hidden />
           </span>
         </span>
       </button>
@@ -112,17 +119,18 @@ function LatestUpdate() {
   );
 }
 
-const homeLabels: Record<string, string> = { medical: "Hospital", "critical-illness": "Illness", life: "Family", tpd: "Disability", "personal-accident": "Accident" };
+const homeLabels: Record<string, string> = { medical: msg("Hospital"), "critical-illness": msg("Illness"), life: msg("Family"), tpd: msg("Disability"), "personal-accident": msg("Accident") };
 
 /** Start here: the five kinds of cover at a glance, each tappable, plus one way into the full guide. */
 function ProtectionStart() {
+  const t = useT();
   return (
     <section aria-labelledby="start-title" className="rounded-[1.25rem] bg-navy-950 p-4 text-white shadow-e2 sm:p-5">
-      <p className="text-overline uppercase tracking-[0.18em] text-teal-200">Start here</p>
+      <p className="text-overline uppercase tracking-[0.18em] text-teal-200">{t("Start here")}</p>
       <h2 id="start-title" className="mt-1 font-brand text-[1.75rem] font-semibold leading-tight">
-        Five risks, five kinds of cover
+        {t("Five risks, five kinds of cover")}
       </h2>
-      <p className="mt-1 text-body-sm text-white/70">See what each one does — and doesn't — in two minutes.</p>
+      <p className="mt-1 text-body-sm text-white/70">{t("See what each one does — and doesn't — in two minutes.")}</p>
       <ul className="mt-4 grid grid-cols-5 gap-1.5">
         {protectionCategories.map((c) => {
           const Icon = categoryIcons[c.slug];
@@ -131,13 +139,13 @@ function ProtectionStart() {
               <button
                 type="button"
                 onClick={() => go(`app/learn/protection/${c.slug}`)}
-                aria-label={`${homeLabels[c.slug]}: ${c.purpose}`}
+                aria-label={`${t(homeLabels[c.slug])}: ${t(c.purpose)}`}
                 className="flex w-full flex-col items-center gap-1.5 rounded-xl px-1 py-2 text-center hover:bg-white/[0.06]"
               >
                 <span className={`inline-flex size-11 items-center justify-center rounded-xl ${categoryTones[c.slug]}`}>
                   <Icon size={20} aria-hidden />
                 </span>
-                <span className="text-[12px] font-semibold leading-tight text-white/85">{homeLabels[c.slug]}</span>
+                <span className="text-[12px] font-semibold leading-tight text-white/85">{t(homeLabels[c.slug])}</span>
               </button>
             </li>
           );
@@ -148,17 +156,18 @@ function ProtectionStart() {
         onClick={() => go("app/learn/protection")}
         className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-white text-body-sm font-bold text-navy-950 hover:bg-white/90"
       >
-        How protection works <ArrowRight size={16} aria-hidden />
+        {t("How protection works")} <ArrowRight size={16} aria-hidden />
       </button>
     </section>
   );
 }
 
 function GameEntrance() {
+  const t = useT();
   return (
     <section aria-labelledby="game-entry-title">
-      <SectionHeading id="game-entry-title" overline="Insurance gameplay" title="LifeTrack" />
-      <p className="mt-1 text-body-sm text-ink-secondary">Our insurance board game has its own website. It opens in a new tab, and GREAT EMPOWER stays open here.</p>
+      <SectionHeading id="game-entry-title" overline={tx("Insurance gameplay")} title="LifeTrack" />
+      <p className="mt-1 text-body-sm text-ink-secondary">{t("Our insurance board game has its own website. It opens in a new tab, and GREAT EMPOWER stays open here.")}</p>
       <a
         href={LIFETRACK_URL}
         target="_blank"
@@ -182,8 +191,8 @@ function GameEntrance() {
           />
         </picture>
         <span className="absolute bottom-3 right-3 inline-flex h-11 items-center gap-1.5 rounded-full bg-white px-5 text-body font-bold text-navy-950 shadow-e3 transition-transform group-hover:translate-x-0.5">
-          Play LifeTrack
-          <span className="sr-only"> (opens in a new tab)</span>
+          {t("Play LifeTrack")}
+          <span className="sr-only"> {t("(opens in a new tab)")}</span>
           <ArrowUpRight size={17} aria-hidden />
         </span>
       </a>

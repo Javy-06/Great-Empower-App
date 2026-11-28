@@ -39,6 +39,8 @@ import { rewardsActions, useRewards } from "@/rewards/store";
 import { PassView } from "./rewards/PassView";
 import { isDemoRuntime } from "@/demo/demoSession";
 import { demoSignal } from "@/demo/control/demoControl";
+import { useT, t as tx } from "@/i18n";
+import { msg } from "@/i18n/msg";
 
 const go = (hash: string) => {
   window.location.hash = hash;
@@ -46,8 +48,9 @@ const go = (hash: string) => {
 };
 const pts = (n: number) => `${n.toLocaleString("en-MY")} pts`;
 
-const SIMULATED_NOTE =
-  "Points, Marketplace brands and items are fictional and have no cash value; the brands are not real merchants. GREAT EMPOWER Vouchers are collectible rewards: GREAT EMPOWER doesn't sell insurance, so vouchers can't be used to pay for insurance and have no cash value.";
+const SIMULATED_NOTE = msg(
+  "Points, Marketplace brands and items are fictional and have no cash value; the brands are not real merchants. GREAT EMPOWER Vouchers are collectible rewards: GREAT EMPOWER doesn't sell insurance, so vouchers can't be used to pay for insurance and have no cash value.",
+);
 
 /** Shown instead of the catalogue's voucher description, which predates the education-only decision. */
 const voucherDescription = "A collectible GREAT EMPOWER reward for your learning. It has no cash value and can't be used to pay for insurance.";
@@ -77,6 +80,7 @@ export function RewardsView({ route }: { route: string }) {
 /* ------------------------------------------------------------------------------------------ */
 
 function RewardsHub() {
+  const tr = useT();
   const state = useRewards();
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const ready = state.passes.filter((p) => p.status === "ready").length;
@@ -89,11 +93,11 @@ function RewardsHub() {
   return (
     <>
       <PageHero
-        eyebrow="Rewards Hub"
-        title="Points for progress."
-        text="Learn, plan and take action to earn points, then redeem healthy food, drinks and more."
+        eyebrow={tx("Rewards Hub")}
+        title={tx("Points for progress.")}
+        text={tx("Learn, plan and take action to earn points, then redeem healthy food, drinks and more.")}
         image="/images/lifetrack/marketplace/products/greenbowl/veggie-bowl-640.webp"
-        backLabel="Rewards Hub"
+        backLabel={tx("Rewards Hub")}
         onBack={() => go("app/home")}
         titleId="rewards-title"
       />
@@ -104,7 +108,7 @@ function RewardsHub() {
           <span className="pointer-events-none absolute -bottom-24 right-10 size-48 rounded-full bg-crimson-600/20" aria-hidden />
           <div className="relative flex items-start justify-between gap-4">
             <div>
-              <p className="flex items-center gap-1.5 text-caption font-semibold text-gold-300"><Coins size={15} aria-hidden /> Your points</p>
+              <p className="flex items-center gap-1.5 text-caption font-semibold text-gold-300"><Coins size={15} aria-hidden /> {tr("Your points")}</p>
               <p className="mt-1 font-brand text-[2.75rem] font-bold leading-none tabular-nums">
                 {state.points.toLocaleString("en-MY")} <span className="text-body font-semibold text-white/70">pts</span>
               </p>
@@ -114,25 +118,25 @@ function RewardsHub() {
               onClick={() => go("app/rewards/wallet")}
               className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-white px-4 text-body-sm font-semibold text-navy-950 hover:bg-navy-50"
             >
-              <Wallet size={16} aria-hidden /> Wallet
+              <Wallet size={16} aria-hidden /> {tx("Wallet")}
               {ready > 0 && <span className="ml-0.5 rounded-full bg-crimson-600 px-1.5 text-[12px] font-bold text-white">{ready}</span>}
             </button>
           </div>
           <div className="relative mt-5 grid gap-3 border-t border-white/10 pt-4 sm:grid-cols-2">
             <p className="text-body-sm text-white/85">
-              <b className="font-semibold text-white">{affordable}</b> {affordable === 1 ? "item" : "items"} you can redeem now
+              {tx(affordable === 1 ? "{n} item you can redeem now" : "{n} items you can redeem now", { n: affordable })}
             </p>
             {nextVoucher ? (
               <div>
                 <p className="text-body-sm text-white/85">
-                  <b className="font-semibold text-white">{(nextVoucher.price - state.points).toLocaleString("en-MY")} pts</b> to {nextVoucher.name}
+                  {tx("{n} pts to {name}", { n: (nextVoucher.price - state.points).toLocaleString("en-MY"), name: nextVoucher.name })}
                 </p>
                 <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-white/15" aria-hidden>
                   <span className="block h-full rounded-full bg-gold-300" style={{ width: `${Math.min(100, (state.points / nextVoucher.price) * 100)}%` }} />
                 </span>
               </div>
             ) : (
-              <p className="text-body-sm text-white/85">You can redeem every voucher.</p>
+              <p className="text-body-sm text-white/85">{tr("You can redeem every voucher.")}</p>
             )}
           </div>
         </div>
@@ -142,9 +146,9 @@ function RewardsHub() {
       <Container className="mt-4">
         <ul className="grid grid-cols-3 gap-2">
           {[
-            { label: "Food & drinks", icon: UtensilsCrossed, to: "app/rewards/marketplace", tone: "bg-crimson-50 text-crimson-600" },
-            { label: "Wellness", icon: HeartPulse, to: "app/rewards/marketplace/careplus", tone: "bg-teal-50 text-teal-700" },
-            { label: "Vouchers", icon: Ticket, to: "app/rewards/marketplace/great-empower", tone: "bg-gold-50 text-gold-700" },
+            { label: tx("Food & drinks"), icon: UtensilsCrossed, to: "app/rewards/marketplace", tone: "bg-crimson-50 text-crimson-600" },
+            { label: tx("Wellness"), icon: HeartPulse, to: "app/rewards/marketplace/careplus", tone: "bg-teal-50 text-teal-700" },
+            { label: tx("Vouchers"), icon: Ticket, to: "app/rewards/marketplace/great-empower", tone: "bg-gold-50 text-gold-700" },
           ].map((c) => (
             <li key={c.label}>
               <button type="button" onClick={() => go(c.to)} className="flex min-h-[4.5rem] w-full flex-col items-center justify-center gap-1.5 rounded-2xl bg-surface p-2 text-center ring-1 ring-ink/[0.07] hover:shadow-e1">
@@ -170,12 +174,12 @@ function RewardsHub() {
         <Container className="mt-5">
           <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-to-br from-crimson-600 to-crimson-800 p-4 text-white shadow-e2 sm:p-5">
             <Sparkles size={64} className="absolute -right-2 -top-2 text-white/10" aria-hidden />
-            <p className="text-overline uppercase tracking-[0.2em] text-white/80">Welcome offer · one time</p>
+            <p className="text-overline uppercase tracking-[0.2em] text-white/80">{tr("Welcome offer · one time")}</p>
             <p className="mt-1 font-brand text-[1.625rem] font-semibold leading-tight">
-              Any food or drink for {WELCOME_PRICE} pts
+              {tr("Any food or drink for {n} pts", { n: WELCOME_PRICE })}
             </p>
             <p className="mt-1 text-body-sm text-white/85">
-              Pick one item below and choose the welcome price at checkout. Regular prices start at 1,000 pts.
+              {tx("Pick one item below and choose the welcome price at checkout. Regular prices start at 1,000 pts.")}
             </p>
           </div>
         </Container>
@@ -184,7 +188,7 @@ function RewardsHub() {
       {/* Food & drink, redeemable directly */}
       <Container className="mt-6">
         <div className="flex items-end justify-between gap-3">
-          <h2 className="text-heading text-navy-950">Redeem food &amp; drinks</h2>
+          <h2 className="text-heading text-navy-950">{tr("Redeem food & drinks")}</h2>
           <button type="button" onClick={() => go("app/rewards/marketplace")} className="inline-flex min-h-11 items-center gap-1 text-body-sm font-semibold text-navy-900">
             All {foodAndDrink.length} items <ArrowRight size={15} aria-hidden />
           </button>
@@ -201,7 +205,7 @@ function RewardsHub() {
 
       {/* Challenges */}
       <Container className="mt-8">
-        <h2 className="text-heading text-navy-950">Earn more points</h2>
+        <h2 className="text-heading text-navy-950">{tr("Earn more points")}</h2>
         <ul className="mt-3 grid gap-2.5">
           {orderedChallenges.map((c) => {
             const p = challengeProgress(state, c.id);
@@ -222,7 +226,7 @@ function RewardsHub() {
                 </div>
                 {p.claimed ? (
                   <span className="inline-flex h-9 items-center gap-1 rounded-full bg-success-50 px-3 text-caption font-bold text-success-700">
-                    <CheckCircle2 size={14} aria-hidden /> Claimed
+                    <CheckCircle2 size={14} aria-hidden /> {tx("Claimed")}
                   </span>
                 ) : p.complete ? (
                   <button
@@ -242,19 +246,19 @@ function RewardsHub() {
             );
           })}
         </ul>
-        <p className="mt-2 text-caption text-ink-muted">Perfect quiz scores, full video watches and a finished profile earn points. Each activity pays once.</p>
+        <p className="mt-2 text-caption text-ink-muted">{tr("Perfect quiz scores, full video watches and a finished profile earn points. Each activity pays once.")}</p>
       </Container>
 
       {/* GREAT EMPOWER Vouchers */}
       <Container className="mt-8">
         <div className="flex items-end justify-between gap-3">
-          <h2 className="text-heading text-navy-950">GREAT EMPOWER Vouchers</h2>
+          <h2 className="text-heading text-navy-950">{tr("GREAT EMPOWER Vouchers")}</h2>
           <button type="button" onClick={() => go("app/rewards/marketplace/great-empower")} className="inline-flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap text-body-sm font-semibold text-navy-900">
-            View all <ArrowRight size={15} aria-hidden />
+            {tx("View all")} <ArrowRight size={15} aria-hidden />
           </button>
         </div>
         <p className="mt-1 text-body-sm text-ink-secondary">
-          Collectible rewards for your learning, kept in your wallet. GREAT EMPOWER doesn't sell insurance, so vouchers can't be used to pay for insurance and have no cash value.
+          {tx("Collectible rewards for your learning, kept in your wallet. GREAT EMPOWER doesn't sell insurance, so vouchers can't be used to pay for insurance and have no cash value.")}
         </p>
         <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {vouchers.map((p) => (
@@ -268,12 +272,12 @@ function RewardsHub() {
       {/* Marketplace entry */}
       <Container className="mt-6">
         <button type="button" onClick={() => go("app/rewards/marketplace")} className="group relative w-full overflow-hidden rounded-[1.5rem] bg-navy-950 p-5 text-left text-white">
-          <span className="text-overline uppercase tracking-[0.2em] text-teal-200">GREAT EMPOWER</span>
+          <span className="text-overline uppercase tracking-[0.2em] text-teal-200">{tx("GREAT EMPOWER")}</span>
           <span className="mt-1 flex items-center gap-2 font-brand text-[1.75rem] font-semibold">
-            <Store size={22} aria-hidden /> Marketplace
+            <Store size={22} aria-hidden /> {tx("Marketplace")}
           </span>
           <span className="mt-1 block max-w-[20rem] text-body-sm text-white/75">
-            Healthy food and drinks, wellness essentials and GREAT EMPOWER Vouchers.
+            {tx("Healthy food and drinks, wellness essentials and GREAT EMPOWER Vouchers.")}
           </span>
           <span className="mt-4 flex -space-x-2">
             {activeBrands.filter((b) => b.logo).map((b) => (
@@ -282,7 +286,7 @@ function RewardsHub() {
           </span>
           <ChevronRight size={22} className="absolute right-5 top-1/2 -translate-y-1/2 transition-transform group-hover:translate-x-1" aria-hidden />
         </button>
-        <p className="mt-3 text-caption text-ink-muted">{SIMULATED_NOTE}</p>
+        <p className="mt-3 text-caption text-ink-muted">{tr(SIMULATED_NOTE)}</p>
       </Container>
     </>
   );
@@ -291,19 +295,20 @@ function RewardsHub() {
 /* ------------------------------------------------------------------------------------------ */
 
 function Marketplace({ brandId }: { brandId?: BrandId }) {
+  const tr = useT();
   const state = useRewards();
   const active = brandId && findBrand(brandId) && !findBrand(brandId)!.retired ? brandId : null;
   const list = active ? activeProducts.filter((p) => p.brand === active) : activeProducts;
   return (
     <>
-      <PageHero eyebrow="GREAT EMPOWER" title="Marketplace" text="Redeem healthy choices, wellness essentials and GREAT EMPOWER Vouchers." backLabel="Marketplace" onBack={() => go("app/rewards")} titleId="market-title">
+      <PageHero eyebrow={tx("GREAT EMPOWER")} title={tx("Marketplace")} text={tx("Redeem healthy choices, wellness essentials and GREAT EMPOWER Vouchers.")} backLabel={tx("Marketplace")} onBack={() => go("app/rewards")} titleId="market-title">
         <p className="mt-4 inline-flex h-9 items-center gap-2 rounded-full bg-white/10 px-3.5 text-body-sm font-semibold">
           <Coins size={16} className="text-gold-300" aria-hidden /> {pts(state.points)} available
         </p>
       </PageHero>
       <Container className="mt-5">
-        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 scrollbar-none" role="tablist" aria-label="Brands">
-          <BrandChip label="All" selected={!active} onClick={() => go("app/rewards/marketplace")} />
+        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 scrollbar-none" role="tablist" aria-label={tx("Brands")}>
+          <BrandChip label={tx("All")} selected={!active} onClick={() => go("app/rewards/marketplace")} />
           {activeBrands.map((b) => (
             <BrandChip key={b.id} label={b.name} logo={b.logo} selected={active === b.id} onClick={() => go(`app/rewards/marketplace/${b.id}`)} />
           ))}
@@ -316,7 +321,7 @@ function Marketplace({ brandId }: { brandId?: BrandId }) {
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-caption text-ink-muted">{SIMULATED_NOTE}</p>
+        <p className="mt-4 text-caption text-ink-muted">{tr(SIMULATED_NOTE)}</p>
       </Container>
     </>
   );
@@ -347,13 +352,13 @@ function VoucherVisual({ product, className }: { product: Product; className?: s
     <span className={cn("relative flex aspect-square w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-navy-950 via-navy-800 to-crimson-700 p-4 text-white", className)}>
       <span aria-hidden className="absolute -right-8 -top-8 size-28 rounded-full bg-white/10" />
       <span aria-hidden className="absolute -bottom-10 -left-6 size-24 rounded-full bg-crimson-500/25" />
-      <span className="relative text-[12px] font-bold uppercase tracking-[0.18em] text-teal-200">GREAT EMPOWER</span>
+      <span className="relative text-[12px] font-bold uppercase tracking-[0.18em] text-teal-200">{tx("GREAT EMPOWER")}</span>
       <span className="relative">
         <span className="block font-brand text-[2.5rem] font-bold leading-none">{v.face}</span>
         <span className="mt-1 block text-[12px] font-semibold text-white/80">{v.discount.type === "percent" ? `voucher · up to RM${v.discount.capRm}` : "voucher"}</span>
       </span>
       <span className="relative flex items-center gap-1.5 border-t border-dashed border-white/30 pt-2 text-[12px] font-semibold uppercase tracking-[0.1em] text-white/75">
-        <Ticket size={12} aria-hidden /> Collectible voucher
+        <Ticket size={12} aria-hidden /> {tx("Collectible voucher")}
       </span>
     </span>
   );
@@ -372,6 +377,7 @@ function ProductVisual({ product, className }: { product: Product; className?: s
 }
 
 function ProductCard({ product, welcome }: { product: Product; welcome: boolean }) {
+  const tr = useT();
   const brand = findBrand(product.brand)!;
   return (
     <button
@@ -387,7 +393,7 @@ function ProductCard({ product, welcome }: { product: Product; welcome: boolean 
           <span className="mt-auto flex flex-wrap items-baseline gap-x-1.5 pt-2">
             <span className="text-body-sm font-bold text-crimson-600">{pts(WELCOME_PRICE)}</span>
             <s className="text-caption text-ink-muted">{pts(product.price)}</s>
-            <span className="w-full text-caption font-semibold text-crimson-700">Welcome price</span>
+            <span className="w-full text-caption font-semibold text-crimson-700">{tr("Welcome price")}</span>
           </span>
         ) : (
           <span className="mt-auto pt-2 text-body-sm font-bold text-crimson-600">{pts(product.price)}</span>
@@ -402,6 +408,7 @@ function ProductCard({ product, welcome }: { product: Product; welcome: boolean 
 type Checkout = { phase: "idle" } | { phase: "confirm" } | { phase: "processing" } | { phase: "done"; total: number } | { phase: "error"; message: string };
 
 function ProductDetail({ id }: { id: string }) {
+  const tr = useT();
   const state = useRewards();
   const product = findProduct(id)!;
   const brand = findBrand(product.brand)!;
@@ -436,36 +443,36 @@ function ProductDetail({ id }: { id: string }) {
         <span className="inline-flex size-16 items-center justify-center rounded-full bg-success-50 text-success-600">
           <CheckCircle2 size={34} aria-hidden />
         </span>
-        {isDemoRuntime() && <p className="mt-4 rounded-full bg-gold-50 px-3 py-1 text-caption font-bold uppercase tracking-[0.1em] text-gold-700 ring-1 ring-gold-100">Demo mode</p>}
-        <h1 className="mt-4 font-brand text-[2rem] font-semibold text-navy-950">{isDemoRuntime() ? "Successfully redeemed" : "Redeemed"}</h1>
+        {isDemoRuntime() && <p className="mt-4 rounded-full bg-gold-50 px-3 py-1 text-caption font-bold uppercase tracking-[0.1em] text-gold-700 ring-1 ring-gold-100">{tr("Demo mode")}</p>}
+        <h1 className="mt-4 font-brand text-[2rem] font-semibold text-navy-950">{tr(isDemoRuntime() ? "Successfully redeemed" : "Redeemed")}</h1>
         <p className="mt-1 text-body text-ink-secondary">{product.name}</p>
         <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-success-50 px-3 py-1 text-body-sm font-semibold text-success-700">
-          <CheckCircle2 size={15} aria-hidden /> In your wallet
+          <CheckCircle2 size={15} aria-hidden /> {tr("In your wallet")}
         </p>
         <dl className="mt-4 grid w-full grid-cols-2 gap-2 text-left">
           <div className="rounded-xl bg-crimson-50 p-3">
-            <dt className="text-caption text-ink-secondary">Points used</dt>
+            <dt className="text-caption text-ink-secondary">{tr("Points used")}</dt>
             <dd className="font-brand text-[1.5rem] font-semibold tabular-nums text-crimson-700">−{pts(checkout.total)}</dd>
           </div>
           <div className="rounded-xl bg-teal-50 p-3">
-            <dt className="text-caption text-ink-secondary">{isDemoRuntime() ? "Demo balance now" : "Balance now"}</dt>
+            <dt className="text-caption text-ink-secondary">{tr(isDemoRuntime() ? "Demo balance now" : "Balance now")}</dt>
             <dd className="font-brand text-[1.5rem] font-semibold tabular-nums text-teal-800">{pts(state.points)}</dd>
           </div>
         </dl>
         {product.voucher && (
           <p className="mt-3 rounded-xl bg-navy-50 px-4 py-3 text-body-sm text-navy-900">
-            Saved in your wallet as a collectible reward. GREAT EMPOWER doesn&apos;t sell insurance, so vouchers can&apos;t be used to pay for insurance and have no cash value.
+            {tr("Saved in your wallet as a collectible reward. GREAT EMPOWER doesn't sell insurance, so vouchers can't be used to pay for insurance and have no cash value.")}
           </p>
         )}
         {isDemoRuntime() && (
-          <p className="mt-3 text-caption text-ink-muted">Demo only: no voucher is issued or sent, no order is created, and no real account or rewards record changes.</p>
+          <p className="mt-3 text-caption text-ink-muted">{tr("Demo only: no voucher is issued or sent, no order is created, and no real account or rewards record changes.")}</p>
         )}
         <div className="mt-6 flex gap-3">
           <button type="button" onClick={() => go("app/rewards/wallet")} className="inline-flex h-12 items-center rounded-full bg-navy-900 px-5 text-body-sm font-semibold text-white">
-            View wallet
+            {tr("View wallet")}
           </button>
           <button type="button" onClick={() => go("app/rewards")} className="inline-flex h-12 items-center rounded-full px-5 text-body-sm font-semibold text-navy-900 ring-1 ring-ink/15">
-            Keep browsing
+            {tr("Keep browsing")}
           </button>
         </div>
       </Container>
@@ -476,7 +483,7 @@ function ProductDetail({ id }: { id: string }) {
     <div className="pb-6">
       <div className="relative">
         <ProductVisual product={product} className={cn("max-h-[22rem] md:max-h-[26rem]", product.voucher && "pt-20")} />
-        <button type="button" onClick={() => go("app/rewards")} aria-label="Back to Rewards" className="absolute left-4 top-4 inline-flex size-11 items-center justify-center rounded-full bg-white/90 text-navy-950 shadow-e2 backdrop-blur">
+        <button type="button" onClick={() => go("app/rewards")} aria-label={tr("Back to Rewards")} className="absolute left-4 top-4 inline-flex size-11 items-center justify-center rounded-full bg-white/90 text-navy-950 shadow-e2 backdrop-blur">
           <ArrowLeft size={20} aria-hidden />
         </button>
       </div>
@@ -491,7 +498,7 @@ function ProductDetail({ id }: { id: string }) {
         {/* Can I redeem it now? (display only — the quote comes from the rewards economy) */}
         <div className="mt-4 rounded-2xl bg-surface p-4 ring-1 ring-ink/[0.08]">
           <div className="flex items-baseline justify-between gap-3">
-            <span className="text-body-sm font-semibold text-navy-950">{held ? "Already in your wallet" : q.affordable ? "You can redeem this now" : `${pts(q.total - state.points)} to go`}</span>
+            <span className="text-body-sm font-semibold text-navy-950">{held ? tr("Already in your wallet") : q.affordable ? tr("You can redeem this now") : tr("{n} to go", { n: pts(q.total - state.points) })}</span>
             <span className="text-caption text-ink-muted tabular-nums">{pts(state.points)} of {pts(q.total)}</span>
           </div>
           <span className="mt-2 block h-2 overflow-hidden rounded-full bg-sunken" aria-hidden>
@@ -511,7 +518,7 @@ function ProductDetail({ id }: { id: string }) {
         </div>
         {product.voucher && (
           <div className="mt-4 rounded-2xl bg-navy-50 p-4 text-body-sm text-navy-900">
-            <p className="font-semibold">Voucher terms</p>
+            <p className="font-semibold">{tr("Voucher terms")}</p>
             <ul className="mt-2 grid list-disc gap-1.5 pl-5">
               {voucherTermsShown.map((t) => (
                 <li key={t}>{t}</li>
@@ -522,17 +529,17 @@ function ProductDetail({ id }: { id: string }) {
 
         {isWelcomeEligible(product) && (
           <fieldset className="mt-6">
-            <legend className="text-subheading text-navy-950">Price</legend>
+            <legend className="text-subheading text-navy-950">{tr("Price")}</legend>
             <div className="mt-2 grid gap-2" role="radiogroup">
               <PriceOption
-                label="Regular price"
+                label={tr("Regular price")}
                 detail={pts(product.price)}
                 selected={!useWelcome || !canWelcome}
                 onSelect={() => setUseWelcome(false)}
               />
               <PriceOption
-                label={`Welcome offer · ${pts(WELCOME_PRICE)}`}
-                detail={canWelcome ? "One-time new-player price for any food or drink item" : "Already used"}
+                label={`${tr("Welcome offer")} · ${pts(WELCOME_PRICE)}`}
+                detail={tr(canWelcome ? "One-time new-player price for any food or drink item" : "Already used")}
                 selected={useWelcome && canWelcome}
                 disabled={!canWelcome}
                 onSelect={() => setUseWelcome(true)}
@@ -542,7 +549,7 @@ function ProductDetail({ id }: { id: string }) {
         )}
         {held && (
           <p className="mt-4 rounded-xl bg-gold-50 px-4 py-3 text-body-sm text-gold-700">
-            You already hold this voucher. You can hold one of each voucher at a time.
+            {tx("You already hold this voucher. You can hold one of each voucher at a time.")}
           </p>
         )}
         {!isWelcomeEligible(product) && !state.welcomeRedeemed && (
@@ -553,10 +560,10 @@ function ProductDetail({ id }: { id: string }) {
         )}
 
         <dl className="mt-6 grid gap-2 rounded-2xl bg-surface p-4 text-body-sm ring-1 ring-ink/[0.07]">
-          <div className="flex justify-between"><dt className="text-ink-secondary">Regular price</dt><dd className={cn("font-semibold tabular-nums", q.welcome && "text-ink-muted line-through")}>{pts(q.price)}</dd></div>
-          {q.welcome && <div className="flex justify-between"><dt className="text-ink-secondary">Welcome offer</dt><dd className="font-semibold tabular-nums text-success-700">{pts(WELCOME_PRICE)}</dd></div>}
-          <div className="flex justify-between border-t border-ink/10 pt-2 text-body"><dt className="font-semibold text-navy-950">You pay</dt><dd className="font-bold tabular-nums text-navy-950">{pts(q.total)}</dd></div>
-          <div className="flex justify-between text-caption"><dt className="text-ink-muted">Your balance after</dt><dd className={cn("tabular-nums", q.affordable ? "text-ink-muted" : "font-semibold text-error-700")}>{pts(state.points - q.total)}</dd></div>
+          <div className="flex justify-between"><dt className="text-ink-secondary">{tr("Regular price")}</dt><dd className={cn("font-semibold tabular-nums", q.welcome && "text-ink-muted line-through")}>{pts(q.price)}</dd></div>
+          {q.welcome && <div className="flex justify-between"><dt className="text-ink-secondary">{tr("Welcome offer")}</dt><dd className="font-semibold tabular-nums text-success-700">{pts(WELCOME_PRICE)}</dd></div>}
+          <div className="flex justify-between border-t border-ink/10 pt-2 text-body"><dt className="font-semibold text-navy-950">{tr("You pay")}</dt><dd className="font-bold tabular-nums text-navy-950">{pts(q.total)}</dd></div>
+          <div className="flex justify-between text-caption"><dt className="text-ink-muted">{tr("Your balance after")}</dt><dd className={cn("tabular-nums", q.affordable ? "text-ink-muted" : "font-semibold text-error-700")}>{pts(state.points - q.total)}</dd></div>
         </dl>
 
         {checkout.phase === "error" && (
@@ -567,16 +574,16 @@ function ProductDetail({ id }: { id: string }) {
 
         {checkout.phase === "confirm" || checkout.phase === "processing" ? (
           <div className="mt-4 rounded-2xl bg-navy-950 p-4 text-white">
-            <p className="text-body font-semibold">Confirm redemption?</p>
+            <p className="text-body font-semibold">{tr("Confirm redemption?")}</p>
             <p className="mt-0.5 text-body-sm text-white/75">
-              {pts(q.total)} will be deducted{q.welcome ? " and your one-time welcome offer will be used" : ""}.
+              {tr(q.welcome ? "{n} will be deducted and your one-time welcome offer will be used." : "{n} will be deducted.", { n: pts(q.total) })}
             </p>
             <div className="mt-3 flex gap-2">
               <button type="button" onClick={confirm} disabled={checkout.phase === "processing"} className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-crimson-600 text-body-sm font-bold text-white hover:bg-crimson-700 disabled:opacity-70">
-                {checkout.phase === "processing" && <Loader2 size={18} className="animate-spin" aria-hidden />} {isDemoRuntime() ? "Confirm demo redemption" : "Confirm"}
+                {checkout.phase === "processing" && <Loader2 size={18} className="animate-spin" aria-hidden />} {tr(isDemoRuntime() ? "Confirm demo redemption" : "Confirm")}
               </button>
               <button type="button" onClick={() => setCheckout({ phase: "idle" })} className="inline-flex h-12 items-center rounded-full px-5 text-body-sm font-semibold text-white ring-1 ring-white/30">
-                Cancel
+                {tr("Cancel")}
               </button>
             </div>
           </div>
@@ -590,10 +597,10 @@ function ProductDetail({ id }: { id: string }) {
             }}
             className="mt-4 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-crimson-600 text-body font-bold text-white hover:bg-crimson-700 disabled:bg-ink/20 disabled:text-ink-muted"
           >
-            {held ? "Already in your wallet" : q.affordable ? <>Redeem for {pts(q.total)} <ArrowRight size={18} aria-hidden /></> : `Not enough points (${pts(q.total - state.points)} short)`}
+            {held ? tr("Already in your wallet") : q.affordable ? <>{tr("Redeem for {n}", { n: pts(q.total) })} <ArrowRight size={18} aria-hidden /></> : tr("Not enough points ({n} short)", { n: pts(q.total - state.points) })}
           </button>
         )}
-        <p className="mt-3 text-caption text-ink-muted">{SIMULATED_NOTE}</p>
+        <p className="mt-3 text-caption text-ink-muted">{tr(SIMULATED_NOTE)}</p>
       </Container>
     </div>
   );
@@ -625,24 +632,25 @@ function PriceOption({ label, detail, selected, disabled, onSelect }: { label: s
 /* ------------------------------------------------------------------------------------------ */
 
 function WalletView() {
+  const tr = useT();
   const state = useRewards();
   const [tab, setTab] = useState<"ready" | "used">("ready");
   const list = state.passes.filter((p) => p.status === tab);
 
   return (
     <>
-      <PageHero eyebrow="Rewards" title="Wallet" text="Your points, redemption passes, vouchers and history." backLabel="Wallet" onBack={() => go("app/rewards")} titleId="wallet-title">
+      <PageHero eyebrow={tx("Rewards")} title={tx("Wallet")} text={tx("Your points, redemption passes, vouchers and history.")} backLabel={tx("Wallet")} onBack={() => go("app/rewards")} titleId="wallet-title">
         <p className="mt-4 font-brand text-[2.5rem] font-bold leading-none tabular-nums">
           {state.points.toLocaleString("en-MY")} <span className="text-body font-semibold text-white/70">pts</span>
         </p>
       </PageHero>
 
       <Container className="mt-5">
-        <h2 className="text-heading text-navy-950">Redemption passes</h2>
-        <div className="mt-3 grid grid-cols-2 rounded-full bg-sunken p-1" role="tablist" aria-label="Pass status">
+        <h2 className="text-heading text-navy-950">{tr("Redemption passes")}</h2>
+        <div className="mt-3 grid grid-cols-2 rounded-full bg-sunken p-1" role="tablist" aria-label={tx("Pass status")}>
           {(["ready", "used"] as const).map((k) => (
             <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={cn("h-11 rounded-full text-caption font-bold", tab === k ? "bg-surface text-navy-950 shadow-e1" : "text-ink-muted")}>
-              {k === "ready" ? "Ready to use" : "Used"} ({state.passes.filter((p) => p.status === k).length})
+              {tr(k === "ready" ? "Ready to use" : "Used")} ({state.passes.filter((p) => p.status === k).length})
             </button>
           ))}
         </div>
@@ -650,11 +658,11 @@ function WalletView() {
           <div className="mt-3 flex items-center gap-4 rounded-2xl bg-surface p-4 ring-1 ring-ink/[0.07]">
             <PassSpot className="w-24 shrink-0" />
             <div className="min-w-0">
-              <p className="text-body-sm font-semibold text-navy-950">{tab === "ready" ? "No passes yet" : "No used passes yet"}</p>
-              <p className="mt-0.5 text-caption text-ink-muted">{tab === "ready" ? "Redeem a food, drink or wellness item and its pass appears here." : "Passes move here once you use them."}</p>
+              <p className="text-body-sm font-semibold text-navy-950">{tr(tab === "ready" ? "No passes yet" : "No used passes yet")}</p>
+              <p className="mt-0.5 text-caption text-ink-muted">{tr(tab === "ready" ? "Redeem a food, drink or wellness item and its pass appears here." : "Passes move here once you use them.")}</p>
               {tab === "ready" && (
                 <button type="button" onClick={() => go("app/rewards/marketplace")} className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-body-sm font-semibold text-crimson-600">
-                  Browse rewards <ArrowRight size={16} aria-hidden />
+                  {tx("Browse rewards")} <ArrowRight size={16} aria-hidden />
                 </button>
               )}
             </div>
@@ -676,7 +684,7 @@ function WalletView() {
                       <span className="block font-mono text-caption text-ink-muted">{p.code}</span>
                     </span>
                     <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-[12px] font-bold", p.status === "ready" ? "bg-gold-50 text-gold-700" : "bg-success-50 text-success-700")}>
-                      {p.status === "ready" ? "Ready to use" : "Used"}
+                      {tr(p.status === "ready" ? "Ready to use" : "Used")}
                     </span>
                   </button>
                 </li>
@@ -687,15 +695,15 @@ function WalletView() {
       </Container>
 
       <Container className="mt-7">
-        <h2 className="text-heading text-navy-950">GREAT EMPOWER Vouchers</h2>
+        <h2 className="text-heading text-navy-950">{tr("GREAT EMPOWER Vouchers")}</h2>
         {(state.vouchers ?? []).length === 0 ? (
           <div className="mt-3 flex items-center gap-4 rounded-2xl bg-surface p-4 ring-1 ring-ink/[0.07]">
             <VoucherSpot className="w-24 shrink-0" />
             <div className="min-w-0">
-              <p className="text-body-sm font-semibold text-navy-950">No vouchers yet</p>
-              <p className="mt-0.5 text-caption text-ink-muted">Redeemed vouchers are kept here as collectible rewards.</p>
+              <p className="text-body-sm font-semibold text-navy-950">{tr("No vouchers yet")}</p>
+              <p className="mt-0.5 text-caption text-ink-muted">{tr("Redeemed vouchers are kept here as collectible rewards.")}</p>
               <button type="button" onClick={() => go("app/rewards/marketplace")} className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-body-sm font-semibold text-crimson-600">
-                See vouchers <ArrowRight size={16} aria-hidden />
+                {tx("See vouchers")} <ArrowRight size={16} aria-hidden />
               </button>
             </div>
           </div>
@@ -712,7 +720,7 @@ function WalletView() {
                     <span className="block text-body-sm font-semibold text-navy-950">{product?.name}</span>
                     <span className="block font-mono text-caption text-ink-muted">{v.code}</span>
                   </span>
-                  <span className="shrink-0 rounded-full bg-navy-50 px-2.5 py-1 text-[12px] font-bold text-navy-900">Saved for later</span>
+                  <span className="shrink-0 rounded-full bg-navy-50 px-2.5 py-1 text-[12px] font-bold text-navy-900">{tr("Saved for later")}</span>
                 </li>
               );
             })}
@@ -725,7 +733,7 @@ function WalletView() {
 
       {state.benefits.length > 0 && (
       <Container className="mt-7">
-        <h2 className="text-heading text-navy-950">Retired game benefits</h2>
+        <h2 className="text-heading text-navy-950">{tx("Retired game benefits")}</h2>
           <ul className="mt-3 grid gap-2.5">
             {state.benefits.map((b) => (
               <li key={b.id} className="flex items-center gap-3 rounded-2xl bg-navy-50 p-3.5">
@@ -734,7 +742,7 @@ function WalletView() {
                   <span className="block text-body-sm font-semibold text-navy-950">{findProduct(b.productId)?.name}</span>
                   <span className="block text-caption text-ink-secondary">{b.benefit.effect}</span>
                 </span>
-                <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[12px] font-bold text-navy-900">Stored</span>
+                <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[12px] font-bold text-navy-900">{tx("Stored")}</span>
               </li>
             ))}
           </ul>
@@ -743,15 +751,15 @@ function WalletView() {
       )}
 
       <Container className="mt-7">
-        <h2 data-demo="history" className="flex items-center gap-2 text-heading text-navy-950"><History size={20} aria-hidden /> History</h2>
+        <h2 data-demo="history" className="flex items-center gap-2 text-heading text-navy-950"><History size={20} aria-hidden /> {tr("History")}</h2>
         {state.transactions.length === 0 ? (
-          <p className="mt-2 text-body-sm text-ink-muted">No transactions yet.</p>
+          <p className="mt-2 text-body-sm text-ink-muted">{tr("No transactions yet.")}</p>
         ) : (
           <ul className="mt-3 divide-y divide-ink/10 rounded-2xl bg-surface px-4 ring-1 ring-ink/[0.07]">
             {state.transactions.map((t) => (
               <li key={t.id} className="flex items-center justify-between gap-3 py-3">
                 <span className="min-w-0">
-                  <span className="block truncate text-body-sm font-semibold text-navy-950">{t.title}</span>
+                  <span className="block truncate text-body-sm font-semibold text-navy-950">{tr(t.title)}</span>
                   <span className="block text-caption text-ink-muted">
                     {new Date(t.at).toLocaleString("en-MY", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                     {t.detail ? ` · ${t.detail}` : ""}
@@ -764,7 +772,7 @@ function WalletView() {
             ))}
           </ul>
         )}
-        <p className="mt-3 text-caption text-ink-muted">Saved on this device only. {SIMULATED_NOTE}</p>
+        <p className="mt-3 text-caption text-ink-muted">{tr("Saved on this device only.")} {tr(SIMULATED_NOTE)}</p>
       </Container>
     </>
   );

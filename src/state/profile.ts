@@ -1,4 +1,5 @@
 import { createStore, useStore } from "./store";
+import { msg } from "../i18n/msg.ts";
 
 /**
  * The learner's self-reported protection profile (Protect → Check). Stored on this device only.
@@ -55,8 +56,8 @@ export function profileCompleteness(p: ProtectionProfile) {
 }
 
 export const areaLabels: Record<ProtectionArea, string> = {
-  medical: "Medical",
-  critical: "Critical illness",
-  life: "Life & income",
-  accident: "Personal accident",
+  medical: msg("Medical"),
+  critical: msg("Critical illness"),
+  life: msg("Life & income"),
+  accident: msg("Personal accident"),
 };

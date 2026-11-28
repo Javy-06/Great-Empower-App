@@ -30,6 +30,8 @@ import type { ProtectionArea } from "@/state/profile";
 import { findInfographic } from "@/data/learn-media";
 import { splitBill } from "./billSplit";
 import { startAdviserRequest } from "../protect/AdviserRequest";
+import { useT, t as tx } from "@/i18n";
+import { msg } from "@/i18n/msg";
 
 /**
  * "How protection works", per category (Learn → Protection → <category>), in the reference layout:
@@ -55,24 +57,25 @@ export const slugToArea: Partial<Record<ProtectionSlug, ProtectionArea>> = {
 
 /** How each kind of cover usually pays, in a few words (used on the hub cards). */
 export const paysAs: Record<ProtectionSlug, string> = {
-  medical: "Pays eligible bills",
-  "critical-illness": "Lump sum on diagnosis",
-  life: "Lump sum to your family",
-  tpd: "Lump sum if you can't work again",
-  "personal-accident": "Set benefits after an accident",
+  medical: msg("Pays eligible bills"),
+  "critical-illness": msg("Lump sum on diagnosis"),
+  life: msg("Lump sum to your family"),
+  tpd: msg("Lump sum if you can't work again"),
+  "personal-accident": msg("Set benefits after an accident"),
 };
 
 /* ====================================================================== 1 How it works */
 
 function SectionHead({ id, overline, title, lead }: { id: string; overline: string; title: string; lead?: string }) {
+  const t = useT();
   return (
     <>
       <p className="flex items-center gap-2 text-overline uppercase tracking-[0.18em] text-teal-700">
         <span className="h-4 w-1 rounded-full bg-teal-600" aria-hidden />
-        {overline}
+        {t(overline)}
       </p>
-      <h2 id={id} className="mt-1 font-brand text-[1.75rem] font-semibold leading-tight text-navy-950 sm:text-[2.125rem]">{title}</h2>
-      {lead && <p className="mt-1 max-w-2xl text-body-sm text-ink-secondary">{lead}</p>}
+      <h2 id={id} className="mt-1 font-brand text-[1.75rem] font-semibold leading-tight text-navy-950 sm:text-[2.125rem]">{t(title)}</h2>
+      {lead && <p className="mt-1 max-w-2xl text-body-sm text-ink-secondary">{t(lead)}</p>}
     </>
   );
 }
@@ -81,6 +84,7 @@ type Node = { icon: typeof Hospital; label: string; value?: string; text: string
 
 /** A row of steps joined by arrows (down on phones, across on wider screens). */
 function Chain({ nodes, label }: { nodes: Node[]; label: string }) {
+  const t = useT();
   return (
     <ol aria-label={label} className={cn("grid gap-1 sm:gap-2", nodes.length === 4 ? "sm:grid-cols-4" : "sm:grid-cols-3")}>
       {nodes.map((n, i) => (
@@ -91,10 +95,10 @@ function Chain({ nodes, label }: { nodes: Node[]; label: string }) {
             </span>
             <span className="min-w-0">
               <span className="block text-caption font-bold uppercase tracking-[0.08em] text-ink-muted">
-                {i + 1}. {n.label}
+                {i + 1}. {t(n.label)}
               </span>
               {n.value && <span className="block font-brand text-[1.5rem] font-semibold leading-tight tabular-nums text-navy-950 sm:text-[1.625rem]">{n.value}</span>}
-              <span className="block text-body-sm text-navy-950">{n.text}</span>
+              <span className="block text-body-sm text-navy-950">{t(n.text)}</span>
             </span>
           </div>
           {i < nodes.length - 1 && (
@@ -111,6 +115,7 @@ function Chain({ nodes, label }: { nodes: Node[]; label: string }) {
 
 /** Medical: Hospital bill → Eligible expenses → Insurance payment → Remaining cost. Reconciles exactly. */
 function MedicalFlow() {
+  const t = useT();
   const s = splitBill({ bill: 12_000, notEligibleRate: 0.05, deductible: 500, copayRate: 0.1 });
   const eligible = s.bill - s.notEligible;
   const share = (n: number) => `${(n / s.bill) * 100}%`;
@@ -119,10 +124,10 @@ function MedicalFlow() {
       <Chain
         label="How a hospital bill is shared"
         nodes={[
-          { icon: Receipt, label: "Hospital bill", value: rm(s.bill), text: "The total for your stay", tone: "bg-navy-900 text-white" },
-          { icon: ClipboardPlus, label: "Eligible expenses", value: rm(eligible), text: `${rm(s.notEligible)} isn't eligible (e.g. personal items)`, tone: "bg-navy-50 text-navy-800" },
-          { icon: ShieldCheck, label: "Insurance pays", value: rm(s.insurer), text: "Up to the plan's limits", tone: "bg-teal-600 text-white" },
-          { icon: Wallet, label: "You pay", value: rm(s.you), text: `Not eligible + ${rm(s.deductible)} deductible + ${rm(s.copay)} co-payment`, tone: "bg-crimson-600 text-white" },
+          { icon: Receipt, label: msg("Hospital bill"), value: rm(s.bill), text: msg("The total for your stay"), tone: "bg-navy-900 text-white" },
+          { icon: ClipboardPlus, label: msg("Eligible expenses"), value: rm(eligible), text: `${rm(s.notEligible)} isn't eligible (e.g. personal items)`, tone: "bg-navy-50 text-navy-800" },
+          { icon: ShieldCheck, label: msg("Insurance pays"), value: rm(s.insurer), text: msg("Up to the plan's limits"), tone: "bg-teal-600 text-white" },
+          { icon: Wallet, label: msg("You pay"), value: rm(s.you), text: `Not eligible + ${rm(s.deductible)} deductible + ${rm(s.copay)} co-payment`, tone: "bg-crimson-600 text-white" },
         ]}
       />
       <figure className="mt-3" aria-label={`Of a ${rm(s.bill)} bill, insurance pays ${rm(s.insurer)} and you pay ${rm(s.you)}.`}>
@@ -133,8 +138,8 @@ function MedicalFlow() {
         </div>
         <figcaption className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-caption text-ink-secondary">
           <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-teal-600" aria-hidden />Insurance {Math.round((s.insurer / s.bill) * 100)}%</span>
-          <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-crimson-600" aria-hidden />Your share</span>
-          <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-crimson-300" aria-hidden />Not eligible</span>
+          <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-crimson-600" aria-hidden />{tx("Your share")}</span>
+          <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-crimson-300" aria-hidden />{tx("Not eligible")}</span>
         </figcaption>
       </figure>
     </>
@@ -143,14 +148,15 @@ function MedicalFlow() {
 
 /** Critical illness: Diagnosis → Financial impact → one lump sum (not a salary). */
 function CriticalFlow() {
+  const t = useT();
   return (
     <>
       <Chain
         label="How critical illness cover pays"
         nodes={[
-          { icon: Stethoscope, label: "Diagnosis", text: "A covered illness, as the policy defines it", tone: "bg-crimson-600 text-white" },
-          { icon: TrendingDown, label: "Financial impact", text: "Treatment costs, and income may stop", tone: "bg-gold-500 text-navy-950" },
-          { icon: HandCoins, label: "Lump-sum benefit", text: "Paid once. You decide how to use it", tone: "bg-teal-600 text-white" },
+          { icon: Stethoscope, label: msg("Diagnosis"), text: msg("A covered illness, as the policy defines it"), tone: "bg-crimson-600 text-white" },
+          { icon: TrendingDown, label: msg("Financial impact"), text: msg("Treatment costs, and income may stop"), tone: "bg-gold-500 text-navy-950" },
+          { icon: HandCoins, label: msg("Lump-sum benefit"), text: msg("Paid once. You decide how to use it"), tone: "bg-teal-600 text-white" },
         ]}
       />
       <figure className="mt-3 rounded-2xl bg-surface p-4 ring-1 ring-ink/[0.08]" aria-label="A lump sum is paid once at the start, while costs continue every month.">
@@ -175,9 +181,9 @@ function LifeFlow() {
     <Chain
       label="How life cover supports a family"
       nodes={[
-        { icon: BriefcaseBusiness, label: "Your income", text: "Pays rent, food and family costs today", tone: "bg-navy-900 text-white" },
-        { icon: Users, label: "Your dependants", text: "Parents, partner or children who rely on it", tone: "bg-gold-500 text-navy-950" },
-        { icon: HandCoins, label: "Financial support", text: "If you die, a lump sum goes to the people you name", tone: "bg-teal-600 text-white" },
+        { icon: BriefcaseBusiness, label: msg("Your income"), text: msg("Pays rent, food and family costs today"), tone: "bg-navy-900 text-white" },
+        { icon: Users, label: msg("Your dependants"), text: msg("Parents, partner or children who rely on it"), tone: "bg-gold-500 text-navy-950" },
+        { icon: HandCoins, label: msg("Financial support"), text: msg("If you die, a lump sum goes to the people you name"), tone: "bg-teal-600 text-white" },
       ]}
     />
   );
@@ -185,14 +191,15 @@ function LifeFlow() {
 
 /** TPD: illness or injury → can't work again (definition met) → lump sum. */
 function TpdFlow() {
+  const t = useT();
   return (
     <>
       <Chain
         label="How total and permanent disability cover pays"
         nodes={[
-          { icon: Zap, label: "Illness or injury", text: "Either cause can count", tone: "bg-crimson-600 text-white" },
-          { icon: Ban, label: "Can't work again", text: "Totally and permanently, as the policy defines it", tone: "bg-gold-500 text-navy-950" },
-          { icon: HandCoins, label: "Lump-sum benefit", text: "Usually paid once, sometimes in instalments", tone: "bg-teal-600 text-white" },
+          { icon: Zap, label: msg("Illness or injury"), text: msg("Either cause can count"), tone: "bg-crimson-600 text-white" },
+          { icon: Ban, label: msg("Can't work again"), text: msg("Totally and permanently, as the policy defines it"), tone: "bg-gold-500 text-navy-950" },
+          { icon: HandCoins, label: msg("Lump-sum benefit"), text: msg("Usually paid once, sometimes in instalments"), tone: "bg-teal-600 text-white" },
         ]}
       />
       <p className="mt-3 flex items-center gap-2 rounded-xl bg-sunken/70 px-3 py-2 text-body-sm text-navy-950">
@@ -204,14 +211,15 @@ function TpdFlow() {
 
 /** Personal accident: Accident → Injury → Eligible benefit (set by the policy's table). */
 function AccidentFlow() {
+  const t = useT();
   return (
     <>
       <Chain
         label="How personal accident cover pays"
         nodes={[
-          { icon: Zap, label: "Accident", text: "Sudden and unexpected: not an illness", tone: "bg-crimson-600 text-white" },
-          { icon: Hospital, label: "Injury", text: "Treatment, or a lasting disablement", tone: "bg-gold-500 text-navy-950" },
-          { icon: HandCoins, label: "Eligible benefit", text: "Medical costs up to a limit, or a set % of the sum insured", tone: "bg-teal-600 text-white" },
+          { icon: Zap, label: msg("Accident"), text: msg("Sudden and unexpected: not an illness"), tone: "bg-crimson-600 text-white" },
+          { icon: Hospital, label: msg("Injury"), text: msg("Treatment, or a lasting disablement"), tone: "bg-gold-500 text-navy-950" },
+          { icon: HandCoins, label: msg("Eligible benefit"), text: msg("Medical costs up to a limit, or a set % of the sum insured"), tone: "bg-teal-600 text-white" },
         ]}
       />
       <figure className="mt-3 rounded-2xl bg-surface p-4 ring-1 ring-ink/[0.08]" aria-label="The more serious and permanent the injury, the bigger the share of the sum insured, as listed in the policy's table.">
@@ -234,14 +242,15 @@ function AccidentFlow() {
 }
 
 const flowTitle: Record<ProtectionSlug, string> = {
-  medical: "From hospital bill to what you pay",
-  "critical-illness": "From diagnosis to a lump sum",
-  life: "From your income to your family's support",
-  tpd: "From an illness or injury to a lump sum",
-  "personal-accident": "From an accident to a benefit",
+  medical: msg("From hospital bill to what you pay"),
+  "critical-illness": msg("From diagnosis to a lump sum"),
+  life: msg("From your income to your family's support"),
+  tpd: msg("From an illness or injury to a lump sum"),
+  "personal-accident": msg("From an accident to a benefit"),
 };
 
 export function HowItWorks({ category: c }: { category: ProtectionCategory }) {
+  const t = useT();
   return (
     <section aria-labelledby="how-it-works" className="mt-8">
       <SectionHead id="how-it-works" overline="How it works" title={flowTitle[c.slug]} lead={c.short} />
@@ -252,7 +261,7 @@ export function HowItWorks({ category: c }: { category: ProtectionCategory }) {
         {c.slug === "tpd" && <TpdFlow />}
         {c.slug === "personal-accident" && <AccidentFlow />}
       </div>
-      <p className="mt-2 text-caption text-ink-muted">Illustrative. Your policy wording decides what is paid.</p>
+      <p className="mt-2 text-caption text-ink-muted">{t("Illustrative. Your policy wording decides what is paid.")}</p>
     </section>
   );
 }
@@ -272,6 +281,7 @@ function limitIcon(title: string) {
 }
 
 export function CoverPanels({ category: c }: { category: ProtectionCategory }) {
+  const t = useT();
   return (
     <div className="mt-8 grid gap-4">
       <section aria-labelledby="may-help-title" className="overflow-hidden rounded-[1.25rem] bg-teal-50/80 ring-1 ring-teal-100">
@@ -280,8 +290,8 @@ export function CoverPanels({ category: c }: { category: ProtectionCategory }) {
             <ShieldCheck size={24} aria-hidden />
           </span>
           <div className="min-w-0">
-            <h2 id="may-help-title" className="text-[1.375rem] font-bold leading-tight text-navy-950 sm:text-[1.625rem]">May help with</h2>
-            <p className="mt-0.5 text-body-sm text-ink-secondary">Common things a plan may pay for, up to its limits.</p>
+            <h2 id="may-help-title" className="text-[1.375rem] font-bold leading-tight text-navy-950 sm:text-[1.625rem]">{t("May help with")}</h2>
+            <p className="mt-0.5 text-body-sm text-ink-secondary">{t("Common things a plan may pay for, up to its limits.")}</p>
           </div>
           <ChecklistSpot className="absolute -bottom-2 right-3 w-24 sm:w-32" />
         </div>
@@ -292,7 +302,7 @@ export function CoverPanels({ category: c }: { category: ProtectionCategory }) {
                 <GeIcon name={c.mayHelpIcons[i]} size={24} aria-hidden />
               </span>
               <span className="min-w-0">
-                <span className="block text-body font-semibold leading-snug text-navy-950">{title}</span>
+                <span className="block text-body font-semibold leading-snug text-navy-950">{t(title)}</span>
                 <span className="block text-body-sm text-ink-secondary">{c.mayHelp[i]}</span>
               </span>
             </li>
@@ -306,8 +316,8 @@ export function CoverPanels({ category: c }: { category: ProtectionCategory }) {
             <ShieldX size={24} aria-hidden />
           </span>
           <div className="min-w-0">
-            <h2 id="not-cover-title" className="text-[1.375rem] font-bold leading-tight text-crimson-700 sm:text-[1.625rem]">Doesn&apos;t automatically cover</h2>
-            <p className="mt-0.5 text-body-sm text-ink-secondary">Common limits and exclusions to check in the policy.</p>
+            <h2 id="not-cover-title" className="text-[1.375rem] font-bold leading-tight text-crimson-700 sm:text-[1.625rem]">{t("Doesn't automatically cover")}</h2>
+            <p className="mt-0.5 text-body-sm text-ink-secondary">{t("Common limits and exclusions to check in the policy.")}</p>
           </div>
         </div>
         <ul className="divide-y divide-crimson-100 bg-white/70 px-3 sm:px-4">
@@ -317,7 +327,7 @@ export function CoverPanels({ category: c }: { category: ProtectionCategory }) {
               <li key={title} className="grid grid-cols-[2.75rem_1fr] items-start gap-x-3 py-3 sm:grid-cols-[2.75rem_11rem_1fr] sm:items-center">
                 <span className="inline-flex size-11 items-center justify-center rounded-xl bg-crimson-50 text-crimson-600"><Icon size={20} aria-hidden /></span>
                 <span className="min-w-0 pt-0.5 sm:contents">
-                  <span className="block text-body font-semibold text-navy-950 sm:border-r sm:border-crimson-200 sm:pr-3">{title}</span>
+                  <span className="block text-body font-semibold text-navy-950 sm:border-r sm:border-crimson-200 sm:pr-3">{t(title)}</span>
                   <span className="block text-body-sm text-ink-secondary">{c.notAutomatic[i]}</span>
                 </span>
               </li>
@@ -332,16 +342,17 @@ export function CoverPanels({ category: c }: { category: ProtectionCategory }) {
 /* ====================================================================== 4 real-life example */
 
 export function ExampleCard({ category: c, children }: { category: ProtectionCategory; children?: ReactNode }) {
+  const t = useT();
   const name = /^([A-Z][a-z]+), (\d+)/.exec(c.example.text);
   return (
     <section aria-labelledby="example-title" className="mt-10">
-      <SectionHead id="example-title" overline="Real-life example" title={name ? `${name[1]}'s story` : "An example"} />
+      <SectionHead id="example-title" overline="Real-life example" title={name ? t("{name}'s story", { name: name[1] }) : t("An example")} />
       <div className="mt-4 flex gap-3 rounded-2xl bg-gold-50 p-4 ring-1 ring-gold-100">
         <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-gold-100 font-brand text-[1.375rem] font-semibold text-navy-950" aria-hidden>
           {name ? name[1][0] : <UserRound size={20} />}
         </span>
         <p className="text-body-sm text-navy-950">
-          <span className="block text-caption font-bold uppercase tracking-[0.08em] text-gold-700">Illustrative{name ? ` · age ${name[2]}` : ""}</span>
+          <span className="block text-caption font-bold uppercase tracking-[0.08em] text-gold-700">{t("Illustrative")}{name ? ` · ${t("Age {n}", { n: name[2] })}` : ""}</span>
           {c.example.text}
         </p>
       </div>
@@ -353,18 +364,19 @@ export function ExampleCard({ category: c, children }: { category: ProtectionCat
 /* ====================================================================== 5 learn more */
 
 export function LearnMore({ category: c }: { category: ProtectionCategory }) {
+  const t = useT();
   const area = slugToArea[c.slug];
   const infographic = c.infographicId ? findInfographic(c.infographicId) : undefined;
   const actions: Array<{ icon: typeof Calculator; title: string; text: string; run: () => void; primary?: boolean }> = [];
   if (c.scenario) actions.push({ icon: Calculator, title: c.scenario.label, text: c.scenario.text, run: () => go(c.scenario!.href), primary: true });
-  if (infographic) actions.push({ icon: BookOpen, title: infographic.title, text: "Visual guide. Pass its quiz to earn points.", run: () => go(`app/learn/infographic/${infographic.id}`) });
+  if (infographic) actions.push({ icon: BookOpen, title: infographic.title, text: t("Visual guide. Pass its quiz to earn points."), run: () => go(`app/learn/infographic/${infographic.id}`) });
   actions.push({
     icon: ShieldCheck,
-    title: area ? `Explore ${c.purpose.toLowerCase()}` : "Explore cover options",
-    text: "Understand it, get ready, then apply in the app.",
+    title: area ? t("Explore {purpose}", { purpose: t(c.purpose).toLowerCase() }) : t("Explore cover options"),
+    text: t("Understand it, get ready, then apply in the app."),
     run: () => go(area ? `app/protect/get-cover/${area}` : "app/protect/get-cover"),
   });
-  actions.push({ icon: MessagesSquare, title: "Talk to an adviser", text: "Prepare a request for a licensed adviser.", run: () => startAdviserRequest(area) });
+  actions.push({ icon: MessagesSquare, title: t("Talk to an adviser"), text: t("Prepare a request for a licensed adviser."), run: () => startAdviserRequest(area) });
   return (
     <section aria-labelledby="learn-more-title" className="mt-10">
       <SectionHead id="learn-more-title" overline="Learn more" title="Your next step" />

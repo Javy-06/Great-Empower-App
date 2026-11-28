@@ -18,6 +18,7 @@ import { SESSIONS_KEY } from "@/app/guide/SessionsView";
 import { CHECKLIST_KEY } from "@/app/GuideCentre";
 import { NOTIFICATIONS_KEY } from "@/data/notifications";
 import { ADVISER_REQUEST_KEY } from "@/state/adviserRequest";
+import { msg } from "@/i18n/msg";
 
 /**
  * Demo account session controller (app-level, not real authentication).
@@ -77,7 +78,7 @@ async function activate(account: DeviceAccount) {
     sessionStore.set({ kind: "ready", account: findAccount(account.id)! });
     return;
   }
-  sessionStore.set({ kind: "loading", message: "Opening your account…" });
+  sessionStore.set({ kind: "loading", message: msg("Opening your account…") });
   // Cached copy for this same account only; replaced by the server state below.
   setAccountNamespace(account.id);
   try {
@@ -92,7 +93,7 @@ async function activate(account: DeviceAccount) {
     sessionStore.set({
       kind: "error",
       accountId: account.id,
-      message: e instanceof Error ? e.message : "Couldn't open this account.",
+      message: e instanceof Error ? e.message : msg("Couldn't open this account."),
     });
   }
 }
@@ -118,7 +119,7 @@ async function createAccount(type: "demo" | "new", mode: "cloud" | "local", disp
     upsertAccount(base);
     return activate(base);
   }
-  sessionStore.set({ kind: "loading", message: type === "demo" ? "Preparing the demo account…" : "Creating your account…" });
+  sessionStore.set({ kind: "loading", message: type === "demo" ? msg("Preparing the demo account…") : msg("Creating your account…") });
   try {
     const { createAnonymousUser } = await loadCloud();
     const uid = await createAnonymousUser(id);
@@ -129,7 +130,7 @@ async function createAccount(type: "demo" | "new", mode: "cloud" | "local", disp
   } catch (e) {
     sessionStore.set({
       kind: "error",
-      message: e instanceof Error ? e.message : "Couldn't create the account.",
+      message: e instanceof Error ? e.message : msg("Couldn't create the account."),
       canUseDevice: true,
     });
   }
