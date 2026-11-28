@@ -1127,4 +1127,5 @@ export const ta: Record<string, string> = {
   "points — open Rewards Hub": "புள்ளிகள் — வெகுமதி மையத்தைத் திற",
   "Continue your draft": "உங்கள் வரைவைத் தொடர்க",
   "Start the bill simulator": "கட்டண உருவகியைத் தொடங்கு",
+  "Back to the welcome page": "வரவேற்புப் பக்கத்திற்குத் திரும்பு",
 };

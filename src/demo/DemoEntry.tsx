@@ -1,4 +1,4 @@
-import { ArrowRight, Presentation, ShieldAlert, Smartphone } from "lucide-react";
+import { ArrowLeft, ArrowRight, Presentation, ShieldAlert, Smartphone } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { demoPersona } from "./demoData";
 import { DEMO_URL } from "./demoSession";
@@ -16,7 +16,17 @@ export function DemoEntry() {
     <div className="min-h-dvh bg-[radial-gradient(90%_60%_at_50%_0%,#15325a_0%,#0a1c33_60%,#06131f_100%)] text-white">
       <div className="mx-auto flex min-h-dvh max-w-[68rem] flex-col px-5 py-8 sm:px-8 sm:py-12">
         <header className="flex items-center justify-between gap-3">
-          <Logo tone="white" size="sm" />
+          <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+            {/* Way out of the demo: back to the Welcome page (the app itself). */}
+            <a
+              href="/"
+              aria-label={t("Back to the welcome page")}
+              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-white/10 px-3.5 text-body-sm font-semibold text-white ring-1 ring-white/15 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              <ArrowLeft size={18} aria-hidden /> {t("Back")}
+            </a>
+            <Logo tone="white" size="sm" />
+          </div>
           <span className="rounded-full bg-white/10 px-3 py-1 text-caption font-bold uppercase tracking-[0.12em] text-gold-300 ring-1 ring-white/15">{t("Demo")}</span>
         </header>
 

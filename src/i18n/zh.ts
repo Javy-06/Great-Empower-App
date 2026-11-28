@@ -1127,4 +1127,5 @@ export const zh: Record<string, string> = {
   "points — open Rewards Hub": "积分——打开奖励中心",
   "Continue your draft": "继续您的草稿",
   "Start the bill simulator": "开始账单模拟器",
+  "Back to the welcome page": "返回欢迎页面",
 };

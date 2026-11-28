@@ -1127,4 +1127,5 @@ export const ms: Record<string, string> = {
   "points — open Rewards Hub": "mata — buka Hab Ganjaran",
   "Continue your draft": "Teruskan draf anda",
   "Start the bill simulator": "Mulakan simulator bil",
+  "Back to the welcome page": "Kembali ke halaman alu-aluan",
 };

@@ -249,3 +249,13 @@ for (const [key, url] of [
     await expect(page).toHaveScreenshot(`${key}.png`, { mask: [page.locator("iframe")], stylePath: "tests/e2e/screenshot.css" });
   });
 }
+
+test("demo entry: Back returns to the Welcome page", async ({ page }) => {
+  await page.goto("/?demo");
+  const back = page.getByRole("link", { name: "Back to the welcome page" });
+  await expect(back).toBeVisible();
+  await back.click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("radiogroup", { name: "Choose your language" })).toBeVisible();
+  await expect(page.locator("h1").first()).toContainText("Welcome to");
+});
