@@ -31,7 +31,7 @@ export function DemoEntry() {
         </header>
 
         <main className="flex flex-1 flex-col justify-center py-10">
-          <p className="text-caption font-bold uppercase tracking-[0.18em] text-teal-300">GREAT EMPOWER · Demo</p>
+          <p className="text-caption font-bold uppercase tracking-[0.18em] text-teal-300">{t("GREAT EMPOWER")} · {t("Demo")}</p>
           <h1 className="mt-3 max-w-[44rem] font-brand text-[2.75rem] font-semibold leading-[1.02] sm:text-[4rem]">
             {t("See GREAT EMPOWER in action.")}
           </h1>
@@ -65,7 +65,13 @@ export function DemoEntry() {
                 {t("Sample profile")}: {p.name}, {p.age} <span className="font-normal text-white/70">({t("fictional")})</span>
               </h2>
               <p className="text-body-sm text-white/75">
-                {p.occupation} in {p.city} · RM{p.monthlyIncome.toLocaleString("en-MY")} a month · RM{p.emergencySavings.toLocaleString("en-MY")} emergency savings · {p.existingCover.toLowerCase()} · priorities: {p.priorities.join(" and ").toLowerCase()}
+                {t("{occupation} in {city} · RM{monthlyIncome} a month · RM{emergencySavings} emergency savings · {existingCover} · priorities: Medical and Critical illness", {
+                  occupation: t(p.occupation),
+                  city: t(p.city),
+                  monthlyIncome: p.monthlyIncome.toLocaleString("en-MY"),
+                  emergencySavings: p.emergencySavings.toLocaleString("en-MY"),
+                  existingCover: t(p.existingCover),
+                })}
               </p>
             </div>
           </section>

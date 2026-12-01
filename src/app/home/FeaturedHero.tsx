@@ -160,7 +160,7 @@ export function FeaturedHero({
   return (
     <section
       aria-roledescription="carousel"
-      aria-label="Featured"
+      aria-label={t("Featured")}
       onPointerEnter={(event) => event.pointerType === "mouse" && setHovering(true)}
       onPointerLeave={(event) => event.pointerType === "mouse" && setHovering(false)}
       onFocus={() => setFocusWithin(true)}

@@ -445,18 +445,19 @@ function AccountSheet({ account, label, onClose }: { account: DeviceAccount; lab
 
 /** Cloud save status with a manual retry (automatic retries also run in the background). */
 function SyncLine() {
+  const t = useT();
   const sync = useSyncStatus();
-  if (sync.state === "idle") return <p className="mt-2 text-caption text-success-700">All changes are saved to the cloud.</p>;
-  if (sync.state === "saving") return <p className="mt-2 text-caption text-ink-muted">Saving to the cloud…</p>;
+  if (sync.state === "idle") return <p className="mt-2 text-caption text-success-700">{t("All changes are saved to the cloud.")}</p>;
+  if (sync.state === "saving") return <p className="mt-2 text-caption text-ink-muted">{t("Saving to the cloud…")}</p>;
   return (
     <div role="status" className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-gold-50 px-3 py-2 text-caption text-gold-700">
-      <span>Some recent progress isn't saved to the cloud yet. It's kept in this browser and retried automatically.</span>
+      <span>{t("Some recent progress isn't saved to the cloud yet. It's kept in this browser and retried automatically.")}</span>
       <button
         type="button"
         onClick={() => void import("@/account/cloud").then((m) => m.flushSync())}
         className="inline-flex h-9 shrink-0 items-center rounded-full bg-white px-3 font-bold ring-1 ring-gold-700/30"
       >
-        Retry now
+        {t("Retry now")}
       </button>
     </div>
   );

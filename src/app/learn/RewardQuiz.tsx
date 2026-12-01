@@ -6,6 +6,7 @@ import { rewardsActions, useRewards } from "@/rewards/store";
 import { ProgressBar } from "@/components/ui/Progress";
 import { cn } from "@/lib/cn";
 import type { Quiz } from "@/data/quizzes";
+import { useT } from "@/i18n";
 
 type Result = { score: number; total: number; perfect: boolean; wrong: Set<string>; earned: boolean; points: number };
 type Phase = { name: "answering" } | { name: "checking" } | ({ name: "result" } & Result);
@@ -23,6 +24,7 @@ const layoutFor = (quiz: Quiz) => ({
  * questions they missed. Question and option order are shuffled on each attempt.
  */
 export function RewardQuiz({ kind, contentId, onPassed, onStart }: { kind: QuizKind; contentId: string; onPassed: () => void; onStart?: () => void }) {
+  const t = useT();
   const quiz = findQuiz(kind, contentId);
   const rewards = useRewards();
   const alreadyEarned = rewards.earned.includes(`${kind}:${contentId}`);
@@ -72,7 +74,7 @@ export function RewardQuiz({ kind, contentId, onPassed, onStart }: { kind: QuizK
     busy.current = false;
     if (!r.ok) {
       setPhase({ name: "answering" });
-      setError(r.error);
+      setError(t(r.error));
       return;
     }
     const wrong = new Set(r.results.filter((x) => !x.correct).map((x) => x.id));
@@ -98,15 +100,15 @@ export function RewardQuiz({ kind, contentId, onPassed, onStart }: { kind: QuizK
   const header = (
     <div className="flex flex-wrap items-start justify-between gap-2">
       <div>
-        <h2 id={`quiz-${contentId}`} className="text-subheading text-navy-950">Check your understanding</h2>
+        <h2 id={`quiz-${contentId}`} className="text-subheading text-navy-950">{t("Check your understanding")}</h2>
         <p className="mt-0.5 text-caption text-ink-muted">
           {alreadyEarned && !(phase.name === "result" && phase.earned)
-            ? "You've already earned the points for this. Retake the quiz any time."
-            : `Answer all ${total} questions correctly to earn ${points} pts. You can retry as often as you like.`}
+            ? t("You've already earned the points for this. Retake the quiz any time.")
+            : t("Answer all {total} questions correctly to earn {points} pts. You can retry as often as you like.", { total, points })}
         </p>
       </div>
       <span className={cn("inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-caption font-bold", alreadyEarned ? "bg-success-50 text-success-700" : "bg-gold-50 text-gold-700")}>
-        {alreadyEarned ? <><CheckCircle2 size={14} aria-hidden /> Earned</> : `+${points} pts`}
+        {alreadyEarned ? <><CheckCircle2 size={14} aria-hidden /> {t("Earned")}</> : `+${points} ${t("pts")}`}
       </span>
     </div>
   );
@@ -121,18 +123,20 @@ export function RewardQuiz({ kind, contentId, onPassed, onStart }: { kind: QuizK
           {phase.perfect ? (
             <div role="status" className="rounded-xl bg-success-50 px-4 py-3 text-success-700">
               <h3 ref={headingRef} tabIndex={-1} className="flex items-center gap-2 text-body font-bold outline-none">
-                <Sparkles size={18} aria-hidden /> Perfect score — {phase.score}/{phase.total}
+                <Sparkles size={18} aria-hidden /> {t("Perfect score — {score}/{total}", { score: phase.score, total: phase.total })}
               </h3>
-              <p className="mt-0.5 text-body-sm">{phase.earned ? `+${phase.points} pts added to your balance.` : "Points for this were already earned, so none were added."}</p>
+              <p className="mt-0.5 text-body-sm">{phase.earned ? t("+{points} pts added to your balance.", { points: phase.points }) : t("Points for this were already earned, so none were added.")}</p>
             </div>
           ) : (
             <div role="status" className="rounded-xl bg-error-50 px-4 py-3 text-error-700">
               <h3 ref={headingRef} tabIndex={-1} className="text-body font-bold outline-none">
-                Not passed yet — {phase.score}/{phase.total} correct
+                {t("Not passed yet — {score}/{total} correct", { score: phase.score, total: phase.total })}
               </h3>
               <p className="mt-0.5 text-body-sm text-ink-secondary">
-                No points this time. Read the {phase.wrong.size === 1 ? "explanation" : "explanations"} below, then try the{" "}
-                {phase.wrong.size === 1 ? "question you missed" : `${phase.wrong.size} questions you missed`} again. Your correct answers are kept.
+                {t("No points this time. Read the {explanations} below, then try the {missed} again. Your correct answers are kept.", {
+                  explanations: t(phase.wrong.size === 1 ? "explanation" : "explanations"),
+                  missed: phase.wrong.size === 1 ? t("question you missed") : t("{n} questions you missed", { n: phase.wrong.size }),
+                })}
               </p>
             </div>
           )}
@@ -147,18 +151,18 @@ export function RewardQuiz({ kind, contentId, onPassed, onStart }: { kind: QuizK
               <li key={q.id} data-qid={q.id} className={cn("rounded-xl px-3.5 py-3 ring-1", isWrong ? "ring-error-600/40" : "ring-ink/[0.08]")}>
                 <p className="flex items-start gap-2 text-body-sm font-semibold text-navy-950">
                   {isWrong ? <XCircle size={18} className="mt-0.5 shrink-0 text-error-700" aria-label="Incorrect" /> : <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-success-700" aria-label="Correct" />}
-                  <span><span className="text-ink-muted">{i + 1}. </span>{q.prompt}</span>
+                  <span><span className="text-ink-muted">{i + 1}. </span>{t(q.prompt)}</span>
                 </p>
                 {isWrong ? (
                   <div className="mt-2 grid gap-1.5 pl-[26px] text-body-sm">
-                    <p className="text-ink-secondary">Your answer: {given}</p>
+                    <p className="text-ink-secondary">{t("Your answer: {answer}", { answer: given ?? "" })}</p>
                     <p className="rounded-lg bg-gold-50 px-3 py-2 text-navy-950">
-                      <span className="font-semibold">Correct answer: {correct}.</span> {q.explanation}
+                      <span className="font-semibold">{t("Correct answer: {answer}.", { answer: t(correct ?? "") })}</span> {t(q.explanation)}
                     </p>
                   </div>
                 ) : (
                   <p className="mt-1 pl-[26px] text-caption text-ink-secondary">
-                    <span className="font-semibold text-success-700">{correct}.</span> {q.explanation}
+                    <span className="font-semibold text-success-700">{t(correct ?? "")}.</span> {t(q.explanation)}
                   </p>
                 )}
               </li>
@@ -168,7 +172,7 @@ export function RewardQuiz({ kind, contentId, onPassed, onStart }: { kind: QuizK
 
         {!phase.perfect && (
           <button type="button" onClick={retry} className="mt-4 inline-flex h-12 items-center gap-2 rounded-full bg-navy-900 px-6 text-body-sm font-semibold text-white hover:bg-navy-800">
-            <RotateCcw size={16} aria-hidden /> Try again
+            <RotateCcw size={16} aria-hidden /> {t("Try again")}
           </button>
         )}
       </section>
@@ -193,14 +197,14 @@ export function RewardQuiz({ kind, contentId, onPassed, onStart }: { kind: QuizK
           max={queue.length}
           tone="navy"
           size="sm"
-          label={retrying ? `Retry · question ${step + 1} of ${queue.length}` : `Question ${step + 1} of ${queue.length}`}
-          valueLabel={`${answeredInQueue}/${queue.length} answered`}
+          label={retrying ? t("Retry · question {current} of {total}", { current: step + 1, total: queue.length }) : t("Question {current} of {total}", { current: step + 1, total: queue.length })}
+          valueLabel={t("{answered}/{total} answered", { answered: answeredInQueue, total: queue.length })}
         />
       </div>
 
       <fieldset key={`${attempt}-${qid}`} data-qid={qid} disabled={checking} className="ge-reveal mt-4">
         <legend className="w-full">
-          <h3 ref={headingRef} tabIndex={-1} className="text-body font-semibold text-navy-950 outline-none">{q.prompt}</h3>
+          <h3 ref={headingRef} tabIndex={-1} className="text-body font-semibold text-navy-950 outline-none">{t(q.prompt)}</h3>
         </legend>
         <div className="mt-3 grid gap-2">
           {layout.options[qid].map((oid) => {
@@ -223,7 +227,7 @@ export function RewardQuiz({ kind, contentId, onPassed, onStart }: { kind: QuizK
                   onChange={() => choose(qid, o.id)}
                   className="size-4 shrink-0 accent-navy-900"
                 />
-                <span className="min-w-0 flex-1">{o.text}</span>
+                <span className="min-w-0 flex-1">{t(o.text)}</span>
               </label>
             );
           })}

@@ -10,7 +10,14 @@ interface StageDetails {
   explanation: string;
 }
 
-const stageDetails: Record<Engine2StageName, StageDetails> = {
+type Translate = (text: string, vars?: Record<string, string | number>) => string;
+
+const interpolateEnglish: Translate = (text, vars) =>
+  text.replace(/\{(\w+)\}/g, (placeholder, key: string) =>
+    vars?.[key] === undefined ? placeholder : String(vars[key]),
+  );
+
+export const medicalClaimStageDetails: Record<Engine2StageName, StageDetails> = {
   waiting_period_exclusion_gate: {
     title: "Waiting-period / exclusion gate",
     explanation:
@@ -89,18 +96,18 @@ export interface MedicalClaimResultPresentation {
   insights: MedicalClaimInsight[];
 }
 
-function gateLabel(gate: Engine2PublicRequest["inputs"]["coverage_gate"]) {
+function gateLabel(gate: Engine2PublicRequest["inputs"]["coverage_gate"], t: Translate) {
   switch (gate) {
     case "APPLY_WAITING_PERIOD":
-      return "waiting-period gate";
+      return t("waiting-period gate");
     case "APPLY_EXCLUSION":
-      return "exclusion gate";
+      return t("exclusion gate");
     case "PROCEED_WITHOUT_GATE_ASSUMPTION":
-      return "no gate assumption";
+      return t("no gate assumption");
   }
 }
 
-function costSharingInsight(request: Engine2PublicRequest) {
+function costSharingInsight(request: Engine2PublicRequest, t: Translate) {
   if (
     request.inputs.employer_coordination.path !== "NON_GATED" ||
     !("share_components" in request.inputs) ||
@@ -113,56 +120,75 @@ function costSharingInsight(request: Engine2PublicRequest) {
   const activeShare = shares.co_payment ?? shares.co_insurance;
   if (!activeShare) return null;
 
-  const orderLabel = order === "DEDUCTIBLE_FIRST" ? "deductible first" : "co-payment first";
-  const shareLabel = shares.co_payment ? "co-payment" : "co-insurance";
+  const orderLabel = t(order === "DEDUCTIBLE_FIRST" ? "deductible first" : "co-payment first");
+  const shareLabel = t(shares.co_payment ? "co-payment" : "co-insurance");
 
   return {
-    title: "Cost-sharing selections",
-    explanation: `You selected ${orderLabel} and a ${shareLabel} rate of ${activeShare.rate}. Engine 2's returned deductible and patient-share amounts are shown in the calculation details.`,
+    title: t("Cost-sharing selections"),
+    explanation: t(
+      "You selected {order} and a {share} rate of {rate}. Engine 2's returned deductible and patient-share amounts are shown in the calculation details.",
+      { order: orderLabel, share: shareLabel, rate: activeShare.rate },
+    ),
   };
 }
 
 export function buildMedicalClaimResultPresentation(
   result: Engine2Success,
   request: Engine2PublicRequest,
+  t: Translate = interpolateEnglish,
 ): MedicalClaimResultPresentation {
   const { outputs } = result;
   const isGated = request.inputs.employer_coordination.path === "GATED";
   const employerIsExternal = outputs.employer_payment.kind === "EXTERNAL_EMPLOYER_PAYMENT";
-  const gate = gateLabel(request.inputs.coverage_gate);
+  const gate = gateLabel(request.inputs.coverage_gate, t);
   const gateInsight: MedicalClaimInsight = isGated
     ? {
-        title: "Selected gate scenario",
-        explanation: `You selected a hypothetical ${gate}. Engine 2 returned one external employer payment and marked the personal-policy stages as skipped. This does not confirm a real policy gate or coverage decision.`,
+        title: t("Selected gate scenario"),
+        explanation: t(
+          "You selected a hypothetical {gate}. Engine 2 returned one external employer payment and marked the personal-policy stages as skipped. This does not confirm a real policy gate or coverage decision.",
+          { gate },
+        ),
       }
     : {
-        title: "Selected gate scenario",
-        explanation:
+        title: t("Selected gate scenario"),
+        explanation: t(
           "You selected no gate assumption. Engine 2 ran the personal-policy stages using your scenario inputs; this does not confirm coverage under any policy.",
+        ),
       };
   const eligibilityInsight: MedicalClaimInsight = isGated
     ? {
-        title: "Eligibility labels",
-        explanation:
+        title: t("Eligibility labels"),
+        explanation: t(
           "Charge-line eligibility labels are your scenario assumptions. On the gated path they are recorded for trace purposes; personal-policy stages are not run.",
+        ),
       }
     : {
-        title: "Eligibility labels",
-        explanation: `Charge-line eligibility labels are your assumptions, not verified coverage. Under those assumptions, Engine 2 returned ${outputs.non_eligible_amount.display_myr} as non-eligible charges.`,
+        title: t("Eligibility labels"),
+        explanation: t(
+          "Charge-line eligibility labels are your assumptions, not verified coverage. Under those assumptions, Engine 2 returned {amount} as non-eligible charges.",
+          { amount: outputs.non_eligible_amount.display_myr },
+        ),
       };
   const paymentInsight: MedicalClaimInsight = isGated
     ? {
-        title: "Payer and patient amounts",
-        explanation: `The external employer amount appears once as Employer payment. Engine 2 separately returned ${outputs.personal_insurer_payment.display_myr} as personal-insurer payment and ${outputs.patient_payable.display_myr} as patient payable.`,
+        title: t("Payer and patient amounts"),
+        explanation: t(
+          "The external employer amount appears once as Employer payment. Engine 2 separately returned {insurerAmount} as personal-insurer payment and {patientAmount} as patient payable.",
+          {
+            insurerAmount: outputs.personal_insurer_payment.display_myr,
+            patientAmount: outputs.patient_payable.display_myr,
+          },
+        ),
       }
     : {
-        title: "Payer and patient amounts",
-        explanation:
+        title: t("Payer and patient amounts"),
+        explanation: t(
           "Employer coordination, personal-insurer payment, and patient payable are separate Engine 2 outputs. Waived amounts are nonpayer adjustments, not payments.",
+        ),
       };
 
   const stages = outputs.stage_results.map((stage, index) => {
-    const details = stageDetails[stage.stage];
+    const details = medicalClaimStageDetails[stage.stage];
     return {
       number: index + 1,
       stage: stage.stage,
@@ -173,10 +199,10 @@ export function buildMedicalClaimResultPresentation(
       values: stage.values,
     };
   });
-  const costSharing = costSharingInsight(request);
+  const costSharing = costSharingInsight(request, t);
   const employerPayment: MedicalClaimPaymentPresentation = {
-    label: "Employer payment",
-    source: employerIsExternal ? "External employer payment" : "Employer coordination",
+    label: t("Employer payment"),
+    source: t(employerIsExternal ? "External employer payment" : "Employer coordination"),
     amount: outputs.employer_payment.amount,
   };
   const paymentRows: MedicalClaimBreakdownRow[] = [
@@ -190,16 +216,16 @@ export function buildMedicalClaimResultPresentation(
     {
       id: "personal-insurer-payment",
       type: "payer",
-      label: "Insurer payment",
+      label: t("Insurer payment"),
       amount: outputs.personal_insurer_payment,
-      note: "Personal-insurer amount returned by Engine 2",
+      note: t("Personal-insurer amount returned by Engine 2"),
     },
     {
       id: "patient-payable",
       type: "patient",
-      label: "Patient payable",
+      label: t("Patient payable"),
       amount: outputs.patient_payable,
-      note: "Patient amount returned by Engine 2",
+      note: t("Patient amount returned by Engine 2"),
     },
   ];
   if (!isGated) {
@@ -207,25 +233,25 @@ export function buildMedicalClaimResultPresentation(
       {
         id: "waived-copayment",
         type: "adjustment",
-        label: "Waived copayment",
+        label: t("Waived copayment"),
         amount: outputs.WAIVED_COPAYMENT,
-        note: "Nonpayer adjustment; not an insurer or employer payment",
+        note: t("Nonpayer adjustment; not an insurer or employer payment"),
       },
       {
         id: "waived-deductible",
         type: "adjustment",
-        label: "Waived deductible",
+        label: t("Waived deductible"),
         amount: outputs.WAIVED_DEDUCTIBLE,
-        note: "Nonpayer adjustment; not an insurer or employer payment",
+        note: t("Nonpayer adjustment; not an insurer or employer payment"),
       },
     );
   }
   paymentRows.push({
     id: "unallocated-amount",
     type: "unallocated",
-    label: "Unallocated amount",
+    label: t("Unallocated amount"),
     amount: outputs.unallocated_amount,
-    note: "Settlement remainder returned by Engine 2",
+    note: t("Settlement remainder returned by Engine 2"),
   });
 
   return {

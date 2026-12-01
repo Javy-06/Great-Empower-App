@@ -13,7 +13,13 @@ export function buildDeviceOnly(outDir) {
     cwd: ROOT,
     shell: true,
     stdio: "inherit",
-    env: { ...process.env, VITE_SUPABASE_URL: "", VITE_SUPABASE_PUBLISHABLE_KEY: "" },
+    env: {
+      ...process.env,
+      VERCEL_ENV: "preview",
+      GE_PREVIEW_CLOUD: "",
+      VITE_SUPABASE_URL: "",
+      VITE_SUPABASE_PUBLISHABLE_KEY: "",
+    },
   });
   if (r.status !== 0) throw new Error("device-only build failed");
   assertDeviceOnly(outDir);

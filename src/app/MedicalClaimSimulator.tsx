@@ -28,6 +28,7 @@ import { isDemoRuntime } from "@/demo/demoSession";
 import { demoSignal, useDemoSkip } from "@/demo/control/demoControl";
 import { demoBillDraft } from "@/demo/demoSamples";
 import { t as tx } from "@/i18n";
+import { useT } from "@/i18n";
 import {
   validateMyrInput,
   validateShareRateInput,
@@ -92,6 +93,8 @@ function hasDraftValues(draft: MedicalClaimSimulatorDraft): boolean {
 function ChoiceGroup({
   name,
   label,
+  labelVars,
+  labelSuffix,
   help,
   options,
   value,
@@ -101,6 +104,8 @@ function ChoiceGroup({
 }: {
   name: string;
   label: string;
+  labelVars?: Record<string, string | number>;
+  labelSuffix?: string;
   help?: string;
   options: ChoiceOption[];
   value: string;
@@ -108,6 +113,7 @@ function ChoiceGroup({
   error?: string;
   columns?: 1 | 2;
 }) {
+  const t = useT();
   return (
     <fieldset
       aria-describedby={
@@ -117,12 +123,12 @@ function ChoiceGroup({
       aria-required="true"
     >
       <legend className="flex items-baseline justify-between gap-3 text-body-sm font-semibold text-ink">
-        <span>{label}</span>
-        <span className="shrink-0 text-caption font-normal text-ink-muted">Required</span>
+        <span>{t(label, labelVars)}{labelSuffix}</span>
+        <span className="shrink-0 text-caption font-normal text-ink-muted">{t("Required")}</span>
       </legend>
       {help && (
         <p id={`${name}-hint`} className="mt-1 text-body-sm text-ink-muted">
-          {help}
+          {t(help)}
         </p>
       )}
       <div className={cn("mt-3 grid gap-2", columns === 2 && "sm:grid-cols-2")}>
@@ -152,9 +158,9 @@ function ChoiceGroup({
                 className="mt-1 size-4 shrink-0 accent-navy-900"
               />
               <span className="min-w-0">
-                <span className="block text-body-sm font-semibold text-ink">{option.label}</span>
+                <span className="block text-body-sm font-semibold text-ink">{t(option.label)}</span>
                 <span className="mt-0.5 block text-caption leading-5 text-ink-secondary">
-                  {option.description}
+                  {t(option.description)}
                 </span>
               </span>
             </label>
@@ -163,7 +169,7 @@ function ChoiceGroup({
       </div>
       {error && (
         <p id={`${name}-error`} role="alert" className="mt-2 text-body-sm text-error-700">
-          {error}
+          {t(error)}
         </p>
       )}
     </fieldset>
@@ -183,6 +189,7 @@ function ScopeNotice({ children }: { children: string }) {
 }
 
 export function MedicalClaimSimulator() {
+  const t = useT();
   const [isOpen, setIsOpen] = useState(false);
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<MedicalClaimSimulatorDraft>(emptyDraft);
@@ -428,7 +435,7 @@ export function MedicalClaimSimulator() {
                 {tx(entryButtonLabel)}
                 <ArrowRight size={20} className="transition-transform group-hover:translate-x-1" aria-hidden />
               </button>
-              <p className="mt-3 text-caption text-ink-muted">About 3 minutes · 7 short steps · your draft stays on this page and isn&apos;t saved.</p>
+              <p className="mt-3 text-caption text-ink-muted">{tx("About 3 minutes · 7 short steps · your draft stays on this page and isn't saved.")}</p>
             {isDemoRuntime() && (
               <button type="button" onClick={loadDemoSample} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-dashed border-gold-500/70 bg-gold-50 px-4 text-body-sm font-semibold text-navy-950">
                 {tx("Demo only: load a sample bill")}
@@ -461,9 +468,9 @@ export function MedicalClaimSimulator() {
           <div className="flex flex-col gap-5 border-b border-line p-4 sm:p-5 md:p-6">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-overline uppercase text-teal-700">Medical claim simulator</p>
+                <p className="text-overline uppercase text-teal-700">{tx("Medical claim simulator")}</p>
                 <p className="mt-1 text-body-sm text-ink-secondary">
-                  A private, on-page draft · illustrative Engine 2 calculation
+                  {tx("A private, on-page draft · illustrative Engine 2 calculation")}
                 </p>
               </div>
               <Button
@@ -471,23 +478,26 @@ export function MedicalClaimSimulator() {
                 size="sm"
                 leadingIcon={X}
                 onClick={cancelWizard}
-                aria-label="Cancel simulator"
+                aria-label={tx("Cancel simulator")}
               >
-                Cancel
+                {tx("Cancel")}
               </Button>
             </div>
             <div>
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <p className="text-body-sm font-semibold text-ink">
-                  Step {step + 1} of {steps.length}
-                  <span className="font-normal text-ink-muted"> · {steps[step]}</span>
+                  {tx("Step {current} of {total}", {
+                    current: step + 1,
+                    total: steps.length,
+                  })}
+                  <span className="font-normal text-ink-muted"> · {tx(steps[step])}</span>
                 </p>
-                <p className="text-caption text-ink-muted">Progress</p>
+                <p className="text-caption text-ink-muted">{tx("Progress")}</p>
               </div>
               <div
                 className="h-2 overflow-hidden rounded-full bg-sunken"
                 role="progressbar"
-                aria-label="Simulator progress"
+                aria-label={tx("Simulator progress")}
                 aria-valuemin={1}
                 aria-valuemax={steps.length}
                 aria-valuenow={step + 1}
@@ -506,7 +516,7 @@ export function MedicalClaimSimulator() {
                       index === step ? "text-crimson-600" : index < step ? "text-teal-700" : "text-ink-muted",
                     )}
                   >
-                    {label}
+                    {tx(label)}
                   </li>
                 ))}
               </ol>
@@ -517,14 +527,14 @@ export function MedicalClaimSimulator() {
                 className="flex flex-col gap-3 rounded-xl border border-warning-200 bg-warning-50 p-4 sm:flex-row sm:items-center sm:justify-between"
               >
                 <p className="text-body-sm text-ink">
-                  Discard this draft and return to Simulate? Your entries will be cleared.
+                  {tx("Discard this draft and return to Simulate? Your entries will be cleared.")}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" variant="secondary" onClick={() => setConfirmCancel(false)}>
-                    Keep editing
+                    {tx("Keep editing")}
                   </Button>
                   <Button size="sm" variant="danger" onClick={discardDraft}>
-                    Discard draft
+                    {tx("Discard draft")}
                   </Button>
                 </div>
               </div>
@@ -538,50 +548,45 @@ export function MedicalClaimSimulator() {
                 tabIndex={-1}
                 className="text-heading text-ink outline-none md:text-title"
               >
-                {steps[step]}
+                {tx(steps[step])}
               </h2>
               <p className="mt-2 max-w-2xl text-body-sm text-ink-secondary">
                 {step === 0 &&
-                  "Learn what this educational prototype can and cannot tell you before entering a scenario."}
+                  tx("Learn what this educational prototype can and cannot tell you before entering a scenario.")}
                 {step === 1 &&
-                  "Choose the type of visit and whether the policy is assumed to cover it."}
+                  tx("Choose the type of visit and whether the policy is assumed to cover it.")}
                 {step === 2 &&
-                  "Enter a total bill and describe the individual charges. Amounts remain text in this draft."}
+                  tx("Enter a total bill and describe the individual charges. Amounts remain text in this draft.")}
                 {step === 3 &&
-                  "Select an explicit educational eligibility assumption for each bill line."}
+                  tx("Select an explicit educational eligibility assumption for each bill line.")}
                 {step === 4 &&
-                  "Describe any employer support, matching the coverage choice you made earlier."}
+                  tx("Describe any employer support, matching the coverage choice you made earlier.")}
                 {step === 5 &&
-                  "Review possible cost-sharing inputs. Nothing is preselected or calculated."}
-                {step === 6 && "Review your assumptions and calculate the educational scenario."}
+                  tx("Review possible cost-sharing inputs. Nothing is preselected or calculated.")}
+                {step === 6 && tx("Review your assumptions and calculate the educational scenario.")}
               </p>
 
               {step === 0 && (
                 <div className="mt-5 space-y-4">
                   <ScopeNotice>
-                    Illustrative educational scenario only. This does not reproduce any specific
-                    insurance or Takaful product, establish coverage, predict claim acceptance, or
-                    provide financial advice.
+                    {tx("Illustrative educational scenario only. This does not reproduce any specific insurance or Takaful product, establish coverage, predict claim acceptance, or provide financial advice.")}
                   </ScopeNotice>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <Card variant="muted" padding="md">
-                      <h3 className="text-subheading text-ink">What you can explore</h3>
+                      <h3 className="text-subheading text-ink">{tx("What you can explore")}</h3>
                       <p className="mt-2 text-body-sm text-ink-secondary">
-                        A generic bill scenario with explicit eligibility, employer, and
-                        cost-sharing assumptions.
+                        {tx("A generic bill scenario with explicit eligibility, employer, and cost-sharing assumptions.")}
                       </p>
                     </Card>
                     <Card variant="muted" padding="md">
-                      <h3 className="text-subheading text-ink">What this cannot decide</h3>
+                      <h3 className="text-subheading text-ink">{tx("What this cannot decide")}</h3>
                       <p className="mt-2 text-body-sm text-ink-secondary">
-                        Actual policy coverage, claim acceptance, product terms, or guaranteed
-                        insurer and employer payments.
+                        {tx("Actual policy coverage, claim acceptance, product terms, or guaranteed insurer and employer payments.")}
                       </p>
                     </Card>
                   </div>
                   <p className="text-body-sm text-ink-muted">
-                    Room &amp; Board calculations, sub-limits, capped sharing, and product-specific
-                    rules are not part of this prototype. Unknown eligibility cannot be guessed.
+                    {tx("Room & Board calculations, sub-limits, capped sharing, and product-specific rules are not part of this prototype. Unknown eligibility cannot be guessed.")}
                   </p>
                   <label
                     htmlFor="education-acknowledgement"
@@ -597,10 +602,10 @@ export function MedicalClaimSimulator() {
                     />
                     <span>
                       <span className="block text-body-sm font-semibold text-ink">
-                        I understand this is an illustrative educational scenario
+                        {tx("I understand this is an illustrative educational scenario")}
                       </span>
                       <span className="mt-1 block text-body-sm text-ink-secondary">
-                        This does not confirm coverage or guarantee a claim or payment.
+                        {tx("This does not confirm coverage or guarantee a claim or payment.")}
                       </span>
                     </span>
                   </label>
@@ -683,7 +688,7 @@ export function MedicalClaimSimulator() {
                     inputMode="decimal"
                     autoComplete="off"
                     required
-                    placeholder="e.g. 1250.00"
+                    placeholder={tx("e.g. 1250.00")}
                     value={draft.grossBill}
                     onChange={(event) => updateDraft("grossBill", event.target.value)}
                     onBlur={(event) =>
@@ -692,9 +697,9 @@ export function MedicalClaimSimulator() {
                   />
                   <div className="flex flex-wrap items-end justify-between gap-3">
                     <div>
-                      <h3 className="text-subheading text-ink">Bill lines</h3>
+                      <h3 className="text-subheading text-ink">{tx("Bill lines")}</h3>
                       <p className="mt-1 text-body-sm text-ink-secondary">
-                        Add each line once. The category is a description, not a coverage rule.
+                        {tx("Add each line once. The category is a description, not a coverage rule.")}
                       </p>
                     </div>
                     <Button
@@ -703,7 +708,7 @@ export function MedicalClaimSimulator() {
                       leadingIcon={Plus}
                       onClick={addChargeLine}
                     >
-                      Add bill line
+                      {tx("Add bill line")}
                     </Button>
                   </div>
                   <div className="space-y-3">
@@ -711,7 +716,7 @@ export function MedicalClaimSimulator() {
                       <Card key={line.id} variant="muted" padding="md">
                         <div className="mb-3 flex items-center justify-between gap-3">
                           <h4 className="text-body-sm font-semibold text-ink">
-                            Bill line {index + 1}
+                            {tx("Bill line {number}", { number: index + 1 })}
                           </h4>
                           {draft.chargeLines.length > 1 && (
                             <Button
@@ -719,9 +724,9 @@ export function MedicalClaimSimulator() {
                               variant="ghost"
                               leadingIcon={Trash2}
                               onClick={() => removeChargeLine(line.id)}
-                              aria-label={`Remove bill line ${index + 1}`}
+                              aria-label={tx("Remove bill line {number}", { number: index + 1 })}
                             >
-                              Remove
+                              {tx("Remove")}
                             </Button>
                           )}
                         </div>
@@ -737,7 +742,7 @@ export function MedicalClaimSimulator() {
                             onChange={(event) =>
                               updateChargeLine(line.id, "description", event.target.value)
                             }
-                            placeholder="e.g. Consultation"
+                            placeholder={tx("e.g. Consultation")}
                           />
                           <TextField
                             id={`line-amount-${line.id}`}
@@ -767,8 +772,7 @@ export function MedicalClaimSimulator() {
                     ))}
                   </div>
                   <ScopeNotice>
-                    Engine 2 requires bill lines to reconcile exactly with the gross bill. This is
-                    checked when you calculate; line amounts are never adjusted automatically.
+                    {tx("Engine 2 requires bill lines to reconcile exactly with the gross bill. This is checked when you calculate; line amounts are never adjusted automatically.")}
                   </ScopeNotice>
                 </div>
               )}
@@ -776,14 +780,15 @@ export function MedicalClaimSimulator() {
               {step === 3 && (
                 <div className="mt-5 space-y-4">
                   <ScopeNotice>
-                    These are scenario assumptions, not verified benefit or coverage decisions. If
-                    you do not know, do not guess.
+                    {tx("These are scenario assumptions, not verified benefit or coverage decisions. If you do not know, do not guess.")}
                   </ScopeNotice>
                   {draft.chargeLines.map((line, index) => (
                     <Card key={line.id} padding="md">
                       <ChoiceGroup
                         name={`eligibility-${line.id}`}
-                        label={`Bill line ${index + 1}${line.description ? ` · ${line.description}` : ""}`}
+                        label="Bill line {number}"
+                        labelVars={{ number: index + 1 }}
+                        labelSuffix={line.description ? ` · ${line.description}` : ""}
                         help="Choose an assumption only when you want to explore that hypothetical."
                         value={line.eligibility}
                         onChange={(value) => updateChargeLine(line.id, "eligibility", value)}
@@ -815,14 +820,12 @@ export function MedicalClaimSimulator() {
                 <div className="mt-5 space-y-5">
                   {!draft.coverageGate ? (
                     <ScopeNotice>
-                      Choose a scenario gate on the previous step to see the matching employer
-                      inputs.
+                      {tx("Choose a scenario gate on the previous step to see the matching employer inputs.")}
                     </ScopeNotice>
                   ) : isGated ? (
                     <>
                       <ScopeNotice>
-                        This is a separate hypothetical external payment. It is not inferred from a
-                        personal-policy or employer-plan benefit.
+                        {tx("This is a separate hypothetical external payment. It is not inferred from a personal-policy or employer-plan benefit.")}
                       </ScopeNotice>
                       <TextField
                         id="external-employer-payment"
@@ -851,8 +854,7 @@ export function MedicalClaimSimulator() {
                   ) : (
                     <>
                       <ScopeNotice>
-                        This is a hypothetical scenario maximum, not a confirmed payment, plan
-                        limit, or guaranteed benefit.
+                        {tx("This is a hypothetical scenario maximum, not a confirmed payment, plan limit, or guaranteed benefit.")}
                       </ScopeNotice>
                       <div className="grid gap-5 sm:grid-cols-2">
                         <TextField
@@ -931,19 +933,17 @@ export function MedicalClaimSimulator() {
               {step === 5 && (
                 <div className="mt-5 space-y-5">
                   {!draft.coverageGate ? (
-                    <ScopeNotice>Choose the scenario gate on the Scenario step first.</ScopeNotice>
+                    <ScopeNotice>{tx("Choose the scenario gate on the Scenario step first.")}</ScopeNotice>
                   ) : isGated ? (
                     <Card variant="muted" padding="lg">
                       <Badge tone="navy" icon={ShieldCheck}>
-                        Personal stages not requested
+                        {tx("Personal stages not requested")}
                       </Badge>
                       <h3 className="mt-3 text-subheading text-ink">
-                        Cost-sharing settings are skipped for this selected gate scenario
+                        {tx("Cost-sharing settings are skipped for this selected gate scenario")}
                       </h3>
                       <p className="mt-2 text-body-sm text-ink-secondary">
-                        The gated request omits deductible, cost-sharing, exemption, and
-                        current-claim limit inputs. Gated scenarios skip these personal-policy
-                        stages.
+                        {tx("The gated request omits deductible, cost-sharing, exemption, and current-claim limit inputs. Gated scenarios skip these personal-policy stages.")}
                       </p>
                     </Card>
                   ) : (
@@ -1013,11 +1013,10 @@ export function MedicalClaimSimulator() {
                                 validateShareRateInput,
                               )
                             }
-                            placeholder="e.g. 0.10"
+                            placeholder={tx("e.g. 0.10")}
                           />
                           <p className="text-caption text-ink-muted">
-                            Only the prototype’s NO_CAP share configuration is available. Capped
-                            sharing is not modeled.
+                            {tx("Only the prototype’s NO_CAP share configuration is available. Capped sharing is not modeled.")}
                           </p>
                         </div>
                       </div>
@@ -1136,12 +1135,11 @@ export function MedicalClaimSimulator() {
                     >
                       <h3 id="calculation-error-title" className="text-subheading text-error-800">
                         {calculation.kind === "invalid"
-                          ? "Review these inputs before calculating"
-                          : "Engine 2 could not complete this calculation"}
+                          ? tx("Review these inputs before calculating")
+                          : tx("Engine 2 could not complete this calculation")}
                       </h3>
                       <p className="mt-1 text-body-sm text-ink-secondary">
-                        No financial result is available. Your entries are retained. Choose an item
-                        below to review the related step.
+                        {tx("No financial result is available. Your entries are retained. Choose an item below to review the related step.")}
                       </p>
                       <ul className="mt-3 space-y-2">
                         {calculation.issues.map((item, index) => (
@@ -1151,7 +1149,7 @@ export function MedicalClaimSimulator() {
                               onClick={() => focusIssue(item)}
                               className="min-h-11 text-left text-body-sm font-semibold text-error-800 underline decoration-error-400 underline-offset-2 hover:text-error-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error-700"
                             >
-                              {steps[item.step]}: {item.message}
+                              {tx(steps[item.step])}: {tx(item.message)}
                             </button>
                           </li>
                         ))}
@@ -1168,35 +1166,31 @@ export function MedicalClaimSimulator() {
                   ) : (
                     <>
                       <Card variant="muted" padding="md">
-                        <h3 className="text-subheading text-ink">Review your scenario</h3>
+                        <h3 className="text-subheading text-ink">{tx("Review your scenario")}</h3>
                         <p className="mt-2 text-body-sm text-ink-secondary">
-                          Engine 2 will validate and calculate the request built from your selected
-                          assumptions. Bill lines must reconcile exactly; amounts remain exact MYR
-                          text until Engine 2 processes them.
+                          {tx("Engine 2 will validate and calculate the request built from your selected assumptions. Bill lines must reconcile exactly; amounts remain exact MYR text until Engine 2 processes them.")}
                         </p>
                         <ul className="mt-4 grid gap-2 text-body-sm text-ink-secondary sm:grid-cols-2">
                           <li className="flex items-center gap-2">
                             <Hospital size={16} className="text-teal-700" aria-hidden />
-                            Care setting and gate scenario
+                            {tx("Care setting and gate scenario")}
                           </li>
                           <li className="flex items-center gap-2">
                             <FileText size={16} className="text-teal-700" aria-hidden />
-                            Gross bill and charge lines
+                            {tx("Gross bill and charge lines")}
                           </li>
                           <li className="flex items-center gap-2">
                             <BriefcaseBusiness size={16} className="text-teal-700" aria-hidden />
-                            Employer coordination
+                            {tx("Employer coordination")}
                           </li>
                           <li className="flex items-center gap-2">
                             <HeartPulse size={16} className="text-teal-700" aria-hidden />
-                            Cost-sharing and limit assumptions
+                            {tx("Cost-sharing and limit assumptions")}
                           </li>
                         </ul>
                       </Card>
                       <ScopeNotice>
-                        Illustrative educational scenario only. This does not reproduce any specific
-                        insurance or Takaful product, establish coverage, predict claim acceptance,
-                        or provide financial advice.
+                        {tx("Illustrative educational scenario only. This does not reproduce any specific insurance or Takaful product, establish coverage, predict claim acceptance, or provide financial advice.")}
                       </ScopeNotice>
                     </>
                   )}
@@ -1205,19 +1199,19 @@ export function MedicalClaimSimulator() {
             </div>
 
             <aside className="h-fit rounded-2xl border border-line bg-surface p-4 md:sticky md:top-24">
-              <p className="text-overline uppercase text-ink-muted">In this prototype</p>
+              <p className="text-overline uppercase text-ink-muted">{tx("In this prototype")}</p>
               <ul className="mt-3 space-y-3 text-body-sm text-ink-secondary">
                 <li className="flex items-start gap-2">
                   <ShieldCheck size={16} className="mt-0.5 shrink-0 text-teal-700" aria-hidden />
-                  Generic educational assumptions only.
+                  {tx("Generic educational assumptions only.")}
                 </li>
                 <li className="flex items-start gap-2">
                   <Info size={16} className="mt-0.5 shrink-0 text-navy-700" aria-hidden />
-                  No product terms or coverage checks.
+                  {tx("No product terms or coverage checks.")}
                 </li>
                 <li className="flex items-start gap-2">
                   <X size={16} className="mt-0.5 shrink-0 text-crimson-700" aria-hidden />
-                  Results use only the assumptions selected in this scenario.
+                  {tx("Results use only the assumptions selected in this scenario.")}
                 </li>
               </ul>
             </aside>
@@ -1227,21 +1221,21 @@ export function MedicalClaimSimulator() {
             {step === 6 && calculation ? (
               <div className="flex flex-col gap-3 sm:w-full sm:flex-row sm:items-center sm:justify-between">
                 <Button variant="ghost" leadingIcon={ArrowLeft} onClick={editScenario}>
-                  Edit scenario
+                  {tx("Edit scenario")}
                 </Button>
                 <div className="grid gap-3 sm:flex sm:flex-row-reverse">
                   <Button variant="primary" leadingIcon={RotateCcw} onClick={recalculateScenario}>
-                    Recalculate
+                    {tx("Recalculate")}
                   </Button>
                   <Button variant="secondary" onClick={() => setConfirmCancel(true)}>
-                    Start a new scenario
+                    {tx("Start a new scenario")}
                   </Button>
                 </div>
               </div>
             ) : (
               <>
                 <Button variant="secondary" leadingIcon={ArrowLeft} onClick={moveBack}>
-                  {step === 0 ? "Back to Simulate" : "Back"}
+                  {step === 0 ? tx("Back to Simulate") : tx("Back")}
                 </Button>
                 <Button
                   variant="primary"
@@ -1253,10 +1247,10 @@ export function MedicalClaimSimulator() {
                   }}
                 >
                   {step === 0
-                    ? "Continue to scenario"
+                    ? tx("Continue to scenario")
                     : step === steps.length - 1
-                      ? "Calculate educational result"
-                      : "Continue"}
+                      ? tx("Calculate educational result")
+                      : tx("Continue")}
                 </Button>
               </>
             )}

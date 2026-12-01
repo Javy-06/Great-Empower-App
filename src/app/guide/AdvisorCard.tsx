@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Check, ChevronDown, Languages } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { ethnicityLabels, type Advisor } from "@/data/advisors";
+import { useT } from "@/i18n";
 
 const initialsOf = (name: string) =>
   name
@@ -37,6 +38,7 @@ export function AdvisorAvatar({ advisor, size = 48, ring, className }: { advisor
 
 /** Selectable advisor card with an expandable profile. */
 export function AdvisorCard({ advisor, selected, onSelect }: { advisor: Advisor; selected: boolean; onSelect: () => void }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [portraitFailed, setPortraitFailed] = useState(false);
   return (
@@ -45,7 +47,7 @@ export function AdvisorCard({ advisor, selected, onSelect }: { advisor: Advisor;
         <AdvisorAvatar advisor={advisor} size={52} />
         <span className="min-w-0 flex-1">
           <span className="block text-body font-semibold text-navy-950">{advisor.name}</span>
-          <span className="block text-caption text-ink-secondary">{advisor.specialization}</span>
+          <span className="block text-caption text-ink-secondary">{t(advisor.specialization)}</span>
           <span className="mt-0.5 flex items-center gap-1 text-[12px] text-ink-muted">
             <Languages size={12} aria-hidden /> {advisor.languages.join(" · ")}
           </span>
@@ -60,7 +62,7 @@ export function AdvisorCard({ advisor, selected, onSelect }: { advisor: Advisor;
         aria-expanded={open}
         className="flex min-h-11 w-full items-center gap-1 border-t border-ink/[0.07] px-3 text-caption font-semibold text-navy-800"
       >
-        {open ? "Hide profile" : "View profile"}
+        {open ? t("Hide profile") : t("View profile")}
         <ChevronDown size={14} className={cn("transition-transform", open && "rotate-180")} aria-hidden />
       </button>
       {open && (
@@ -72,17 +74,17 @@ export function AdvisorCard({ advisor, selected, onSelect }: { advisor: Advisor;
           ) : (
             <img
               src={advisor.portrait}
-              alt={`Portrait of ${advisor.name}, a fictional advisor.`}
+              alt={t("Portrait of {name}, a fictional advisor.", { name: advisor.name })}
               onError={() => setPortraitFailed(true)}
               className="ge-skeleton aspect-[4/5] w-full rounded-xl object-cover object-[50%_25%]"
             />
           )}
           <dl className="grid content-start gap-1 text-caption">
-            <div><dt className="inline text-ink-muted">Background: </dt><dd className="inline font-semibold text-navy-950">{ethnicityLabels[advisor.ethnicity]}</dd></div>
-            <div><dt className="inline text-ink-muted">Age: </dt><dd className="inline font-semibold text-navy-950">{advisor.age} (fictional)</dd></div>
-            <div><dt className="inline text-ink-muted">Speaks: </dt><dd className="inline font-semibold text-navy-950">{advisor.languages.join(", ")}</dd></div>
-            <div><dt className="inline text-ink-muted">Focus: </dt><dd className="inline font-semibold text-navy-950">{advisor.specialization}</dd></div>
-            <p className="mt-1 text-body-sm text-ink-secondary">{advisor.intro}</p>
+            <div><dt className="inline text-ink-muted">{t("Background:")} </dt><dd className="inline font-semibold text-navy-950">{t(ethnicityLabels[advisor.ethnicity])}</dd></div>
+            <div><dt className="inline text-ink-muted">{t("Age:")} </dt><dd className="inline font-semibold text-navy-950">{advisor.age} ({t("fictional")})</dd></div>
+            <div><dt className="inline text-ink-muted">{t("Speaks:")} </dt><dd className="inline font-semibold text-navy-950">{advisor.languages.join(", ")}</dd></div>
+            <div><dt className="inline text-ink-muted">{t("Focus:")} </dt><dd className="inline font-semibold text-navy-950">{t(advisor.specialization)}</dd></div>
+            <p className="mt-1 text-body-sm text-ink-secondary">{t(advisor.intro)}</p>
           </dl>
         </div>
       )}

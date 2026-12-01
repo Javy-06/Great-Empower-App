@@ -32,7 +32,7 @@ export function NextSteps() {
       status: t("{n} of {total} lessons", { n: lessonsDone, total: demoLessons.length }),
       progress: lessonsDone / demoLessons.length,
       done: lessonsDone === demoLessons.length,
-      action: next ? t("Continue: {title}", { title: next.title }) : t("Review lessons"),
+      action: next ? t("Continue: {title}", { title: t(next.title) }) : t("Review lessons"),
       to: next ? `app/learn/lesson/${next.id}` : "app/learn?format=lessons",
     },
     {
@@ -63,7 +63,7 @@ export function NextSteps() {
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="next-title" className="font-brand text-[1.75rem] font-semibold leading-tight text-navy-950">{t("Your next step")}</h2>
         <button type="button" onClick={() => go("app/rewards")} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-body-sm font-semibold text-gold-700">
-          <Gift size={16} aria-hidden /> {rewards.points.toLocaleString("en-MY")} pts
+          <Gift size={16} aria-hidden /> {rewards.points.toLocaleString("en-MY")} {t("pts")}
         </button>
       </div>
       <ol className="mt-3 grid gap-2 md:grid-cols-3">
@@ -86,7 +86,7 @@ export function NextSteps() {
                   </span>
                   <span className="min-w-0">
                     <span className="block text-body-sm font-semibold">{i + 1}. {s.title}</span>
-                    <span className={cn("block text-caption", primary ? "text-white/75" : "text-ink-muted")}>{s.done ? "Done" : s.status}</span>
+                    <span className={cn("block text-caption", primary ? "text-white/75" : "text-ink-muted")}>{s.done ? t("Done") : s.status}</span>
                   </span>
                 </span>
                 {s.progress > 0 && !s.done && (

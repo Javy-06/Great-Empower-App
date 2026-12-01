@@ -7,6 +7,7 @@ import type {
   Engine2Success,
 } from "../../calculation-engine/engine-2.ts";
 import { buildMedicalClaimResultPresentation, type MedicalClaimBreakdownRow } from "./medicalClaimResultPresentation";
+import { useT } from "@/i18n";
 
 const segmentTone: Record<string, { bar: string; dot: string }> = {
   "employer-payment": { bar: "bg-gold-500", dot: "bg-gold-500" },
@@ -21,15 +22,16 @@ const segmentTone: Record<string, { bar: string; dot: string }> = {
  * waivers (non-payer adjustments) are not drawn as payments.
  */
 function WhoPaysBar({ rows, gross }: { rows: MedicalClaimBreakdownRow[]; gross: Engine2AmountOutput }) {
+  const t = useT();
   const total = Number(gross.sen);
   const parts = rows.filter((r) => r.type !== "adjustment" && Number(r.amount.sen) > 0 && segmentTone[r.id]);
   if (!total || !parts.length) return null;
-  const label = parts.map((r) => `${r.label} ${r.amount.display_myr}`).join(", ");
+  const label = parts.map((r) => `${t(r.label)} ${r.amount.display_myr}`).join(", ");
   return (
-    <figure className="rounded-3xl bg-surface p-4 ring-1 ring-ink/[0.08] sm:p-5" aria-label={`Who pays: ${label}`} data-testid="medical-claim-who-pays">
+    <figure className="rounded-3xl bg-surface p-4 ring-1 ring-ink/[0.08] sm:p-5" aria-label={t("Who pays: {label}", { label })} data-testid="medical-claim-who-pays">
       <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="text-subheading text-ink">Who pays</span>
-        <span className="text-caption text-ink-muted">Share of the {gross.display_myr} bill</span>
+        <span className="text-subheading text-ink">{t("Who pays")}</span>
+        <span className="text-caption text-ink-muted">{t("Share of the {amount} bill", { amount: gross.display_myr })}</span>
       </figcaption>
       <div className="mt-3 flex h-6 overflow-hidden rounded-full bg-sunken" aria-hidden>
         {parts.map((r) => (
@@ -41,7 +43,7 @@ function WhoPaysBar({ rows, gross }: { rows: MedicalClaimBreakdownRow[]; gross: 
           <li key={r.id} className="flex items-center justify-between gap-3 rounded-xl bg-sunken/60 px-3 py-2 text-body-sm">
             <span className="flex min-w-0 items-center gap-2 text-ink-secondary">
               <span className={`size-3 shrink-0 rounded-full ${segmentTone[r.id].dot}`} />
-              <span className="truncate">{r.label}</span>
+              <span className="truncate">{t(r.label)}</span>
             </span>
             <span className="shrink-0 font-semibold tabular-nums text-ink">
               {r.amount.display_myr} <span className="font-normal text-ink-muted">· {Math.round((Number(r.amount.sen) / total) * 100)}%</span>
@@ -64,18 +66,19 @@ function MoneyRow({
   note?: string;
   emphasis?: boolean;
 }) {
+  const t = useT();
   return (
     <div className="grid min-w-0 gap-1 border-b border-line py-3 last:border-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:gap-4">
       {/* dt and dd are direct children of the row (valid <dl> grouping); the note is part of the term. */}
       <dt className={`min-w-0 ${emphasis ? "font-semibold text-ink" : "text-body-sm font-medium text-ink"}`}>
-        {label}
-        {note && <span className="block text-caption font-normal text-ink-muted">{note}</span>}
+        {t(label)}
+        {note && <span className="block text-caption font-normal text-ink-muted">{t(note)}</span>}
       </dt>
       <dd
         className={`min-w-0 break-words tabular-nums text-ink ${emphasis ? "text-body font-bold" : "text-body-sm font-semibold"}`}
         data-sen={amount?.sen}
       >
-        {amount?.display_myr ?? "Not calculated for this scenario"}
+        {amount?.display_myr ?? t("Not calculated for this scenario")}
       </dd>
     </div>
   );
@@ -87,16 +90,17 @@ function senAsDisplay(sen: string) {
 }
 
 function LimitDetail({ success }: { success: Engine2Success }) {
+  const t = useT();
   const limit = success.outputs.limit;
   if (!limit) {
-    return <p className="text-body-sm text-ink-secondary">Not calculated for this scenario.</p>;
+    return <p className="text-body-sm text-ink-secondary">{t("Not calculated for this scenario.")}</p>;
   }
 
   const describeLimit = (label: string, value: (typeof limit)["annual"]) => (
     <li key={label} className="grid gap-1 text-body-sm sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-4">
-      <span className="text-ink-secondary">{label}</span>
+      <span className="text-ink-secondary">{t(label)}</span>
       <span className="break-words font-medium text-ink">
-        {value.status === "NO_LIMIT" ? "No limit assumed" : senAsDisplay(value.remaining_sen)}
+        {value.status === "NO_LIMIT" ? t("No limit assumed") : senAsDisplay(value.remaining_sen)}
       </span>
     </li>
   );
@@ -108,17 +112,17 @@ function LimitDetail({ success }: { success: Engine2Success }) {
         {describeLimit("Lifetime remaining limit", limit.lifetime)}
       </ul>
       <p className="border-t border-line pt-2 text-body-sm text-ink-secondary">
-        Effective limit:{" "}
+        {t("Effective limit:")}{" "}
         <span className="break-words font-medium text-ink">
           {limit.effective_limit_status === "UNBOUNDED"
-            ? "Unbounded under the selected assumptions"
+            ? t("Unbounded under the selected assumptions")
             : limit.effective_limit_sen === null
-              ? "Not available from Engine 2"
+              ? t("Not available from Engine 2")
               : senAsDisplay(limit.effective_limit_sen)}
         </span>
       </p>
       <p className="text-body-sm text-ink-secondary">
-        Applied to this claim:{" "}
+        {t("Applied to this claim:")}{" "}
         <span className="break-words font-medium text-ink">{senAsDisplay(limit.applied_sen)}</span>
       </p>
     </div>
@@ -132,8 +136,13 @@ export function MedicalClaimResults({
   result: Engine2Success;
   request: Engine2PublicRequest;
 }) {
-  const presentation = buildMedicalClaimResultPresentation(result, request);
+  const t = useT();
+  const presentation = buildMedicalClaimResultPresentation(result, request, t);
   const { outputs } = result;
+  const statusLabel =
+    presentation.resultStatus === "CALCULATED_EDUCATIONAL"
+      ? t("Calculated educationally")
+      : presentation.resultStatus;
 
   return (
     <div className="space-y-6" data-testid="medical-claim-calculation-success">
@@ -148,10 +157,10 @@ export function MedicalClaimResults({
           <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(14rem,0.7fr)] lg:items-center lg:gap-8">
             <div className="min-w-0">
               <Badge tone="teal" variant="solid" icon={CheckCircle2}>
-                Calculated educationally
+                {t("Calculated educationally")}
               </Badge>
               <h3 id="medical-claim-result-heading" className="mt-4 text-subheading text-white">
-                Patient payable
+                {t("Patient payable")}
               </h3>
               <p
                 className="mt-1 break-words text-3xl font-bold leading-tight tabular-nums text-white sm:text-4xl md:text-5xl"
@@ -160,13 +169,14 @@ export function MedicalClaimResults({
                 {presentation.patientPayable.display_myr}
               </p>
               <p className="mt-3 max-w-2xl text-body-sm leading-6 text-white/85">
-                This is the patient-payable amount returned by Engine 2 for your selected scenario.
-                It is illustrative, not a guaranteed benefit or insurer decision.
+                {t(
+                  "This is the patient-payable amount returned by Engine 2 for your selected scenario. It is illustrative, not a guaranteed benefit or insurer decision.",
+                )}
               </p>
             </div>
             <div className="min-w-0 rounded-2xl border border-white/15 bg-white/10 p-4 sm:p-5">
               <p className="text-caption font-semibold uppercase tracking-wide text-white/75">
-                Gross medical bill
+                {t("Gross medical bill")}
               </p>
               <p
                 className="mt-2 break-words text-numeric tabular-nums text-white"
@@ -175,12 +185,12 @@ export function MedicalClaimResults({
                 {presentation.grossBill.display_myr}
               </p>
               <div className="mt-4 border-t border-white/15 pt-3">
-                <p className="text-caption text-white/75">Calculation status</p>
+                <p className="text-caption text-white/75">{t("Calculation status")}</p>
                 <p
                   className="mt-1 text-body-sm font-semibold text-white"
-                  aria-label={`Calculation status: ${presentation.resultStatus}`}
+                  aria-label={t("Calculation status: {status}", { status: statusLabel })}
                 >
-                  {presentation.resultStatus}
+                  {statusLabel}
                 </p>
               </div>
             </div>
@@ -193,10 +203,10 @@ export function MedicalClaimResults({
       <section aria-labelledby="payment-breakdown-heading">
         <div className="mb-3">
           <h3 id="payment-breakdown-heading" className="text-subheading text-ink">
-            Payment breakdown
+            {t("Payment breakdown")}
           </h3>
           <p className="mt-1 text-body-sm text-ink-secondary">
-            Amounts below are returned by Engine 2; no totals are recomputed here.
+            {t("Amounts below are returned by Engine 2; no totals are recomputed here.")}
           </p>
         </div>
         <Card variant="default" padding="md">
@@ -208,7 +218,9 @@ export function MedicalClaimResults({
                 amount={row.amount}
                 note={
                   row.id === "employer-payment" && presentation.isGated
-                    ? `${row.note} · shown once as the Engine 2 employer payment`
+                    ? t("{source} · shown once as the Engine 2 employer payment", {
+                        source: row.note,
+                      })
                     : row.note
                 }
                 emphasis={row.type === "patient"}
@@ -217,7 +229,7 @@ export function MedicalClaimResults({
           </dl>
           {presentation.isGated && (
             <p className="border-t border-line pt-3 text-caption text-ink-muted">
-              Waivers do not apply on this gated path.
+              {t("Waivers do not apply on this gated path.")}
             </p>
           )}
         </Card>
@@ -237,16 +249,16 @@ export function MedicalClaimResults({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h3 id="reconciliation-heading" className="text-subheading text-ink">
-                Bill reconciliation
+                {t("Bill reconciliation")}
               </h3>
               <p className="mt-1 max-w-3xl text-body-sm text-ink-secondary">
                 {presentation.isReconciled
-                  ? "Engine 2 reports a reconciled settlement with no unallocated remainder. Waivers, when present, are nonpayer adjustments and are not counted as payments."
-                  : "Engine 2 returned an unallocated remainder. The dashboard does not assign it to a payer or change any returned amount."}
+                  ? t("Engine 2 reports a reconciled settlement with no unallocated remainder. Waivers, when present, are nonpayer adjustments and are not counted as payments.")
+                  : t("Engine 2 returned an unallocated remainder. The dashboard does not assign it to a payer or change any returned amount.")}
               </p>
             </div>
             <Badge tone={presentation.isReconciled ? "teal" : "warning"} dot>
-              {presentation.isReconciled ? "Settlement reconciled" : "Unallocated remainder"}
+              {t(presentation.isReconciled ? "Settlement reconciled" : "Unallocated remainder")}
             </Badge>
           </div>
         </Card>
@@ -255,18 +267,18 @@ export function MedicalClaimResults({
       <section aria-labelledby="educational-insights-heading">
         <div className="mb-3">
           <h3 id="educational-insights-heading" className="text-subheading text-ink">
-            What shaped this result
+            {t("What shaped this result")}
           </h3>
           <p className="mt-1 text-body-sm text-ink-secondary">
-            These notes reflect your request and Engine 2&apos;s returned values only.
+            {t("These notes reflect your request and Engine 2's returned values only.")}
           </p>
         </div>
         <div className="grid gap-3 md:grid-cols-2">
           {presentation.insights.map((insight) => (
-            <Card key={insight.title} variant="default" padding="md">
+            <Card key=            {t(insight.title)} variant="default" padding="md">
               <h4 className="font-semibold text-ink">{insight.title}</h4>
               <p className="mt-1 text-body-sm leading-6 text-ink-secondary">
-                {insight.explanation}
+                {t(insight.explanation)}
               </p>
             </Card>
           ))}
@@ -276,16 +288,17 @@ export function MedicalClaimResults({
       <section aria-labelledby="calculation-journey-heading">
         <div className="mb-3">
           <h3 id="calculation-journey-heading" className="text-subheading text-ink">
-            Seven-stage calculation journey
+            {t("Seven-stage calculation journey")}
           </h3>
           <p className="mt-1 text-body-sm text-ink-secondary">
-            Stage order and statuses below come directly from Engine 2&apos;s trace.
+            {t("Stage order and statuses below come directly from Engine 2's trace.")}
           </p>
         </div>
         {presentation.isGated && (
           <p className="mb-3 rounded-xl border border-navy-200 bg-navy-50 p-3 text-body-sm leading-6 text-navy-900">
-            This gated scenario skips personal-policy calculation stages. Each skipped stage is
-            marked below and was not executed.
+            {t(
+              "This gated scenario skips personal-policy calculation stages. Each skipped stage is marked below and was not executed.",
+            )}
           </p>
         )}
         <ol className="space-y-3">
@@ -304,22 +317,28 @@ export function MedicalClaimResults({
               </span>
               <Card variant="default" padding="md">
                 <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
-                  <h4 className="min-w-0 font-semibold text-ink">{stage.title}</h4>
+                  <h4 className="min-w-0 font-semibold text-ink">{t(stage.title)}</h4>
                   <Badge tone={stage.skippedBecauseGated ? "neutral" : "teal"}>
-                    {stage.status}
+                    {t(
+                      stage.status === "SKIPPED_GATE"
+                        ? "Skipped"
+                        : stage.status === "APPLIED"
+                          ? "Applied"
+                          : "Calculated",
+                    )}
                   </Badge>
                 </div>
                 <p className="mt-2 text-body-sm leading-6 text-ink-secondary">
-                  {stage.explanation}
+                  {t(stage.explanation)}
                 </p>
                 {stage.skippedBecauseGated && (
                   <p className="mt-2 text-body-sm font-medium text-navy-800">
-                    Skipped because the claim was gated; Engine 2 did not execute this stage.
+                    {t("Skipped because the claim was gated; Engine 2 did not execute this stage.")}
                   </p>
                 )}
                 <details className="mt-3 rounded-lg bg-sunken/60 p-3">
                   <summary className="min-h-11 cursor-pointer py-2 text-body-sm font-medium text-navy-800">
-                    View returned stage values
+                    {t("View returned stage values")}
                   </summary>
                   <dl className="mt-2 space-y-2">
                     {Object.entries(stage.values).map(([key, value]) => (
@@ -341,12 +360,12 @@ export function MedicalClaimResults({
 
       <details className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
         <summary className="min-h-11 cursor-pointer py-2 font-semibold text-ink">
-          Advanced calculation details
+          {t("Advanced calculation details")}
         </summary>
         <div className="mt-4 space-y-5">
           <section aria-labelledby="calculation-details-heading">
             <h4 id="calculation-details-heading" className="font-semibold text-ink">
-              Returned amounts and handling
+              {t("Returned amounts and handling")}
             </h4>
             <dl className="mt-2">
               <MoneyRow label="Non-eligible charges" amount={outputs.non_eligible_amount} />
@@ -358,7 +377,13 @@ export function MedicalClaimResults({
               />
               <MoneyRow label="Deductible applied" amount={outputs.deductible_applied} />
               <MoneyRow
-                label={`Patient cost share (${outputs.patient_cost_share.type.replace(/_/g, " ").toLowerCase()})`}
+                label={t("Patient cost share ({type})", {
+                  type: t(
+                    outputs.patient_cost_share.type === "CO_PAYMENT"
+                      ? "co-payment"
+                      : "co-insurance",
+                  ),
+                })}
                 amount={outputs.patient_cost_share.amount}
               />
               <MoneyRow label="Limit shortfall" amount={outputs.limit_shortfall} />
@@ -366,19 +391,32 @@ export function MedicalClaimResults({
             </dl>
             <div className="mt-4 grid gap-4 border-t border-line pt-4 sm:grid-cols-2">
               <div>
-                <p className="text-body-sm font-semibold text-ink">Room &amp; Board</p>
+                <p className="text-body-sm font-semibold text-ink">{t("Room & Board")}</p>
                 <p className="mt-1 text-body-sm text-ink-secondary">
                   {outputs.room_and_board
-                    ? `${outputs.room_and_board.status}; amounts are not modeled.`
-                    : "Not calculated for this scenario."}
+                    ? t("{status}; amounts are not modeled.", {
+                        status: t(
+                          outputs.room_and_board.status === "NOT_MODELED"
+                            ? "Not modeled"
+                            : outputs.room_and_board.status,
+                        ),
+                      })
+                    : t("Not calculated for this scenario.")}
                 </p>
               </div>
               <div>
-                <p className="text-body-sm font-semibold text-ink">Room-upgrade mode</p>
+                <p className="text-body-sm font-semibold text-ink">{t("Room-upgrade mode")}</p>
                 <p className="mt-1 break-words text-body-sm text-ink-secondary">
                   {outputs.room_upgrade
-                    ? `${outputs.room_upgrade.mode} · penalty ${outputs.room_upgrade.penalty.display_myr}`
-                    : "Not calculated for this scenario."}
+                    ? t("{mode} · penalty {amount}", {
+                        mode: t(
+                          outputs.room_upgrade.mode === "EXCESS_ONLY"
+                            ? "Excess only"
+                            : outputs.room_upgrade.mode,
+                        ),
+                        amount: outputs.room_upgrade.penalty.display_myr,
+                      })
+                    : t("Not calculated for this scenario.")}
                 </p>
               </div>
             </div>
@@ -386,20 +424,21 @@ export function MedicalClaimResults({
 
           <section aria-labelledby="limits-heading" className="border-t border-line pt-4">
             <h4 id="limits-heading" className="font-semibold text-ink">
-              Current-claim limits
+              {t("Current-claim limits")}
             </h4>
             <div className="mt-3">
               <LimitDetail success={result} />
             </div>
             <p className="mt-3 text-caption leading-5 text-ink-muted">
-              These values apply to this illustrative claim only; no persistent limit balance is
-              calculated or updated.
+              {t(
+                "These values apply to this illustrative claim only; no persistent limit balance is calculated or updated.",
+              )}
             </p>
           </section>
 
           <section aria-labelledby="configuration-heading" className="border-t border-line pt-4">
             <h4 id="configuration-heading" className="font-semibold text-ink">
-              Scenario configuration used
+              {t("Scenario configuration used")}
             </h4>
             <dl className="mt-2 space-y-2">
               {Object.entries(result.selected_configuration).map(([key, value]) => (
@@ -416,7 +455,7 @@ export function MedicalClaimResults({
 
           <section aria-labelledby="formula-trace-heading" className="border-t border-line pt-4">
             <h4 id="formula-trace-heading" className="font-semibold text-ink">
-              Full Engine 2 formula trace
+              {t("Full Engine 2 formula trace")}
             </h4>
             <ol className="mt-3 space-y-3">
               {result.formula_trace.map((trace, index) => (
@@ -432,8 +471,8 @@ export function MedicalClaimResults({
                   <dl className="mt-2 grid gap-2 sm:grid-cols-2">
                     {(
                       [
-                        ["Inputs", trace.inputs],
-                        ["Result", trace.result],
+                        [t("Inputs"), trace.inputs],
+                        [t("Result"), trace.result],
                       ] as const
                     ).map(([label, values]) => (
                       <div key={label} className="min-w-0">
@@ -459,7 +498,7 @@ export function MedicalClaimResults({
           {result.assumptions.length > 0 && (
             <section aria-labelledby="assumptions-heading" className="border-t border-line pt-4">
               <h4 id="assumptions-heading" className="font-semibold text-ink">
-                Assumptions recorded by Engine 2
+                {t("Assumptions recorded by Engine 2")}
               </h4>
               <ul className="mt-3 space-y-3">
                 {result.assumptions.map((assumption) => (
@@ -467,7 +506,7 @@ export function MedicalClaimResults({
                     <p className="break-words font-medium text-ink">
                       {assumption.assumption_id}: {assumption.value} {assumption.unit}
                     </p>
-                    <p className="text-ink-secondary">{assumption.explanation}</p>
+                    <p className="text-ink-secondary">{t(assumption.explanation)}</p>
                   </li>
                 ))}
               </ul>
@@ -480,11 +519,11 @@ export function MedicalClaimResults({
               className="rounded-xl border border-warning-200 bg-warning-50 p-4"
             >
               <h4 id="warnings-heading" className="font-semibold text-ink">
-                Prototype limitations for this result
+                {t("Prototype limitations for this result")}
               </h4>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-body-sm text-ink-secondary">
                 {result.warnings.map((warning, index) => (
-                  <li key={`${index}-${warning}`}>{warning}</li>
+                  <li key={`${index}-${warning}`}>{t(warning)}</li>
                 ))}
               </ul>
             </section>
@@ -493,8 +532,8 @@ export function MedicalClaimResults({
       </details>
 
       <Card variant="muted" padding="md" className="border-navy-200 bg-navy-50">
-        <h3 className="font-semibold text-navy-900">Educational limitation</h3>
-        <p className="mt-1 text-body-sm leading-6 text-navy-900">{outputs.disclosure}</p>
+        <h3 className="font-semibold text-navy-900">{t("Educational limitation")}</h3>
+        <p className="mt-1 text-body-sm leading-6 text-navy-900">{t(outputs.disclosure)}</p>
       </Card>
     </div>
   );

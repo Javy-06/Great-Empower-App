@@ -42,7 +42,7 @@ import { RewardQuiz } from "./RewardQuiz";
 import { useWatchTime } from "./useWatchTime";
 import { isDemoRuntime } from "@/demo/demoSession";
 import { DemoLearnControls } from "@/demo/control/DemoLearnControls";
-import { useT, t as tx } from "@/i18n";
+import { useLang, useT, t as tx } from "@/i18n";
 import { msg } from "@/i18n/msg";
 import { protectionCategories } from "@/data/protection";
 import { GeIcon } from "@/components/illustrations/GeIcons";
@@ -151,9 +151,9 @@ export function LearnHome() {
   return (
     <>
       <PageHero
-        eyebrow="Learn"
-        title="Money basics, made clear."
-        text="Short lessons, videos and visual guides on saving, health costs and protection."
+        eyebrow={tr("Learn")}
+        title={tr("Money basics, made clear.")}
+        text={tr("Short lessons, videos and visual guides on saving, health costs and protection.")}
         image="/images/pexels/learning-academy-students-in-library.webp"
         imagePosition="60% 30%"
         backLabel="Learn"
@@ -172,12 +172,12 @@ export function LearnHome() {
             <LessonCover id={next.id} category={next.category} />
             <span className="min-w-0 flex-1">
               <span className="block text-[12px] font-semibold uppercase tracking-[0.18em] text-teal-200">{tr("Continue learning")}</span>
-              <span className="mt-0.5 block font-brand text-[1.375rem] font-semibold leading-tight">{next.title}</span>
+              <span className="mt-0.5 block font-brand text-[1.375rem] font-semibold leading-tight">{tr(next.title)}</span>
               <span className="mt-1.5 flex items-center gap-2 text-caption text-white/70">
                 <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/15">
                   <span className="block h-full rounded-full bg-teal-300" style={{ width: `${lessonsPercent}%` }} />
                 </span>
-                {lessonsDone} of {demoLessons.length}
+                {tr("{n} of {total} lessons", { n: lessonsDone, total: demoLessons.length })}
               </span>
             </span>
             <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-navy-950">
@@ -207,7 +207,7 @@ export function LearnHome() {
             {protectionCategories.map((c) => (
               <span key={c.slug} className="inline-flex items-center gap-1.5 rounded-full bg-sunken py-1 pl-1.5 pr-2.5 text-caption font-semibold text-navy-900">
                 <GeIcon name={c.iconName} size={15} className="text-crimson-600" aria-hidden />
-                {c.purpose}
+                {tr(c.purpose)}
               </span>
             ))}
           </span>
@@ -253,8 +253,8 @@ export function LearnHome() {
           {lang !== "en" && (
             <p className="mt-2 text-caption text-ink-muted">
               {longEdition
-                ? `The foundation lesson is available in ${languageLabels[lang].label}. Quick explainers and text lessons are in English for now.`
-                : `Not yet available in ${languageLabels[lang].label}.`}
+                ? tr("The foundation lesson is available in {language}. Quick explainers and text lessons are in English for now.", { language: languageLabels[lang].native })
+                : tr("Not yet available in {language}.", { language: languageLabels[lang].native })}
             </p>
           )}
           <button
@@ -274,8 +274,8 @@ export function LearnHome() {
               </span>
             </span>
             <span className="block p-4 md:p-6">
-              <span lang={languageLabels[longShown.lang].htmlLang} className="block font-brand text-[1.5rem] font-semibold leading-tight text-navy-950 md:text-[1.875rem]">{longShown.title}</span>
-              <span className="mt-1 block text-body-sm text-ink-secondary">{longForm.description}</span>
+              <span lang={languageLabels[longEdition ? lang : "en"].htmlLang} className="block font-brand text-[1.5rem] font-semibold leading-tight text-navy-950 md:text-[1.875rem]">{longEdition?.title ?? tr(longForm.title)}</span>
+              <span className="mt-1 block text-body-sm text-ink-secondary">{tr(longForm.description)}</span>
             </span>
           </button>
 
@@ -301,8 +301,8 @@ export function LearnHome() {
                     )}
                   </span>
                   <span className="block min-w-0">
-                    <span className="mt-2 line-clamp-2 block text-body-sm font-semibold text-navy-950 md:mt-0">{v.title}</span>
-                    <span className="text-caption text-ink-muted">{mediaTopicLabels[v.topic]}</span>
+                    <span className="mt-2 line-clamp-2 block text-body-sm font-semibold text-navy-950 md:mt-0">{tr(v.title)}</span>
+                    <span className="text-caption text-ink-muted">{tr(mediaTopicLabels[v.topic])}</span>
                   </span>
                 </button>
               </li>
@@ -330,11 +330,11 @@ export function LearnHome() {
                       className={cn("h-full w-full transition-transform duration-500 group-hover:scale-[1.03]", g.orientation === "portrait" ? "object-cover object-top" : "object-contain p-2")}
                     />
                     {progress.completed.includes(g.id) && (
-                      <CheckCircle2 size={20} className="absolute right-2 top-2 rounded-full bg-white text-success-600" aria-label="Viewed" />
+                      <CheckCircle2 size={20} className="absolute right-2 top-2 rounded-full bg-white text-success-600" aria-label={tr("Viewed")} />
                     )}
                   </span>
-                  <span className="mt-2 line-clamp-2 block text-body-sm font-semibold text-navy-950">{g.title}</span>
-                  <span className="text-caption text-ink-muted">{mediaTopicLabels[g.topic]}</span>
+                  <span className="mt-2 line-clamp-2 block text-body-sm font-semibold text-navy-950">{tr(g.title)}</span>
+                  <span className="text-caption text-ink-muted">{tr(mediaTopicLabels[g.topic])}</span>
                 </button>
               </li>
             ))}
@@ -382,7 +382,7 @@ export function LearnHome() {
                       className="pointer-events-none absolute bottom-2 right-2 h-[45%] w-[66%] object-contain object-right-bottom drop-shadow-[0_10px_14px_rgb(10_28_51/0.3)] transition-transform duration-500 ease-out group-hover:-translate-y-1 group-hover:scale-[1.04] md:bottom-3 md:right-4 md:h-[60%] md:w-[46%] lg:right-3 lg:h-[46%] lg:w-[48%]"
                     />
                     <span className={cn("relative block text-[1.125rem] font-bold leading-[1.2] [text-shadow:0_1px_2px_rgb(10_28_51/0.25)] md:text-[1.25rem]", saved > 0 && "pr-9")}>
-                      {c.label}
+                      {tr(c.label)}
                     </span>
                     {saved > 0 && (
                       <span className="absolute right-3 top-3 inline-flex h-7 items-center gap-1 rounded-full bg-white/95 px-2 text-[12px] font-bold text-crimson-600 shadow-e1" aria-hidden>
@@ -392,7 +392,7 @@ export function LearnHome() {
                     <span className="relative mt-2.5 inline-flex w-fit items-center gap-1.5 rounded-full bg-white/95 py-1 pl-1.5 pr-2.5 text-caption font-semibold text-navy-950 shadow-e1">
                       <CirclePlay size={16} className="text-crimson-600" aria-hidden />
                       {count} {unit}
-                      {saved > 0 && <span className="sr-only">, {saved} saved</span>}
+                      {saved > 0 && <span className="sr-only">, {tr("{n} saved", { n: saved })}</span>}
                     </span>
                   </button>
                 </li>
@@ -402,7 +402,7 @@ export function LearnHome() {
 
           {category !== "all" && (
             <p className="mt-4 flex flex-wrap items-center gap-2 text-body-sm text-ink-secondary" aria-live="polite">
-              Showing <strong className="font-semibold text-navy-950">{topics.find((t) => t.key === category)?.label}</strong>
+              {tr("Showing")} <strong className="font-semibold text-navy-950">{tr(topics.find((t) => t.key === category)?.label ?? "")}</strong>
               <button type="button" onClick={() => setCategory("all")} className="inline-flex min-h-11 items-center font-semibold text-crimson-600">
                 {tr("Show all topics")}
               </button>
@@ -418,7 +418,7 @@ export function LearnHome() {
                     <LessonGlyph id={lesson.id} category={lesson.category} className="size-14 shrink-0" />
                     <span className="min-w-0">
                       <span className="text-[12px] font-bold uppercase tracking-[0.1em] text-ink-muted">{lesson.categoryLabel}</span>
-                      <span className="mt-0.5 block font-brand text-[1.1875rem] font-semibold leading-tight text-navy-950">{lesson.title}</span>
+                      <span className="mt-0.5 block font-brand text-[1.1875rem] font-semibold leading-tight text-navy-950">{tr(lesson.title)}</span>
                       <span className="mt-0.5 flex items-center gap-1.5 text-caption text-ink-muted">
                         <Clock3 size={12} aria-hidden /> {tr("{n} min read", { n: lesson.minutes })}
                         {done && <span className="ml-1 inline-flex items-center gap-0.5 font-semibold text-success-700"><CheckCircle2 size={12} aria-hidden /> {tr("Completed")}</span>}
@@ -429,7 +429,7 @@ export function LearnHome() {
                     type="button"
                     onClick={() => learnActions.toggleBookmark(lesson.id)}
                     aria-pressed={saved}
-                    aria-label={saved ? `Remove ${lesson.title} from saved` : `Save ${lesson.title}`}
+                    aria-label={tr(saved ? "Remove {title} from saved" : "Save {title}", { title: tr(lesson.title) })}
                     className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-navy-900 hover:bg-navy-50"
                   >
                     {saved ? <BookmarkCheck size={20} className="text-crimson-600" aria-hidden /> : <Bookmark size={20} aria-hidden />}
@@ -518,19 +518,17 @@ export function VideoLessonView({ id }: { id: string }) {
           {video.captions?.map((c, i) => (
             <track key={c.src} kind="subtitles" src={c.src} srcLang={c.lang} label={c.label} default={i === 0 && c.default} />
           ))}
-          Your browser can't play this video.
+          {tr("Your browser can't play this video.")}
         </video>
       </div>
 
       <Container className={cn("max-w-[44rem] pt-5", portrait && "text-white")}>
         <p className={cn("text-overline uppercase tracking-[0.2em]", portrait ? "text-teal-200" : "text-teal-700")}>
-          {video.format === "long-form" ? "Foundation lesson" : "Quick explainer"} · {mediaTopicLabels[video.topic]} · {formatDuration(playing.seconds)} · {languageLabels[playing.lang].native}
+          {video.format === "long-form" ? tr("Foundation lesson") : tr("Quick explainer")} · {tr(mediaTopicLabels[video.topic])} · {formatDuration(playing.seconds)} · {languageLabels[playing.lang].native}
         </p>
-        <h1 className={cn("mt-2 font-brand text-[2rem] font-semibold leading-tight", portrait ? "text-white" : "text-navy-950")}><span lang={languageLabels[playing.lang].htmlLang}>{playing.title}</span></h1>
+        <h1 className={cn("mt-2 font-brand text-[2rem] font-semibold leading-tight", portrait ? "text-white" : "text-navy-950")}><span lang={languageLabels[missing ? lang : playing.lang].htmlLang}>{missing ? tr(video.title) : playing.title}</span></h1>
         <p className={cn("mt-2 text-body", portrait ? "text-white/80" : "text-ink-secondary")}>
-          {playing.lang === "en"
-            ? video.description
-            : `Foundation lesson in ${languageLabels[playing.lang].label}: an introduction to insurance in Malaysia.`}
+          {tr(video.description)}
         </p>
         <div className="mt-3">
           <CaptionControl videoRef={videoRef} dark={portrait} />
@@ -567,7 +565,7 @@ export function VideoLessonView({ id }: { id: string }) {
       {video.summary && playing.lang !== "en" && (
         <Container className="max-w-[44rem] pt-6">
           <p className="rounded-2xl bg-surface p-4 text-body-sm text-ink-secondary ring-1 ring-ink/[0.07]">
-            Key takeaways are written for the English video only. This {languageLabels[playing.lang].label} edition is a separate recording.
+            {tr("Key takeaways are written for the English video only. This {language} edition is a separate recording.", { language: languageLabels[playing.lang].native })}
           </p>
         </Container>
       )}
@@ -580,7 +578,7 @@ export function VideoLessonView({ id }: { id: string }) {
               {video.summary.map((point, i) => (
                 <li key={point} className="grid grid-cols-[1.5rem_1fr] text-body-sm text-ink-secondary">
                   <span className="font-brand text-[1.125rem] font-semibold text-crimson-600">{i + 1}</span>
-                  {point}
+                  {tr(point)}
                 </li>
               ))}
             </ol>
@@ -599,6 +597,7 @@ export function VideoLessonView({ id }: { id: string }) {
 
 export function InfographicDetailView({ id }: { id: string }) {
   const tr = useT();
+  const lang = useLang();
   const g = findInfographic(id)!;
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -613,20 +612,21 @@ export function InfographicDetailView({ id }: { id: string }) {
         <button type="button" onClick={() => go("app/learn")} className="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-body-sm font-semibold text-navy-900">
           <ArrowLeft size={18} aria-hidden /> {tr("Learn")}
         </button>
-        <p className="mt-2 text-overline uppercase tracking-[0.2em] text-teal-700">Infographic · {mediaTopicLabels[g.topic]}</p>
-        <h1 className="mt-2 font-brand text-[2rem] font-semibold leading-tight text-navy-950">{g.title}</h1>
-        <p className="mt-1 text-body text-ink-secondary">{g.description}</p>
+        <p className="mt-2 text-overline uppercase tracking-[0.2em] text-teal-700">{tr("Infographic")} · {tr(mediaTopicLabels[g.topic])}</p>
+        <h1 className="mt-2 font-brand text-[2rem] font-semibold leading-tight text-navy-950">{tr(g.title)}</h1>
+        <p className="mt-1 text-body text-ink-secondary">{tr(g.description)}</p>
+        {lang !== "en" && <p className="mt-2 rounded-xl bg-gold-50 px-3 py-2 text-caption text-gold-800">{tr("The original infographic is in English. Its translated title and description are shown here.")}</p>}
       </Container>
       <Container className="max-w-[44rem] pt-4">
         <button
           type="button"
           onClick={() => dialogRef.current?.showModal()}
           className="group relative block w-full overflow-hidden rounded-2xl ring-1 ring-ink/10"
-          aria-label={`Zoom into ${g.title}`}
+          aria-label={tr("Zoom into {title}", { title: tr(g.title) })}
         >
-          <img src={g.full} alt={`${g.title}. ${g.description}`} width={g.width} height={g.height} className="ge-skeleton block h-auto w-full" />
+          <img src={g.full} alt={tr("{title}. {description}", { title: tr(g.title), description: tr(g.description) })} width={g.width} height={g.height} className="ge-skeleton block h-auto w-full" />
           <span className="absolute right-3 top-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-navy-950/80 px-3 text-caption font-semibold text-white">
-            <Maximize2 size={14} aria-hidden /> Zoom
+            <Maximize2 size={14} aria-hidden /> {tr("Zoom")}
           </span>
         </button>
         <p className="mt-2 text-caption text-ink-muted">{tr("General education. Product features vary by insurer — check the policy wording.")}</p>
@@ -637,19 +637,19 @@ export function InfographicDetailView({ id }: { id: string }) {
 
       <dialog
         ref={dialogRef}
-        aria-label={`${g.title}, zoomed`}
+        aria-label={tr("{title}, zoomed", { title: tr(g.title) })}
         onClick={(e) => e.target === dialogRef.current && dialogRef.current?.close()}
         className="m-0 h-full max-h-none w-full max-w-none bg-navy-950/95 p-0 backdrop:bg-navy-950/80"
       >
         <div className="sticky top-0 z-10 flex justify-end p-3">
-          <button type="button" autoFocus onClick={() => dialogRef.current?.close()} aria-label="Close" className="inline-flex size-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20">
+          <button type="button" autoFocus onClick={() => dialogRef.current?.close()} aria-label={tr("Close")} className="inline-flex size-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20">
             <X size={20} aria-hidden />
           </button>
         </div>
         <div className="overflow-auto px-3 pb-6">
           <img
             src={g.full}
-            alt={g.title}
+            alt={tr(g.title)}
             className={cn("mx-auto block h-auto max-w-none", g.orientation === "portrait" ? "w-[max(100%,44rem)] lg:w-[56rem]" : "w-[max(100%,72rem)]")}
           />
         </div>
@@ -680,7 +680,7 @@ function Related({ ids, dark }: { ids: string[]; dark?: boolean }) {
                 <span className={cn("block text-[12px] font-bold uppercase tracking-[0.1em]", dark ? "text-teal-200" : "text-teal-700")}>
                   {m.kind === "video" ? `${tr("Video")} · ${formatDuration(m.seconds)}` : tr("Infographic")}
                 </span>
-                <span className={cn("block text-body-sm font-semibold", dark ? "text-white" : "text-navy-950")}>{m.title}</span>
+                <span className={cn("block text-body-sm font-semibold", dark ? "text-white" : "text-navy-950")}>{tr(m.title)}</span>
               </span>
               <ArrowRight size={18} className={dark ? "text-white/60" : "text-navy-900"} aria-hidden />
             </button>

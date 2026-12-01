@@ -16,6 +16,7 @@ import { RewardQuiz } from "./learn/RewardQuiz";
 import { ClaimFlow } from "@/components/diagrams/ClaimFlow";
 import { TermExplainer } from "./protection/TermExplainer";
 import { cn } from "@/lib/cn";
+import { useT } from "@/i18n";
 
 type LearnRoute =
   | { view: "dashboard" }
@@ -144,8 +145,9 @@ const lessonRelated: Record<string, RelatedLink[]> = {
 
 /** Topic index: text tabs, not tiles. */
 function TopicTabs({ active }: { active: LearningCategoryKey | null }) {
+  const t = useT();
   return (
-    <nav aria-label="Learning topics" className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+    <nav aria-label={t("Learning topics")} className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
       <ul className="flex w-max gap-1 border-b border-ink/15 sm:w-auto sm:flex-wrap">
         {demoLearningCategories.map((category) => {
           const isActive = category.key === active || (active === null && category.key === "all");
@@ -164,7 +166,7 @@ function TopicTabs({ active }: { active: LearningCategoryKey | null }) {
                   isActive ? "text-navy-950" : "text-ink-muted hover:text-navy-900",
                 )}
               >
-                {category.label}
+                {t(category.label)}
                 <span className="ml-1.5 text-caption font-normal tabular-nums text-ink-muted">
                   {category.lessonCount}
                 </span>
@@ -198,8 +200,9 @@ function LessonIndex({
   started: Set<string>;
   completed: Set<string>;
 }) {
+  const t = useT();
   if (!lessons.length)
-    return <p className="py-8 text-body text-ink-secondary">No lessons in this topic yet.</p>;
+    return <p className="py-8 text-body text-ink-secondary">{t("No lessons in this topic yet.")}</p>;
   return (
     <ol className="border-t border-ink/15">
       {lessons.map((lesson, index) => {
@@ -234,7 +237,7 @@ function LessonIndex({
                         : "font-semibold text-navy-800"
                     }
                   >
-                    {status}
+                    {t(status)}
                   </span>
                 )}
               </span>
@@ -243,7 +246,10 @@ function LessonIndex({
               type="button"
               aria-pressed={saved}
               aria-label={
-                saved ? `Remove bookmark for ${lesson.title}` : `Bookmark ${lesson.title}`
+                t(
+                  saved ? "Remove bookmark for {title}" : "Bookmark {title}",
+                  { title: t(lesson.title) },
+                )
               }
               onClick={() => onBookmark(lesson.id)}
               className={cn(
@@ -261,6 +267,7 @@ function LessonIndex({
 }
 
 export function LearnDashboard() {
+  const t = useT();
   const [route, setRoute] = useState<LearnRoute>(readLearnRoute);
   const learnProgress = useLearnProgress();
   const bookmarked = new Set(learnProgress.bookmarked);
@@ -297,9 +304,12 @@ export function LearnDashboard() {
     return (
       <article aria-labelledby="lesson-title">
         <PageHero
-          eyebrow={`${lesson.categoryLabel} · ${lesson.minutes} min lesson`}
-          title={lesson.title}
-          backLabel="Learn"
+          eyebrow={t("{category} · {minutes} min lesson", {
+            category: t(lesson.categoryLabel),
+            minutes: lesson.minutes,
+          })}
+          title={t(lesson.title)}
+          backLabel={t("Learn")}
           onBack={() => navigateToLearn({ view: "dashboard" })}
           titleId="lesson-title"
         />
@@ -309,13 +319,13 @@ export function LearnDashboard() {
           </div>
           {lessonVisual[lesson.id] && (
             <section aria-labelledby="lesson-glance" className="mt-6">
-              <h2 id="lesson-glance" className="text-overline uppercase tracking-[0.16em] text-teal-700">At a glance</h2>
+              <h2 id="lesson-glance" className="text-overline uppercase tracking-[0.16em] text-teal-700">{t("At a glance")}</h2>
               <div className="mt-2">{lessonVisual[lesson.id] === "claim-flow" ? <ClaimFlow /> : <TermExplainer />}</div>
             </section>
           )}
-          <h2 className="mt-6 text-subheading text-navy-950">Key points</h2>
+          <h2 className="mt-6 text-subheading text-navy-950">{t("Key points")}</h2>
           <p className="text-caption text-ink-muted">
-            General examples only — not personal financial, insurance or medical advice.
+            {t("General examples only — not personal financial, insurance or medical advice.")}
           </p>
           <ol className="mt-3 grid gap-2.5">
             {points.map((point, index) => (
@@ -323,7 +333,7 @@ export function LearnDashboard() {
                 <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-navy-900 text-body-sm font-bold text-white">
                   {index + 1}
                 </span>
-                <span className="text-body text-ink">{point}</span>
+                <span className="text-body text-ink">{t(point)}</span>
               </li>
             ))}
           </ol>
@@ -333,17 +343,17 @@ export function LearnDashboard() {
               value={progress}
               tone="teal"
               size="sm"
-              label={`Lesson progress · ${status}`}
+              label={t("Lesson progress · {status}", { status: t(status) })}
               valueLabel={`${progress}%`}
             />
             <div className="mt-4 flex flex-wrap gap-2.5">
               {status === "Completed" ? (
                 <span className="inline-flex h-12 items-center gap-1.5 rounded-full bg-success-50 px-5 text-body-sm font-semibold text-success-700">
-                  <CheckCircle2 size={16} aria-hidden /> Lesson completed
+                  <CheckCircle2 size={16} aria-hidden /> {t("Lesson completed")}
                 </span>
               ) : (
                 <span className="inline-flex h-12 items-center text-body-sm text-ink-secondary">
-                  Pass the quiz below to complete this lesson.
+                  {t("Pass the quiz below to complete this lesson.")}
                 </span>
               )}
               <button
@@ -357,7 +367,7 @@ export function LearnDashboard() {
                 ) : (
                   <Bookmark size={16} aria-hidden />
                 )}
-                {bookmarked.has(lesson.id) ? "Saved" : "Save lesson"}
+                {bookmarked.has(lesson.id) ? t("Saved") : t("Save lesson")}
               </button>
             </div>
           </div>
@@ -374,7 +384,7 @@ export function LearnDashboard() {
 
           {(lessonRelated[lesson.id] ?? defaultRelated).length > 0 && (
             <section className="mt-7">
-              <h2 className="text-subheading text-navy-950">Keep learning</h2>
+              <h2 className="text-subheading text-navy-950">{t("Keep learning")}</h2>
               <ul className="mt-2 grid gap-2">
                 {(lessonRelated[lesson.id] ?? defaultRelated).map((r) => (
                   <li key={r.href}>
@@ -388,7 +398,7 @@ export function LearnDashboard() {
                     >
                       <span>
                         <span className="block text-[12px] font-bold uppercase tracking-[0.1em] text-teal-700">{r.kind}</span>
-                        {r.label}
+                        {t(r.label)}
                       </span>
                       <ArrowRight size={16} aria-hidden />
                     </button>
@@ -422,14 +432,14 @@ export function LearnDashboard() {
             </button>
             <Chapter
               as="h1"
-              label="Learn · Topic"
+              label={t("Learn · Topic")}
               id="category-title"
-              title={category.label}
-              lede={`${category.description}.`}
+              title={t(category.label)}
+              lede={`${t(category.description)}.`}
             />
           </Container>
         </Band>
-        <Band tone="canvas" label={`${category.label} lessons`} className="!pt-8">
+        <Band tone="canvas" label={t("{category} lessons", { category: t(category.label) })} className="!pt-8">
           <Container>
             <TopicTabs active={route.category} />
             <div className="mt-6">
@@ -447,11 +457,11 @@ export function LearnDashboard() {
           <Band tone="night" labelledBy="purposes-title">
             <Container>
               <Chapter
-                label="Protection education"
+                label={t("Protection education")}
                 id="purposes-title"
                 onDark
-                title="Eight financial protection purposes"
-                lede="The reasons people plan for protection — each needs its own kind of cover."
+                title={t("Eight financial protection purposes")}
+                lede={t("The reasons people plan for protection — each needs its own kind of cover.")}
               />
               <ol className="mt-12 grid gap-x-12 border-t border-white/15 md:grid-cols-2">
                 {protectionPurposes.map((purpose, index) => (
@@ -463,8 +473,8 @@ export function LearnDashboard() {
                       {String(index + 1).padStart(2, "0")}
                     </span>
                     <div>
-                      <h3 className="text-body font-semibold text-white">{purpose.title}</h3>
-                      <p className="mt-1 text-body-sm text-white/70">{purpose.description}</p>
+                      <h3 className="text-body font-semibold text-white">{t(purpose.title)}</h3>
+                      <p className="mt-1 text-body-sm text-white/70">{t(purpose.description)}</p>
                     </div>
                   </li>
                 ))}
@@ -473,7 +483,7 @@ export function LearnDashboard() {
                 href="#app/learn/protection"
                 className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-5 text-body-sm font-semibold text-navy-950 hover:bg-white/90"
               >
-                See which insurance covers which purpose <ArrowRight size={16} aria-hidden />
+                {t("See which insurance covers which purpose")} <ArrowRight size={16} aria-hidden />
               </a>
             </Container>
           </Band>

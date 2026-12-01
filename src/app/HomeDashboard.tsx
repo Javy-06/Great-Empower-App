@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowUpRight, CalendarDays, Megaphone } from "lucide-react";
-import { useT, t as tx } from "@/i18n";
+import { languageNames, useLang, useT, t as tx } from "@/i18n";
 import { msg } from "@/i18n/msg";
 import { Container } from "@/components/layout/Editorial";
 import { useSession } from "@/account/session";
@@ -78,7 +78,8 @@ function SectionHeading({ id, overline, title }: { id: string; overline: string;
 
 function LatestUpdate() {
   const t = useT();
-  const date = new Date(`${mediAsasStory.publishedOn}T00:00:00`).toLocaleDateString("en-MY", {
+  const lang = useLang();
+  const date = new Date(`${mediAsasStory.publishedOn}T00:00:00`).toLocaleDateString(languageNames[lang].htmlLang, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -107,9 +108,9 @@ function LatestUpdate() {
             id="latest-title"
             className="mt-1 block font-brand text-[1.375rem] font-semibold leading-tight text-navy-950"
           >
-            {mediAsasStory.teaser.title}
+            {t(mediAsasStory.teaser.title)}
           </span>
-          <span className="mt-1 block text-body-sm text-ink-secondary">{mediAsasStory.teaser.text}</span>
+          <span className="mt-1 block text-body-sm text-ink-secondary">{t(mediAsasStory.teaser.text)}</span>
           <span className="mt-2 inline-flex items-center gap-1.5 text-body-sm font-semibold text-crimson-600">
             {t("Read update")} <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" aria-hidden />
           </span>

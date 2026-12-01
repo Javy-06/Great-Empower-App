@@ -10,6 +10,7 @@ import {
   type NotificationCategory,
 } from "@/data/notifications";
 import { cn } from "@/lib/cn";
+import { languageNames, useLang, useT } from "@/i18n";
 
 const filters: Array<{ key: "all" | NotificationCategory; label: string; icon: typeof Gift }> = [
   { key: "all", label: "All", icon: Bell },
@@ -33,8 +34,8 @@ const labelTone: Record<NotificationCategory, string> = {
   rewards: "bg-crimson-50 text-crimson-700",
 };
 
-const fmt = (iso: string) =>
-  new Date(`${iso}T00:00:00`).toLocaleDateString("en-MY", { day: "numeric", month: "short", year: "numeric" });
+const fmt = (iso: string, locale: string) =>
+  new Date(`${iso}T00:00:00`).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
 
 /** "Recent" = within 7 days of the newest item; the rest are grouped as "Earlier". */
 function groupOf(n: AppNotification, newest: number) {
@@ -42,6 +43,8 @@ function groupOf(n: AppNotification, newest: number) {
 }
 
 export function NotificationsView() {
+  const t = useT();
+  const lang = useLang();
   const { items, isRead, unread } = useNotifications();
   const [filter, setFilter] = useState<"all" | NotificationCategory>("all");
   const shown = items
@@ -71,11 +74,11 @@ export function NotificationsView() {
             className="-ml-2 inline-flex min-h-11 items-center gap-3 rounded-lg px-2 text-[1.0625rem] font-semibold text-white md:hidden"
           >
             <ArrowLeft size={22} aria-hidden />
-            Back
+            {t("Back")}
           </button>
           <div className="mt-2 flex items-center justify-between gap-3 md:mt-0">
             <h1 id="notifications-title" className="font-brand text-[2.25rem] font-semibold leading-[1.05] tracking-[-0.01em] sm:text-[2.75rem] md:text-[3.25rem]">
-              Notifications
+              {t("Notifications")}
             </h1>
             <button
               type="button"
@@ -89,21 +92,21 @@ export function NotificationsView() {
               )}
             >
               <CheckCheck size={17} aria-hidden />
-              {unread > 0 ? "Mark all as read" : "All read"}
+              {unread > 0 ? t("Mark all as read") : t("All read")}
             </button>
           </div>
           <p className="mt-2 max-w-[30rem] text-body-sm leading-relaxed text-white/75 sm:text-body">
-            News, learning updates and rewards in one place.
+            {t("News, learning updates and rewards in one place.")}
           </p>
           <p className="mt-3 inline-flex items-center gap-2 text-caption font-semibold text-teal-200" role="status">
             {unread > 0 ? (
               <>
                 <span className="size-2 rounded-full bg-crimson-500" aria-hidden />
-                {unread} unread
+                {t("{n} unread", { n: unread })}
               </>
             ) : (
               <>
-                <CheckCheck size={14} aria-hidden /> You're all caught up
+                <CheckCheck size={14} aria-hidden /> {t("You're all caught up")}
               </>
             )}
           </p>
@@ -115,7 +118,7 @@ export function NotificationsView() {
         <Container>
           <div
             role="tablist"
-            aria-label="Filter notifications"
+            aria-label={t("Filter notifications")}
             className="-mx-5 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 py-1.5 scrollbar-none md:flex-wrap"
           >
             {filters.map(({ key, label, icon: Icon }) => {
@@ -136,7 +139,7 @@ export function NotificationsView() {
                   )}
                 >
                   <Icon size={16} aria-hidden />
-                  {label}
+                  {t(label)}
                   {count > 0 && (
                     <span
                       className={cn(
@@ -145,7 +148,7 @@ export function NotificationsView() {
                       )}
                     >
                       {count}
-                      <span className="sr-only"> unread</span>
+                      <span className="sr-only"> {t("unread")}</span>
                     </span>
                   )}
                 </button>
@@ -160,17 +163,17 @@ export function NotificationsView() {
                 <span className="inline-flex size-14 items-center justify-center rounded-full bg-sunken text-ink-muted">
                   <BellOff size={24} aria-hidden />
                 </span>
-                <p className="mt-4 text-subheading text-navy-950">Nothing here yet</p>
-                <p className="mt-1 text-body-sm text-ink-muted">New items in this category will appear here.</p>
+                <p className="mt-4 text-subheading text-navy-950">{t("Nothing here yet")}</p>
+                <p className="mt-1 text-body-sm text-ink-muted">{t("New items in this category will appear here.")}</p>
               </div>
             ) : (
               (["Recent", "Earlier"] as const).map((group) => {
                 const list = shown.filter((n) => groupOf(n, newest) === group);
                 if (!list.length) return null;
                 return (
-                  <section key={group} aria-label={group} className="mt-6">
+                  <section key={group} aria-label={t(group)} className="mt-6">
                     <h2 className="flex items-baseline gap-2 text-heading text-navy-950">
-                      {group}
+                      {t(group)}
                       <span className="text-caption font-semibold text-ink-muted">{list.length}</span>
                     </h2>
                     <ul className="mt-3 grid gap-3">
@@ -189,7 +192,7 @@ export function NotificationsView() {
                                   : "bg-gradient-to-br from-navy-50 via-white to-white shadow-e1 ring-navy-200/80 hover:ring-navy-300",
                               )}
                             >
-                              {!read && <span className="sr-only">Unread. </span>}
+                              {!read && <span className="sr-only">{t("Unread.")} </span>}
                               {n.image ? (
                                 <span className="ge-zoom relative block size-[5.5rem] shrink-0 overflow-hidden rounded-2xl bg-sunken ring-1 ring-ink/[0.06] sm:size-28">
                                   <img src={n.image} alt="" loading="lazy" className="ge-skeleton h-full w-full object-cover" />
@@ -202,25 +205,25 @@ export function NotificationsView() {
                               <span className="min-w-0 flex-1">
                                 <span className="flex items-center justify-between gap-2">
                                   <span className={cn("min-w-0 rounded-md px-2 py-0.5 text-[12px] font-bold uppercase leading-tight tracking-[0.06em]", labelTone[n.category])}>
-                                    {n.label}
+                                    {t(n.label)}
                                   </span>
                                   <span className="flex shrink-0 items-center gap-2 text-caption text-ink-muted">
-                                    {fmt(n.date)}
+                                    {fmt(n.date, languageNames[lang].htmlLang)}
                                     {!read && <span className="size-2.5 rounded-full bg-crimson-600 ring-[3px] ring-crimson-100" aria-hidden />}
                                   </span>
                                 </span>
                                 <span className={cn("mt-1.5 line-clamp-2 text-body leading-snug text-navy-950", read ? "font-medium" : "font-semibold")}>
-                                  {n.title}
+                                  {t(n.title)}
                                 </span>
-                                <span className="mt-1 line-clamp-2 text-body-sm text-ink-secondary">{n.body}</span>
+                                <span className="mt-1 line-clamp-2 text-body-sm text-ink-secondary">{t(n.body)}</span>
                                 <span className="mt-2 block text-body-sm font-semibold text-crimson-600">
                                   {n.external ? (
                                     <>
-                                      Read on {n.source} <ArrowUpRight size={15} className="inline align-[-2px] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+                                      {t("Read on {source}", { source: n.source ?? "" })} <ArrowUpRight size={15} className="inline align-[-2px] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
                                     </>
                                   ) : (
                                     <>
-                                      Open <ArrowRight size={15} className="inline align-[-2px] transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
+                                      {t("Open")} <ArrowRight size={15} className="inline align-[-2px] transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
                                     </>
                                   )}
                                 </span>
@@ -236,7 +239,7 @@ export function NotificationsView() {
             )}
           </div>
           <p className="mt-6 text-caption text-ink-muted">
-            Notifications appear inside the app. Push notifications are not available yet.
+            {t("Notifications appear inside the app. Push notifications are not available yet.")}
           </p>
         </Container>
       </div>

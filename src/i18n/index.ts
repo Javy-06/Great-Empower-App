@@ -31,7 +31,7 @@ export const languageNames: Record<Lang, { native: string; english: string; html
 const dictionaries: Partial<Record<Exclude<Lang, "en">, Record<string, string>>> = {};
 const loaders: Record<Exclude<Lang, "en">, () => Promise<Record<string, string>>> = {
   ms: () => import("./ms.ts").then((m) => m.ms),
-  zh: () => import("./zh.ts").then((m) => m.zh),
+  zh: () => import("./zh.ts").then((m) => ({ ...m.zh, ...m.zhContent })),
   ta: () => import("./ta.ts").then((m) => m.ta),
 };
 
@@ -39,8 +39,10 @@ export async function ensureDictionary(lang: Lang): Promise<void> {
   if (lang === "en" || dictionaries[lang]) return;
   try {
     dictionaries[lang] = await loaders[lang]();
-  } catch {
-    /* offline or failed: translate() falls back to English */
+  } catch (error) {
+    if (import.meta.env.DEV) {
+      console.error(`Unable to load the ${languageNames[lang].english} translation dictionary.`, error);
+    }
   }
 }
 
@@ -69,6 +71,7 @@ const forced = (() => {
 
 let current: Lang = typeof window !== "undefined" ? forced ?? readStored() : "en";
 const listeners = new Set<() => void>();
+const warnedMissing = new Set<string>();
 
 function applyDocumentLang(lang: Lang) {
   if (typeof document !== "undefined") document.documentElement.lang = languageNames[lang].htmlLang;
@@ -111,7 +114,15 @@ if (typeof window !== "undefined") {
 
 /** Translate English source text into `lang` (default: the current language). */
 export function translate(text: string, vars?: Record<string, string | number>, lang: Lang = current): string {
-  const raw = lang === "en" ? text : dictionaries[lang]?.[text] ?? text;
+  const translated = lang === "en" ? text : dictionaries[lang]?.[text];
+  if (lang !== "en" && translated === undefined && import.meta.env.DEV) {
+    const warningKey = `${lang}:${text}`;
+    if (!warnedMissing.has(warningKey)) {
+      warnedMissing.add(warningKey);
+      console.warn(`Missing ${languageNames[lang].english} translation: "${text}"`);
+    }
+  }
+  const raw = translated ?? text;
   return vars ? raw.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m)) : raw;
 }
 

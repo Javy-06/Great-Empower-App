@@ -19,7 +19,7 @@ export type MediaLanguage = "en" | "ms" | "zh" | "ta";
 export const languageLabels: Record<MediaLanguage, { label: string; native: string; htmlLang: string }> = {
   en: { label: "English", native: "English", htmlLang: "en" },
   ms: { label: "Bahasa Melayu", native: "Bahasa Melayu", htmlLang: "ms" },
-  zh: { label: "Chinese", native: "中文", htmlLang: "zh-Hant" },
+  zh: { label: "Chinese (Simplified)", native: "简体中文", htmlLang: "zh-Hans" },
   ta: { label: "Tamil", native: "தமிழ்", htmlLang: "ta" },
 };
 
@@ -91,7 +91,7 @@ export const videos: VideoResource[] = [
     sourceFile: "What_Is_Insurance_.mp4",
     editions: {
       ms: { title: "Insurans di Malaysia", src: "/media/learn/videos/foundation-ms.mp4", poster: "/media/learn/videos/foundation-ms-poster.webp", seconds: 473, sourceFile: "Insurans_di_Malaysia.mp4" },
-      zh: { title: "財務保護藍圖：馬來西亞保險指南", src: "/media/learn/videos/foundation-zh.mp4", poster: "/media/learn/videos/foundation-zh-poster.webp", seconds: 576, sourceFile: "財務保護藍圖：馬來西亞保險指南.mp4" },
+      zh: { title: "财务保障蓝图：马来西亚保险指南", src: "/media/learn/videos/foundation-zh.mp4", poster: "/media/learn/videos/foundation-zh-poster.webp", seconds: 576, sourceFile: "財務保護藍圖：馬來西亞保險指南.mp4" },
       ta: { title: "மலேசியாவில் காப்பீடு", src: "/media/learn/videos/foundation-ta.mp4", poster: "/media/learn/videos/foundation-ta-poster.webp", seconds: 342, sourceFile: "மலேசியாவில்_காப்பீடு.mp4" },
     },
     summary: [

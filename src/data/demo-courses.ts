@@ -1,5 +1,5 @@
 import { BriefcaseBusiness, HeartPulse, Landmark, PiggyBank } from 'lucide-react'
-import type { LearningCategory, LearningLesson, ProtectionPurpose } from '@/types/learning'
+import type { LearningCategory, LearningLesson, ProtectionPurpose } from '../types/learning.ts'
 
 export const demoLearningCategories: LearningCategory[] = [
   {

@@ -35,6 +35,7 @@ import { checklistStore } from "@/state/checklist";
 import { ClaimFlow } from "@/components/diagrams/ClaimFlow";
 import { TermExplainer } from "./protection/TermExplainer";
 import { t as tx } from "@/i18n";
+import { useT } from "@/i18n";
 export { CHECKLIST_KEY, checklistStore } from "@/state/checklist";
 
 const categoryIcons: Record<GuideCategory, typeof ShieldPlus> = {
@@ -84,6 +85,7 @@ export function GuideCentre() {
 }
 
 function GuideHome() {
+  const t = useT();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<GuideCategory | "all">("all");
   const featured = guides.filter((g) => g.featured);
@@ -94,9 +96,9 @@ function GuideHome() {
     return guides.filter(
       (g) =>
         (category === "all" || g.category === category) &&
-        (!q || `${g.title} ${g.summary} ${g.points.join(" ")}`.toLowerCase().includes(q)),
+        (!q || `${t(g.title)} ${t(g.summary)} ${g.points.map((point) => t(point)).join(" ")}`.toLowerCase().includes(q)),
     );
-  }, [query, category]);
+  }, [query, category, t]);
   const filtering = query.trim() !== "" || category !== "all";
 
   return (
@@ -127,7 +129,7 @@ function GuideHome() {
       </Container>
 
       <Container className="mt-4">
-        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 scrollbar-none" role="tablist" aria-label={tx("Guide categories")}>
+        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 scrollbar-none" role="tablist" aria-label={t("Guide categories")}>
           {[{ key: "all" as const, label: tx("All Guides") }, ...guideCategories].map((c) => {
             const Icon = c.key === "all" ? LayoutGrid : categoryIcons[c.key];
             const selected = category === c.key;
@@ -144,7 +146,7 @@ function GuideHome() {
                 )}
               >
                 <Icon size={22} className={selected ? "text-white" : c.key === "all" ? "text-navy-800" : categoryTone[c.key].split(" ")[0]} aria-hidden />
-                {c.label}
+                {t(c.label)}
               </button>
             );
           })}
@@ -154,11 +156,11 @@ function GuideHome() {
       {filtering ? (
         <Container className="mt-6">
           <h2 className="text-heading text-navy-950">
-            {results.length} {results.length === 1 ? "guide" : "guides"}
+            {t("{n} {guides}", { n: results.length, guides: t(results.length === 1 ? "guide" : "guides") })}
           </h2>
           {results.length === 0 ? (
             <p className="mt-3 rounded-2xl bg-surface p-6 text-center text-body-sm text-ink-muted ring-1 ring-ink/[0.07]">
-              No guides match “{query}”. Try another word, or browse all guides.
+              {t("No guides match “{query}”. Try another word, or browse all guides.", { query })}
             </p>
           ) : (
             <ul className="mt-3 grid gap-3 sm:grid-cols-2">{results.map((g) => <li key={g.id}><GuideRow guide={g} /></li>)}</ul>
@@ -182,22 +184,22 @@ function GuideHome() {
                   <img src={g.image} alt="" className="ge-skeleton h-full min-h-[10rem] w-full object-cover" />
                   <span className="flex flex-col justify-center gap-1.5 p-4">
                     <span className={cn("inline-flex w-fit items-center gap-1 rounded-md px-2 py-0.5 text-[12px] font-bold uppercase tracking-[0.06em]", categoryTone[g.category])}>
-                      <ListOrdered size={12} aria-hidden /> {formatLabel[g.format]}
+                      <ListOrdered size={12} aria-hidden /> {t(formatLabel[g.format])}
                     </span>
-                    <span className="font-brand text-[1.375rem] font-semibold leading-tight text-navy-950">{g.title}</span>
-                    <span className="text-body-sm text-ink-secondary">{g.summary}</span>
+                    <span className="font-brand text-[1.375rem] font-semibold leading-tight text-navy-950">{t(g.title)}</span>
+                    <span className="text-body-sm text-ink-secondary">{t(g.summary)}</span>
                     {/* Tablet+: preview the first steps so the card shows what the guide covers. */}
                     <span className="mt-2 hidden gap-1.5 sm:grid" aria-hidden>
                       {g.points.slice(0, 3).map((pt, n) => (
                         <span key={n} className="flex items-center gap-2 text-caption text-navy-950">
                           <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-navy-50 text-[12px] font-bold text-navy-800">{n + 1}</span>
-                          <span className="line-clamp-1">{pt}</span>
+                          <span className="line-clamp-1">{t(pt)}</span>
                         </span>
                       ))}
                     </span>
                     <span className="mt-2 hidden items-center gap-3 sm:flex">
                       <span className="inline-flex items-center gap-1.5 text-body-sm font-semibold text-crimson-600">{tx("Read the guide")} <ArrowRight size={15} aria-hidden /></span>
-                      <span className="text-caption text-ink-muted">{g.points.length} {g.format === "step-by-step" ? "steps" : "points"} · {g.minutes} min</span>
+                      <span className="text-caption text-ink-muted">{t("{n} {unit} · {minutes} min", { n: g.points.length, unit: t(g.format === "step-by-step" ? "steps" : "points"), minutes: g.minutes })}</span>
                     </span>
                   </span>
                 </button>
@@ -205,7 +207,7 @@ function GuideHome() {
             </div>
             <div className="mt-1 flex justify-center" role="group" aria-label={tx("Featured guide")}>
               {featured.map((g, i) => (
-                <button key={g.id} type="button" onClick={() => setSlide(i)} aria-label={`Show ${g.title}`} aria-current={i === slide ? "true" : undefined} className="inline-flex size-11 items-center justify-center">
+                <button key={g.id} type="button" onClick={() => setSlide(i)} aria-label={t("Show {name}", { name: t(g.title) })} aria-current={i === slide ? "true" : undefined} className="inline-flex size-11 items-center justify-center">
                   <span className={cn("block h-2 rounded-full transition-all", i === slide ? "w-5 bg-navy-900" : "w-2 bg-navy-900/20")} />
                 </button>
               ))}
@@ -252,7 +254,7 @@ function GuideHome() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-subheading">{tx("Practice booking a session")} <span className="ml-1 rounded-full bg-white/15 px-2 py-0.5 align-middle text-[12px] font-bold uppercase tracking-[0.08em]">{tx("Demo")}</span></span>
-                <span className="block text-body-sm text-white/70">See how booking could work. Fictional advisors; nothing is booked or sent.</span>
+                <span className="block text-body-sm text-white/70">{t("See how booking could work. Fictional advisors; nothing is booked or sent.")}</span>
               </span>
               <ArrowRight size={18} className="shrink-0" aria-hidden />
             </button>
@@ -264,29 +266,31 @@ function GuideHome() {
 }
 
 function GuideCard({ guide }: { guide: Guide }) {
+  const t = useT();
   const Icon = categoryIcons[guide.category];
   return (
     <button type="button" onClick={() => go(`app/guide/article/${guide.id}`)} className="flex h-full w-full flex-col overflow-hidden rounded-2xl bg-surface text-left shadow-e1 ring-1 ring-ink/[0.06]">
       <img src={guide.image} alt="" loading="lazy" className="ge-skeleton h-24 w-full object-cover" />
       <span className="flex flex-1 flex-col p-3">
         <span className={cn("inline-flex w-fit items-center gap-1 rounded-md px-1.5 py-0.5 text-[12px] font-bold uppercase tracking-[0.08em]", categoryTone[guide.category])}>
-          <Icon size={11} aria-hidden /> {guideCategories.find((c) => c.key === guide.category)?.label}
+          <Icon size={11} aria-hidden /> {t(guideCategories.find((c) => c.key === guide.category)?.label ?? "")}
         </span>
-        <span className="mt-1.5 text-body-sm font-semibold leading-snug text-navy-950">{guide.title}</span>
-        <span className="mt-auto flex items-center gap-1 pt-2 text-caption text-ink-muted"><Clock3 size={12} aria-hidden /> {guide.minutes} min</span>
+        <span className="mt-1.5 text-body-sm font-semibold leading-snug text-navy-950">{t(guide.title)}</span>
+        <span className="mt-auto flex items-center gap-1 pt-2 text-caption text-ink-muted"><Clock3 size={12} aria-hidden /> {t("{n} min", { n: guide.minutes })}</span>
       </span>
     </button>
   );
 }
 
 function GuideRow({ guide }: { guide: Guide }) {
+  const t = useT();
   return (
     <button type="button" onClick={() => go(`app/guide/article/${guide.id}`)} className="flex w-full items-center gap-3 rounded-2xl bg-surface p-3 text-left ring-1 ring-ink/[0.07]">
       <img src={guide.image} alt="" loading="lazy" className="size-16 shrink-0 rounded-xl object-cover" />
       <span className="min-w-0 flex-1">
-        <span className="block text-[12px] font-bold uppercase tracking-[0.08em] text-teal-700">{formatLabel[guide.format]}</span>
-        <span className="block text-body-sm font-semibold text-navy-950">{guide.title}</span>
-        <span className="block text-caption text-ink-muted">{guide.minutes} min</span>
+        <span className="block text-[12px] font-bold uppercase tracking-[0.08em] text-teal-700">{t(formatLabel[guide.format])}</span>
+        <span className="block text-body-sm font-semibold text-navy-950">{t(guide.title)}</span>
+        <span className="block text-caption text-ink-muted">{t("{n} min", { n: guide.minutes })}</span>
       </span>
       <ArrowRight size={18} className="shrink-0 text-navy-900" aria-hidden />
     </button>
@@ -294,6 +298,7 @@ function GuideRow({ guide }: { guide: Guide }) {
 }
 
 function GuideArticle({ guide }: { guide: Guide }) {
+  const t = useT();
   const ordered = guide.format !== "explainer";
   return (
     <article aria-labelledby="guide-article-title" className="pb-4">
@@ -306,11 +311,11 @@ function GuideArticle({ guide }: { guide: Guide }) {
       </div>
       <Container className="-mt-6 relative max-w-[44rem]">
         <span className={cn("inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[12px] font-bold uppercase tracking-[0.06em]", categoryTone[guide.category])}>
-          {formatLabel[guide.format]} · {guideCategories.find((c) => c.key === guide.category)?.label}
+          {t(formatLabel[guide.format])} · {t(guideCategories.find((c) => c.key === guide.category)?.label ?? "")}
         </span>
-        <h1 id="guide-article-title" className="mt-2 font-brand text-[2.25rem] font-semibold leading-[1.05] text-navy-950">{guide.title}</h1>
-        <p className="mt-2 text-body-lg text-ink-secondary">{guide.summary}</p>
-        <p className="mt-1 flex items-center gap-1 text-caption text-ink-muted"><Clock3 size={12} aria-hidden /> {guide.minutes} min read</p>
+        <h1 id="guide-article-title" className="mt-2 font-brand text-[2.25rem] font-semibold leading-[1.05] text-navy-950">{t(guide.title)}</h1>
+        <p className="mt-2 text-body-lg text-ink-secondary">{t(guide.summary)}</p>
+        <p className="mt-1 flex items-center gap-1 text-caption text-ink-muted"><Clock3 size={12} aria-hidden /> {t("{n} min read", { n: guide.minutes })}</p>
 
         {guide.visual && (
           <section aria-labelledby="glance-title" className="mt-6">
@@ -326,7 +331,7 @@ function GuideArticle({ guide }: { guide: Guide }) {
               <li key={point} className="relative flex gap-4 pb-5 last:pb-0">
                 {i < guide.points.length - 1 && <span className="absolute left-[1.0625rem] top-9 bottom-0 w-0.5 bg-navy-200" aria-hidden />}
                 <span className="relative inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-navy-900 text-body-sm font-bold text-white">{i + 1}</span>
-                <span className="pt-1.5 text-body text-ink">{point}</span>
+                <span className="pt-1.5 text-body text-ink">{t(point)}</span>
               </li>
             ))}
           </ol>
@@ -337,7 +342,7 @@ function GuideArticle({ guide }: { guide: Guide }) {
                 <span className={cn("mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-full", ordered ? "bg-teal-600 text-white" : "bg-teal-50 text-teal-700")}>
                   {ordered ? <Check size={15} aria-hidden /> : <Lightbulb size={15} aria-hidden />}
                 </span>
-                <span className="text-body text-ink">{point}</span>
+                <span className="text-body text-ink">{t(point)}</span>
               </li>
             ))}
           </ul>
@@ -350,7 +355,7 @@ function GuideArticle({ guide }: { guide: Guide }) {
               {guide.related.map((r) => (
                 <li key={r.href}>
                   <button type="button" onClick={() => go(r.href)} className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl bg-navy-50 px-4 text-left text-body-sm font-semibold text-navy-900">
-                    {r.label} <ArrowRight size={16} aria-hidden />
+                    {t(r.label)} <ArrowRight size={16} aria-hidden />
                   </button>
                 </li>
               ))}
@@ -364,7 +369,7 @@ function GuideArticle({ guide }: { guide: Guide }) {
               {guide.furtherReading.map((r) => (
                 <li key={r.href}>
                   <a href={r.href} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 text-body-sm font-semibold text-navy-800 underline underline-offset-4">
-                    {r.label} <ArrowUpRight size={14} aria-hidden />
+                    {t(r.label)} <ArrowUpRight size={14} aria-hidden />
                   </a>
                 </li>
               ))}
@@ -380,6 +385,7 @@ function GuideArticle({ guide }: { guide: Guide }) {
 }
 
 function ChecklistView() {
+  const t = useT();
   const { done } = useStore(checklistStore);
   const toggle = (id: string) =>
     checklistStore.set({ done: done.includes(id) ? done.filter((x) => x !== id) : [...done, id] });
@@ -394,7 +400,7 @@ function ChecklistView() {
         titleId="checklist-title"
       >
         <p className="mt-4 text-body-sm font-semibold text-white/85">
-          {done.length} of {readinessChecklist.length} done
+          {t("{done} of {total} done", { done: done.length, total: readinessChecklist.length })}
         </p>
       </PageHero>
       <Container className="max-w-[44rem] pt-5">
@@ -411,7 +417,7 @@ function ChecklistView() {
                   className={cn("flex min-h-14 w-full items-center gap-3 rounded-2xl px-4 py-3 text-left ring-1", checked ? "bg-success-50 ring-success-200" : "bg-surface ring-ink/[0.08]")}
                 >
                   {checked ? <CheckSquare size={22} className="shrink-0 text-success-700" aria-hidden /> : <Square size={22} className="shrink-0 text-ink-muted" aria-hidden />}
-                  <span className={cn("text-body", checked ? "text-success-700" : "text-navy-950")}>{item.label}</span>
+                  <span className={cn("text-body", checked ? "text-success-700" : "text-navy-950")}>{t(item.label)}</span>
                 </button>
               </li>
             );

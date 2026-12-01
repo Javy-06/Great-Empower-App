@@ -84,7 +84,7 @@ export function DemoToolbar() {
         <div
           ref={panelRef}
           role="dialog"
-          aria-label="Demo controls"
+          aria-label={t("Demo controls")}
           className="ge-sheet w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-3xl bg-surface text-ink shadow-e3 ring-1 ring-ink/10"
         >
           <div className="flex items-center justify-between gap-2 bg-navy-950 px-4 py-3 text-white">
@@ -92,7 +92,7 @@ export function DemoToolbar() {
               <span className="size-2 rounded-full bg-crimson-600" aria-hidden /> {t("Demo mode")}
               {c.paused && <span className="rounded-full bg-gold-500 px-2 py-0.5 text-navy-950">{t("Paused")}</span>}
             </p>
-            <button type="button" onClick={() => setOpen(false)} aria-label="Close demo controls" className="-mr-2 inline-flex size-10 items-center justify-center rounded-full hover:bg-white/10">
+            <button type="button" onClick={() => setOpen(false)} aria-label={t("Close demo controls")} className="-mr-2 inline-flex size-10 items-center justify-center rounded-full hover:bg-white/10">
               <X size={18} aria-hidden />
             </button>
           </div>
@@ -225,11 +225,11 @@ export function DemoToolbar() {
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
+          aria-label={t("Demo controls")}
           className="inline-flex h-10 max-w-[14rem] items-center gap-2 rounded-full pl-3 pr-2.5 text-caption font-bold"
         >
           <span className={cn("size-2 shrink-0 rounded-full", c.paused ? "bg-gold-500" : "bg-crimson-500")} aria-hidden />
           <span className="uppercase tracking-[0.1em]">{t(c.paused ? "Paused" : "Demo")}</span>
-          <span className="sr-only"> controls</span>
           {journey && (
             <span className="min-w-0 truncate font-semibold normal-case tracking-normal text-white/85">
               {c.step + 1}/{journey.steps.length} · {step!.label}

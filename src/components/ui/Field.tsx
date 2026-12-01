@@ -18,12 +18,13 @@ function FieldShell({
   optional?: boolean
   children: ReactNode
 }) {
+  const t = useT()
   return (
     <div className="flex flex-col gap-2">
       {label && (
         <label htmlFor={id} className="flex items-baseline justify-between text-body-sm font-semibold text-ink">
           {label}
-          {optional && <span className="text-caption font-normal text-ink-muted">Optional</span>}
+          {optional && <span className="text-caption font-normal text-ink-muted">{t("Optional")}</span>}
         </label>
       )}
       {children}
@@ -84,6 +85,7 @@ export function TextField({ label, hint, error, optional, leadingIcon: Icon, pre
           aria-describedby={error || hint ? `${id}-msg` : undefined}
           className="h-full min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-ink-muted disabled:cursor-not-allowed disabled:text-ink-disabled"
           {...rest}
+          placeholder={rest.placeholder ? t(rest.placeholder) : rest.placeholder}
         />
         {suffix}
       </div>
@@ -92,6 +94,8 @@ export function TextField({ label, hint, error, optional, leadingIcon: Icon, pre
 }
 
 export function SearchField({ placeholder = 'Search', tone = 'light', className, value, onChange }: { placeholder?: string; tone?: 'light' | 'sunken'; className?: string; value?: string; onChange?: (value: string) => void }) {
+  const t = useT()
+  const translatedPlaceholder = t(placeholder)
   const [internalValue, setInternalValue] = useState('')
   const q = value ?? internalValue
   const updateValue = (nextValue: string) => {
@@ -109,18 +113,18 @@ export function SearchField({ placeholder = 'Search', tone = 'light', className,
     >
       <Search size={20} strokeWidth={1.75} className="shrink-0 text-ink-muted" aria-hidden />
       <label htmlFor={id} className="sr-only">
-        {placeholder}
+        {translatedPlaceholder}
       </label>
       <input
         id={id}
         type="search"
         value={q}
         onChange={(e) => updateValue(e.target.value)}
-        placeholder={placeholder}
+        placeholder={translatedPlaceholder}
         className="h-full min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-ink-muted [&::-webkit-search-cancel-button]:hidden"
       />
       {q && (
-        <button type="button" onClick={() => updateValue('')} aria-label="Clear search" className="-mr-2 inline-flex size-9 items-center justify-center rounded-lg text-ink-muted hover:bg-sunken">
+        <button type="button" onClick={() => updateValue('')} aria-label={t("Clear search")} className="-mr-2 inline-flex size-9 items-center justify-center rounded-lg text-ink-muted hover:bg-sunken">
           <X size={18} strokeWidth={2} aria-hidden />
         </button>
       )}
@@ -136,10 +140,11 @@ export interface SelectFieldProps extends SelectHTMLAttributes<HTMLSelectElement
 }
 
 export function SelectField({ label, hint, error, options, disabled, id: idProp, ...rest }: SelectFieldProps) {
+  const t = useT()
   const autoId = useId()
   const id = idProp ?? autoId
   return (
-    <FieldShell id={id} label={label} hint={hint} error={error}>
+    <FieldShell id={id} label={label && t(label)} hint={hint && t(hint)} error={error && t(error)}>
       <div className={cn(controlBox(error, disabled), 'relative px-0')}>
         <select
           id={id}
@@ -148,7 +153,7 @@ export function SelectField({ label, hint, error, options, disabled, id: idProp,
           {...rest}
         >
           {options.map((o) => (
-            <option key={o}>{o}</option>
+            <option key={o}>{t(o)}</option>
           ))}
         </select>
         <ChevronDown size={20} strokeWidth={1.75} className="pointer-events-none absolute right-4 text-ink-muted" aria-hidden />
@@ -158,6 +163,7 @@ export function SelectField({ label, hint, error, options, disabled, id: idProp,
 }
 
 export function Checkbox({ label, description, defaultChecked, disabled }: { label: string; description?: string; defaultChecked?: boolean; disabled?: boolean }) {
+  const t = useT()
   const id = useId()
   return (
     <label htmlFor={id} className={cn('flex min-h-12 items-start gap-3 py-3', disabled ? 'cursor-not-allowed' : 'cursor-pointer')}>
@@ -172,17 +178,18 @@ export function Checkbox({ label, description, defaultChecked, disabled }: { lab
         <Check size={14} strokeWidth={3} className="pointer-events-none absolute inset-0 m-auto text-white opacity-0 peer-checked:opacity-100" aria-hidden />
       </span>
       <span className="flex flex-col">
-        <span className={cn('text-body', disabled ? 'text-ink-disabled' : 'text-ink')}>{label}</span>
-        {description && <span className="text-body-sm text-ink-muted">{description}</span>}
+        <span className={cn('text-body', disabled ? 'text-ink-disabled' : 'text-ink')}>{t(label)}</span>
+        {description && <span className="text-body-sm text-ink-muted">{t(description)}</span>}
       </span>
     </label>
   )
 }
 
 export function RadioGroup({ legend, options, defaultValue, name }: { legend: string; options: Array<{ value: string; label: string; description?: string }>; defaultValue?: string; name: string }) {
+  const t = useT()
   return (
     <fieldset>
-      <legend className="mb-1 text-body-sm font-semibold text-ink">{legend}</legend>
+      <legend className="mb-1 text-body-sm font-semibold text-ink">{t(legend)}</legend>
       {options.map((o) => (
         <label key={o.value} className="flex min-h-12 cursor-pointer items-start gap-3 py-3">
           <span className="relative mt-0.5 inline-flex size-5 shrink-0">
@@ -196,8 +203,8 @@ export function RadioGroup({ legend, options, defaultValue, name }: { legend: st
             <span className="pointer-events-none absolute inset-0 m-auto size-2.5 scale-0 rounded-full bg-navy-900 transition-transform peer-checked:scale-100" aria-hidden />
           </span>
           <span className="flex flex-col">
-            <span className="text-body text-ink">{o.label}</span>
-            {o.description && <span className="text-body-sm text-ink-muted">{o.description}</span>}
+            <span className="text-body text-ink">{t(o.label)}</span>
+            {o.description && <span className="text-body-sm text-ink-muted">{t(o.description)}</span>}
           </span>
         </label>
       ))}
@@ -206,13 +213,14 @@ export function RadioGroup({ legend, options, defaultValue, name }: { legend: st
 }
 
 export function Switch({ label, description, defaultOn = false, disabled }: { label: string; description?: string; defaultOn?: boolean; disabled?: boolean }) {
+  const t = useT()
   const [on, setOn] = useState(defaultOn)
   const id = useId()
   return (
     <div className="flex min-h-12 items-center justify-between gap-4 py-2">
       <label htmlFor={id} className={cn('flex flex-col', disabled ? 'cursor-not-allowed' : 'cursor-pointer')}>
-        <span className={cn('text-body', disabled ? 'text-ink-disabled' : 'text-ink')}>{label}</span>
-        {description && <span className="text-body-sm text-ink-muted">{description}</span>}
+        <span className={cn('text-body', disabled ? 'text-ink-disabled' : 'text-ink')}>{t(label)}</span>
+        {description && <span className="text-body-sm text-ink-muted">{t(description)}</span>}
       </label>
       <button
         id={id}
@@ -255,13 +263,14 @@ export function Slider({
   format?: (v: number) => string
   disabled?: boolean
 }) {
+  const t = useT()
   const id = useId()
   const fill = ((value - min) / (max - min)) * 100
   return (
     <div className="flex flex-col">
       <div className="flex items-baseline justify-between">
         <label htmlFor={id} className="text-body-sm font-semibold text-ink">
-          {label}
+          {t(label)}
         </label>
         <output htmlFor={id} className="text-subheading tabular-nums text-navy-900">
           {format(value)}
@@ -300,8 +309,9 @@ export function SegmentedControl<T extends string>({
   onChange: (v: T) => void
   fullWidth?: boolean
 }) {
+  const t = useT()
   return (
-    <div role="radiogroup" aria-label={label} className={cn('inline-flex h-12 max-w-full overflow-x-auto rounded-xl bg-sunken p-1', fullWidth && 'flex w-full')}>
+    <div role="radiogroup" aria-label={t(label)} className={cn('inline-flex h-12 max-w-full overflow-x-auto rounded-xl bg-sunken p-1', fullWidth && 'flex w-full')}>
       {options.map((o) => {
         const active = o.value === value
         const Icon = o.icon
@@ -318,7 +328,7 @@ export function SegmentedControl<T extends string>({
             )}
           >
             {Icon && <Icon size={16} strokeWidth={1.75} aria-hidden />}
-            {o.label}
+            {t(o.label)}
           </button>
         )
       })}
